@@ -24,6 +24,7 @@ export default [
       globals: {
         document: 'readonly',
         Option: 'readonly',
+        Event: 'readonly',
         fetch: 'readonly',
         URL: 'readonly',
         URLSearchParams: 'readonly',

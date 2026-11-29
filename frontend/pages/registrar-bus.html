@@ -149,21 +149,24 @@
             </select>
             <p class="field-error" id="seatLayoutId-error" hidden></p>
             <div id="seat-section" class="seat-section" hidden>
-              <h3>Asientos no ofrecidos</h3>
-              <p class="field-hint">Marca solo los asientos que este bus no venderá.</p>
               <p id="seat-notice" class="field-hint" role="status" hidden>
-                Cambiaste de plantilla, así que se limpiaron los asientos marcados.
+                Cambiaste de plantilla, así que se limpiaron la selección y la configuración anterior.
               </p>
-              <div id="seat-decks"></div>
-              <h3 class="seat-subtitle">Asientos VIP</h3>
-              <p class="field-hint">Marca los asientos que se venderán con recargo VIP.</p>
-              <div id="vip-decks"></div>
-              <h3 class="seat-subtitle">Espacios para silla de ruedas</h3>
-              <p class="field-hint">
-                Identifica posiciones accesibles. No son asientos normales ni VIP y no se venderán
-                automáticamente. El acompañante necesita otro asiento normal.
-              </p>
-              <div id="accessible-decks"></div>
+              <p><button id="reload-seat-types" class="btn btn-outline-dark" type="button">Actualizar tipos sin borrar el formulario</button></p>
+              <div id="type-assignments"></div>
+              <div id="legacy-seat-controls">
+                <h3>Asientos no ofrecidos</h3>
+                <p class="field-hint">Marca solo los asientos que este bus no venderá.</p>
+                <div id="seat-decks"></div>
+                <div id="legacy-vip">
+                  <h3 class="seat-subtitle">Asientos VIP</h3>
+                  <p class="field-hint">Marca los asientos que se venderán con recargo VIP.</p>
+                  <div id="vip-decks"></div>
+                </div>
+                <h3 class="seat-subtitle">Espacios para silla de ruedas</h3>
+                <p class="field-hint">Identifica posiciones accesibles. No se venderán automáticamente.</p>
+                <div id="accessible-decks"></div>
+              </div>
             </div>
           </section>
 
