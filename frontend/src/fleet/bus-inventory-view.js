@@ -1,3 +1,10 @@
+import {
+  busStatus,
+  nextStatus,
+  statusChange,
+  statusLabel,
+} from "./bus-status.js";
+
 const PHOTO_BASE = "/api/v1/buses";
 
 function makeElement(tag, className, text) {
@@ -13,6 +20,7 @@ function createBusInventoryView(
   const statusNode = document.querySelector("#inventory-status");
   const retryNode = document.querySelector("#inventory-retry");
   const titleNode = document.querySelector("#inventory-title");
+  let onStatusChange = null;
 
   function clear() {
     root.replaceChildren();
@@ -63,12 +71,77 @@ function createBusInventoryView(
         "aria-label",
         `Ver detalle de la unidad ${bus.unitNumber}, ${bus.plate}`,
       );
-      body.append(heading, plate, group, capacity, photos, link);
+      const actions = makeElement("div", "d-flex flex-wrap gap-2");
+      actions.append(link, statusControl(bus, body));
+      body.append(
+        heading,
+        statusBadge(bus),
+        plate,
+        group,
+        capacity,
+        photos,
+        actions,
+      );
+      if (busStatus(bus) === "INACTIVE") card.classList.add("border-secondary");
       card.append(body);
       column.append(card);
       list.append(column);
     }
     root.append(list);
+  }
+
+  function statusBadge(bus) {
+    const status = busStatus(bus);
+    const badge = makeElement(
+      "p",
+      `badge mb-2 ${status === "INACTIVE" ? "text-bg-secondary" : "text-bg-success"}`,
+      `Estado: ${statusLabel(status)}`,
+    );
+    return badge;
+  }
+
+  // Confirmación dentro de la tarjeta: el visor no admite confirm() y así se lee con lector de pantalla.
+  function statusControl(bus, body) {
+    const target = nextStatus(busStatus(bus));
+    const texts = statusChange(bus, target);
+    const toggle = makeElement(
+      "button",
+      target === "INACTIVE" ? "btn btn-outline-danger" : "btn btn-outline-success",
+      texts.action,
+    );
+    toggle.type = "button";
+    toggle.setAttribute(
+      "aria-label",
+      `${texts.action} la unidad ${bus.unitNumber}, ${bus.plate}`,
+    );
+    toggle.addEventListener("click", () => {
+      if (body.querySelector(".bus-status-confirm")) return;
+      const panel = makeElement("div", "bus-status-confirm alert alert-warning mt-3 mb-0");
+      panel.setAttribute("role", "group");
+      panel.setAttribute("aria-label", texts.question);
+      const question = makeElement("p", "fw-semibold mb-1", texts.question);
+      const detail = makeElement("p", "mb-2", texts.detail);
+      const yes = makeElement("button", "btn btn-dark btn-sm", texts.confirm);
+      const no = makeElement("button", "btn btn-link btn-sm", "Cancelar");
+      yes.type = "button";
+      no.type = "button";
+      yes.addEventListener("click", async () => {
+        yes.disabled = true;
+        no.disabled = true;
+        yes.textContent = "Guardando…";
+        await onStatusChange?.(bus, target);
+      });
+      no.addEventListener("click", () => {
+        panel.remove();
+        toggle.focus();
+      });
+      const buttons = makeElement("div", "d-flex flex-wrap gap-2");
+      buttons.append(yes, no);
+      panel.append(question, detail, buttons);
+      body.append(panel);
+      yes.focus();
+    });
+    return toggle;
   }
 
   function addValue(container, label, value) {
@@ -92,6 +165,7 @@ function createBusInventoryView(
     );
     back.href = "/pages/buses.html";
     const summary = makeElement("dl", "row");
+    addValue(summary, "Estado", statusLabel(busStatus(bus)));
     addValue(summary, "Placa", bus.plate);
     addValue(summary, "Chasis", bus.vin);
     addValue(summary, "Número de unidad", bus.unitNumber);
@@ -172,6 +246,16 @@ function createBusInventoryView(
       root.replaceChildren(link);
     },
     failed: (message) => status(message, "error", true),
+    notice: (message) => status(message, "success"),
+    // El inventario se conserva: solo se informa el fallo y se reactivan los botones.
+    statusFailed: (message) => {
+      status(message, "error");
+      for (const panel of root.querySelectorAll(".bus-status-confirm"))
+        panel.remove();
+    },
+    onStatusChange: (handler) => {
+      onStatusChange = handler;
+    },
     showList,
     showDetails,
   };

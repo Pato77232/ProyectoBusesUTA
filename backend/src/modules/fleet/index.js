@@ -18,6 +18,7 @@ const createBusRouter = require('./interfaces/bus-router');
 const listBuses = require('./application/list-buses.use-case');
 const getBusDetails = require('./application/get-bus-details.use-case');
 const getBusPhoto = require('./application/get-bus-photo.use-case');
+const changeBusStatus = require('./application/change-bus-status.use-case');
 
 function createFleetModule({ pool, auth, env = process.env }) {
   if (env.NODE_ENV === 'production' && !env.BUS_PHOTO_STORAGE_DIR)
@@ -41,6 +42,7 @@ function createFleetModule({ pool, auth, env = process.env }) {
       listBuses: listBuses({ repository: busRepository }),
       getBusDetails: getBusDetails({ repository: busRepository }),
       getBusPhoto: getBusPhoto({ repository: busRepository, storage }),
+      changeBusStatus: changeBusStatus({ repository: busRepository }),
     }),
     seatLayoutRouter: createSeatLayoutRouter({ auth, listSeatLayouts: listLayouts }),
     seatLayoutQueries: { list: listLayouts },

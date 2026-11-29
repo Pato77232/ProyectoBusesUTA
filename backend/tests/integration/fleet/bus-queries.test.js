@@ -62,6 +62,7 @@ test('findById devuelve el resumen del bus propio sin VIN ni fotos', async () =>
     id: bus.id,
     cooperativeId: fixtures.first.cooperativeId,
     busGroupId: fixtures.first.busGroupId,
+    status: 'ACTIVE', // FLEET-11: route-sheets necesita el estado para programar.
     plate: 'TBM-2213',
     unitNumber: 7,
     capacity: 42,

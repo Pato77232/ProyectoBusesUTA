@@ -423,11 +423,15 @@ test('actualiza develop con Reservas existentes sin perder plazos ni ocupaciones
           const booking = JSON.parse(row);
           expect(booking.expired_at).toBeNull();
           expect(booking.guest_contact_email).toBeNull();
+          expect(booking.sold_by).toBeNull();
+          expect(booking.cash_receipt_id).toBeNull();
           expect(booking).toMatchObject({ vip_surcharge_cents: 0, rounding_adjustment_cents: 0 });
           delete booking.expired_at;
           delete booking.vip_surcharge_cents;
           delete booking.rounding_adjustment_cents;
           delete booking.guest_contact_email;
+          delete booking.sold_by;
+          delete booking.cash_receipt_id;
           delete booking.sold_at;
           delete booking.rejected_at;
           delete booking.rejection_justification;
@@ -464,6 +468,14 @@ async function expectBookingIdType(pool, expected) {
   expect(rows.every((row) => row.data_type === expected)).toBe(true);
 }
 function comparableRows(table, rows) {
+  // FLEET-11: los buses existentes se actualizan como activos; la columna nueva no altera la fila.
+  if (table === 'buses')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      if ('status' in value) expect(value.status).toBe('ACTIVE');
+      delete value.status;
+      return { row: JSON.stringify(value) };
+    });
   if (table !== 'payment_proofs') return rows;
   return rows.map(({ row }) => {
     const value = JSON.parse(row);

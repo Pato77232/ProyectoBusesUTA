@@ -84,6 +84,13 @@ class BusNotInRouteSheetGroupError extends DomainError {
   }
 }
 
+class BusInactiveError extends DomainError {
+  constructor(message) {
+    super(message, 'BUS_INACTIVE', HTTP_STATUS_CONFLICT);
+    this.name = 'BusInactiveError';
+  }
+}
+
 class BusAlreadyAssignedError extends DomainError {
   constructor() {
     super(
@@ -183,6 +190,7 @@ module.exports = {
   BusNotFromCooperativeError,
   BusNotInRouteSheetGroupError,
   BusGroupNotFromCooperativeError,
+  BusInactiveError,
   BusAlreadyAssignedError,
   BusAssignmentConflictWithPassengersError,
   TooManyBusesForFrequenciesError,
