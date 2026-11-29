@@ -3,6 +3,7 @@ const { readBusMultipart } = require('./read-bus-multipart');
 const validateBusPhotos = require('./validate-bus-photos');
 const errors = require('../domain/bus-registration-error');
 const queryErrors = require('../domain/bus-query-error');
+const { BusStatusValidationError } = require('../domain/bus-status');
 
 const STATUS = new Map([
   [errors.BusRegistrationForbiddenError, 403],
@@ -10,9 +11,19 @@ const STATUS = new Map([
   [errors.BusSeatLayoutNotFoundError, 400],
   [errors.BusGroupNotFoundError, 404],
   [errors.BusAlreadyExistsError, 409],
+  [BusStatusValidationError, 400],
 ]);
+// FLEET-11: el cuerpo del cambio de estado es `{ "status": "INACTIVE" }`.
+const STATUS_BODY_LIMIT = '1kb';
 
-function createBusRouter({ auth, createBus, listBuses, getBusDetails, getBusPhoto }) {
+function createBusRouter({
+  auth,
+  createBus,
+  listBuses,
+  getBusDetails,
+  getBusPhoto,
+  changeBusStatus,
+}) {
   const router = express.Router();
   router.use((req, res, next) => {
     res.set('Cache-Control', 'private, no-store');
@@ -54,6 +65,22 @@ function createBusRouter({ auth, createBus, listBuses, getBusDetails, getBusPhot
       const bus = await getBusDetails(req.params.busId, req.auth.user);
       res.status(200).json({ bus });
     }),
+  );
+
+  router.patch(
+    '/:busId/status',
+    auth.authenticate,
+    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.csrfProtection,
+    express.json({ limit: STATUS_BODY_LIMIT }),
+    (req, res, next) =>
+      sendPrivate(res, next, async () => {
+        const bus = await changeBusStatus(
+          { busId: req.params.busId, input: req.body },
+          req.auth.user,
+        );
+        res.status(200).json({ bus });
+      }),
   );
 
   router.post(

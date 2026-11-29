@@ -78,8 +78,12 @@ test('fija el correo acreditado en la reserva y Pagos solo consulta la compra de
       ],
       { env: process.env, encoding: 'utf8' },
     );
-  // BOOK-CAJA-02 quedó después: sin ventas de boletería, su reversión pasa primero.
-  expect(rollbackOnce().status).toBe(0);
+  // Las migraciones posteriores (BOOK-CAJA-02, FLEET-11) no tienen datos que proteger aquí:
+  // se revierten por nombre hasta dejar esta como la última, sin contar cuántas son.
+  const latest = async () =>
+    (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC LIMIT 1')).rows[0].name;
+  while ((await latest()) !== '1794360000000-booking-guest-contact')
+    expect(rollbackOnce().status).toBe(0);
   const rollback = rollbackOnce();
   expect(rollback.status).toBe(1);
   expect(rollback.stdout).toBe('P0001');

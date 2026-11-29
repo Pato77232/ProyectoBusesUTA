@@ -468,6 +468,14 @@ async function expectBookingIdType(pool, expected) {
   expect(rows.every((row) => row.data_type === expected)).toBe(true);
 }
 function comparableRows(table, rows) {
+  // FLEET-11: los buses existentes se actualizan como activos; la columna nueva no altera la fila.
+  if (table === 'buses')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      if ('status' in value) expect(value.status).toBe('ACTIVE');
+      delete value.status;
+      return { row: JSON.stringify(value) };
+    });
   if (table !== 'payment_proofs') return rows;
   return rows.map(({ row }) => {
     const value = JSON.parse(row);
