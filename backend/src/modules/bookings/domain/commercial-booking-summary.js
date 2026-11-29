@@ -49,6 +49,7 @@ module.exports = function commercialBookingSummary(request, manifest, context) {
       return Object.freeze({
         ...passenger,
         seatCategory: seat.category,
+        ...(trip.seatTypesVersion === 1 && { seatType: seat.seatType ?? null }),
         quote: quote({
           amountCents: trip.amountCents,
           policy: trip.policy,
@@ -69,6 +70,7 @@ module.exports = function commercialBookingSummary(request, manifest, context) {
   return Object.freeze({
     ...request,
     schemaVersion: 2,
+    ...(trip.seatTypesVersion === 1 && { seatTypesVersion: 1 }),
     cooperativeId: trip.cooperativeId,
     departureDate: trip.departureDate,
     currency: 'USD',

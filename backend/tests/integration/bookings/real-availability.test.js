@@ -165,12 +165,16 @@ async function occupy(
     active,
   ]);
 }
-test('servidor real consulta copia publicada y solo entrega seatId/status con no-store', async () => {
+test('servidor real consulta copia publicada y entrega tipo congelado y estado con no-store', async () => {
   expect(seats.length).toBeGreaterThan(3);
   expect(
     seats.every(
       (seat) =>
-        Object.keys(seat).sort().join(',') === 'seatId,status' && seat.status === 'AVAILABLE',
+        Object.keys(seat).sort().join(',') === 'category,seatId,seatType,status' &&
+        seat.status === 'AVAILABLE' &&
+        seat.seatType.pricingCategory === seat.category &&
+        /^#[0-9A-F]{6}$/.test(seat.seatType.color) &&
+        typeof seat.seatType.id === 'string',
     ),
   ).toBe(true);
   const response = await request();

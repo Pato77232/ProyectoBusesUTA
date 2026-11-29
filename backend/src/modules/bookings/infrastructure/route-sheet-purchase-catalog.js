@@ -1,3 +1,4 @@
+const { descriptor } = require('../../../shared/seat-type-descriptor');
 const accessibleInventory = require('../domain/accessible-purchase-inventory');
 const { createAvailabilityRequest } = require('../domain/availability-request');
 const validateTrip = require('../domain/commercial-availability-trip');
@@ -57,6 +58,15 @@ function purchaseTrip(source, request) {
     ) {
       throw new BookingTripIntegrityError();
     }
+    if (source.seatTypesVersion !== undefined && source.seatTypesVersion !== 1)
+      throw new BookingTripIntegrityError();
+    if (source.seatTypesVersion === 1) {
+      try {
+        descriptor(seat.seatType, seat.category);
+      } catch {
+        throw new BookingTripIntegrityError();
+      }
+    }
     categories.set(seat.seatId, seat.category);
   }
   const accessibleSpaces = accessibleInventory(source);
@@ -66,6 +76,7 @@ function purchaseTrip(source, request) {
     ...Object.fromEntries(SOURCE_FIELDS.map((field) => [field, source[field]])),
     seatIds: Object.freeze([...trip.seatIds, ...accessibleSpaces.map((space) => space.seatId)]),
     ...(source.accessibleInventoryVersion === 2 ? { accessibleInventoryVersion: 2 } : {}),
+    ...(source.seatTypesVersion === 1 && { seatTypesVersion: 1 }),
     currency: 'USD',
     amountCents: source.amountCents,
     policy: Object.freeze(
@@ -74,7 +85,18 @@ function purchaseTrip(source, request) {
       ),
     ),
     seats: Object.freeze([
-      ...trip.seatIds.map((seatId) => Object.freeze({ seatId, category: categories.get(seatId) })),
+      ...trip.seatIds.map((seatId) =>
+        Object.freeze({
+          seatId,
+          category: categories.get(seatId),
+          ...(source.seatTypesVersion === 1 && {
+            seatType: descriptor(
+              source.seats.find((s) => s.seatId === seatId).seatType,
+              categories.get(seatId),
+            ),
+          }),
+        }),
+      ),
       ...accessibleSpaces,
     ]),
     routePoints: Object.freeze(source.routePoints.map((point) => Object.freeze({ ...point }))),
