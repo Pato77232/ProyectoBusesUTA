@@ -100,7 +100,8 @@ export function readEditor(value, sheetId, tenant) {
       typeof bus.plate !== "string" ||
       !bus.plate.trim() ||
       !Number.isSafeInteger(bus.unitNumber) ||
-      bus.unitNumber < 1
+      bus.unitNumber < 1 ||
+      ![undefined, "ACTIVE", "INACTIVE"].includes(bus.status)
     )
       fail("Catálogo de buses no verificable.");
   for (const frequency of value.frequencies)
@@ -337,6 +338,21 @@ export function tariffModel(context, previous) {
     }),
   };
 }
+/**
+ * FLEET-11: antes de revisar el guardado, ninguna agenda puede usar un bus inactivo.
+ * No se aplica al cargar: una hoja guardada con un bus luego inactivado debe poder abrirse
+ * para reemplazarlo.
+ */
+export function assertActiveAgendaBuses(model, context) {
+  for (const agenda of model.agendas) {
+    const bus = context.buses.find((item) => item.id === agenda.busId);
+    if (bus?.status === "INACTIVE")
+      fail(
+        `La unidad ${bus.unitNumber} está inactiva. Elige otra unidad o actívala en la flota.`,
+      );
+  }
+}
+
 export function programmingBody(model, context) {
   if (model.cycleStartDate !== context.sheet.routeDate)
     fail("El inicio debe coincidir con la fecha de la hoja.");

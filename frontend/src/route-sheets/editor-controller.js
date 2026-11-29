@@ -5,6 +5,7 @@ import {
   programModel,
   tariffModel,
   programmingBody,
+  assertActiveAgendaBuses,
   tariffBody,
   canonical,
   addRequired,
@@ -188,7 +189,9 @@ export function createEditorController({
       "programming",
       (m) => {
         if (
-          !state.context.buses.some((b) => b.id === busId) ||
+          !state.context.buses.some(
+            (b) => b.id === busId && b.status !== "INACTIVE",
+          ) ||
           m.agendas.some((a) => a.busId === busId)
         )
           throw new Error(
@@ -239,6 +242,8 @@ export function createEditorController({
       return;
     }
     try {
+      if (kind === "programming")
+        assertActiveAgendaBuses(state.models.programming, state.context);
       state.review = { kind, body: globalThis.structuredClone(bodyFor(kind)) };
       show("review", "Revisa el reemplazo antes de confirmar su guardado.");
     } catch (error) {
