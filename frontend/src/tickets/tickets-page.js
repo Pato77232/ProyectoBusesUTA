@@ -11,9 +11,18 @@ const more = $('#sold-more');
 const sheetSection = $('#tickets-sheet');
 
 const ZONE = 'America/Guayaquil';
-const money = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
-const date = new Intl.DateTimeFormat('es-EC', { timeZone: ZONE, dateStyle: 'full' });
-const hour = new Intl.DateTimeFormat('es-EC', { timeZone: ZONE, timeStyle: 'short' });
+const money = new Intl.NumberFormat('es-EC', {
+  style: 'currency',
+  currency: 'USD',
+});
+const date = new Intl.DateTimeFormat('es-EC', {
+  timeZone: ZONE,
+  dateStyle: 'full',
+});
+const hour = new Intl.DateTimeFormat('es-EC', {
+  timeZone: ZONE,
+  timeStyle: 'short',
+});
 const dateTime = new Intl.DateTimeFormat('es-EC', {
   timeZone: ZONE,
   dateStyle: 'medium',
@@ -55,6 +64,7 @@ function ticketCard(sheet, ticket, index) {
     title,
   );
   const body = node('div', undefined, 'ticket-body');
+  if (ticket.seatType) body.append(node('p', 'Tipo: ' + ticket.seatType.name));
   const data = node('dl', undefined, 'ticket-data');
   data.append(
     detail('Fecha de viaje', date.format(new Date(origin.departureAt))),
@@ -81,7 +91,10 @@ function soldItem(booking) {
   const card = node('article', undefined, 'form-card');
   card.append(
     node('h2', `Compra aprobada el ${dateTime.format(new Date(booking.soldAt))}`),
-    node('p', `Total ${money.format(booking.totalPriceCents / 100)} · Reserva ${booking.bookingId}`),
+    node(
+      'p',
+      `Total ${money.format(booking.totalPriceCents / 100)} · Reserva ${booking.bookingId}`,
+    ),
   );
   const link = node('a', 'Ver boletos', 'btn btn-primary');
   link.href = 'boletos.html?' + new URLSearchParams({ reserva: booking.bookingId });

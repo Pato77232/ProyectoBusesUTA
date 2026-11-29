@@ -1,3 +1,4 @@
+import { displayType } from "../fleet/seat-types.js";
 import { createBenefitsApi } from "./benefits-api.js";
 import { createBenefitBuyer } from "./benefits-controller.js";
 import { createBookingAccess } from "./access.js";
@@ -222,6 +223,17 @@ function renderSeats() {
           : "× Reservado";
     button.setAttribute("aria-label", label + seat.seatId + ", " + status);
     button.append(node("span", label + seat.seatId), node("small", status));
+    const type = displayType(seat);
+    if (type) {
+      const swatch = node("span", undefined, "seat-type-swatch");
+      swatch.style.backgroundColor = type.color;
+      swatch.setAttribute("aria-hidden", "true");
+      button.append(swatch, node("small", type.name));
+      button.setAttribute(
+        "aria-label",
+        button.getAttribute("aria-label") + ", tipo " + type.name,
+      );
+    }
     list.append(button);
   }
   element("selection-count").textContent = selected.size
@@ -313,6 +325,8 @@ function renderSummary(target, summary) {
           money(passenger.quote.totalPriceCents),
       ),
     );
+    if (passenger.seatType)
+      item.append(node("small", "Tipo: " + passenger.seatType.name));
     if (passenger.contact)
       item.append(
         node(

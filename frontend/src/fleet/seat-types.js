@@ -10,3 +10,9 @@ export function assignmentData(selects, accessible) {
       seatTypeId: select.value,
     }));
 }
+export function displayType(seat) {
+  if (seat.seatType) return seat.seatType;
+  if (seat.category === "VIP") return { name: "VIP", color: "#7C3AED" };
+  if (seat.category === "NORMAL") return { name: "Normal", color: "#2563EB" };
+  return null;
+}
