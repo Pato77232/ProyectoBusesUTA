@@ -56,6 +56,8 @@ function createApp({
 
   if (fleet) app.use(`${API_PREFIX}/bus-groups`, fleet.router);
 
+  if (fleet?.seatTypeRouter) app.use(`${API_PREFIX}/seat-types`, fleet.seatTypeRouter);
+
   if (fleet?.seatLayoutRouter) app.use(`${API_PREFIX}/seat-layouts`, fleet.seatLayoutRouter);
 
   if (frequencies) app.use(`${API_PREFIX}/frequencies`, frequencies.router);

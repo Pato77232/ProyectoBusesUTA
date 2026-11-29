@@ -25,6 +25,7 @@ afterAll(async () => {
     await pool.query(`TRUNCATE auth_guest_sessions, auth_guest_verifications, auth_guest_buyers,
       booking_guest_access_tokens, booking_proof_receipt_results,
       booking_seat_allocations, bookings, booking_trip_locks CASCADE`);
+    runMigration();
     await pool.end();
   }
 });
@@ -68,6 +69,10 @@ test('fija el correo acreditado en la reserva y Pagos solo consulta la compra de
     owner_id: expect.stringMatching(/^guest:[a-f0-9-]{36}$/),
     guest_contact_email: 'invitada@example.ec',
   });
+  await require('../../helpers/migration-target').rollbackBefore(
+    pool,
+    '1794360000000-booking-guest-contact',
+  );
   const rollback = spawnSync(
     process.execPath,
     [
