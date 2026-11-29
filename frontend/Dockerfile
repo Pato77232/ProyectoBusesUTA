@@ -54,3 +54,5 @@ COPY src/styles/route-sheets.css /usr/share/nginx/html/src/styles/route-sheets.c
 COPY pages/boletos.html /usr/share/nginx/html/pages/boletos.html
 COPY src/tickets /usr/share/nginx/html/src/tickets
 COPY src/styles/tickets.css /usr/share/nginx/html/src/styles/tickets.css
+
+COPY pages/tipos-asiento.html /usr/share/nginx/html/pages/tipos-asiento.html

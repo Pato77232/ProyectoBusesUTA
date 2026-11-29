@@ -875,3 +875,6 @@ p {
 .booking-page .booking-login form {
   margin-top: 24px;
 }
+
+/* C-07: la muestra de color acompaña texto; no reemplaza estados de ocupación. */
+.seat-type-swatch { display:inline-block; width:1.25rem; height:1.25rem; border:1px solid #646464; border-radius:4px; vertical-align:middle; margin:.25rem; flex-shrink:0; }
