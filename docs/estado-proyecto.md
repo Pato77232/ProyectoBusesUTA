@@ -1017,3 +1017,10 @@ Rama feature/BOOK-08-acreditacion-web desde 46a96a2; origin/develop observado en
 Actualización posterior BOOK-08: Leslie autoriza commit y push de B/C en feature/BOOK-08-acreditacion-web. Se mantienen los resultados comprobados y los pendientes D/revisión humana/integración; no se declara PR creada.
 
 Actualización D: pantalla local de acreditación implementada, sin commit/push/PR. [Evidencia de pantalla](evidence/BOOK-08/2026-11-04-pantalla-acreditacion.md): lint frontend y 333 pruebas aprobadas; Chrome/PostgreSQL aislado aprobó solicitud desde compra, bandeja CLERK, revisión por teclado, privacidad, reflujo y resumen posterior. El intento de repetir integraciones backend en otra base temporal fue interrumpido por el entorno sin resultado, por lo que no se presenta como aprobado; D no modifica backend y conserva la evidencia B/C. Pendientes: revisión humana e integración.
+
+
+## C-07 / CRF-000050 — actualización local del 29 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000050](specs/CRF-000050.md), issue #129 | Pablo | Implementación local completa y verificada; revisión humana e integración pendientes | Catálogo por cooperativa, Normal/VIP iniciales, asignación de buses nuevos, nombre/color congelados e integración con venta. Backend: 2.205 unitarias + 745 integraciones; frontend: 405 pruebas, incluida selección múltiple y acciones de tipo/oferta por grupo; lint/formato/build y Chrome aprobados. [Evidencia](evidence/CRF-000050/README.md). Rama desde develop; siete commits locales autorizados, sin push, PR ni fusión. Ver resultados y límites reales en spec secciones 11–13. |
