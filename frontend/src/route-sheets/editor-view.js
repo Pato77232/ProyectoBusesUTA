@@ -194,6 +194,8 @@ export function createEditorView(document, actions) {
     );
     root.append(newService);
     root.append(node("h3", "Agendas de buses"));
+    // FLEET-11: solo los buses activos se ofrecen; un inactivo ya guardado se muestra marcado.
+    const activeBuses = context.buses.filter((b) => b.status !== "INACTIVE");
     if (!context.buses.length)
       root.append(
         node(
@@ -202,19 +204,43 @@ export function createEditorView(document, actions) {
           "editor-note",
         ),
       );
-    const busOptions = context.buses.map((b) => [
+    else if (!activeBuses.length)
+      root.append(
+        node(
+          "p",
+          "Todos los buses del grupo están inactivos. Activa al menos uno en la flota para programarlo.",
+          "editor-note",
+        ),
+      );
+    const busOptions = activeBuses.map((b) => [
       b.id,
       `Unidad ${b.unitNumber} · ${b.plate}`,
     ]);
+    const optionsFor = (busId) => {
+      const current = context.buses.find((b) => b.id === busId);
+      if (current?.status !== "INACTIVE") return busOptions;
+      return [
+        [current.id, `Unidad ${current.unitNumber} · ${current.plate} (inactiva)`],
+        ...busOptions,
+      ];
+    };
     model.agendas.forEach((agenda, index) => {
       const card = node("section", undefined, "editor-item bus-agenda");
       card.dataset.agenda = String(index);
       card.append(node("h4", `Agenda ${index + 1}`));
       const fields = node("div", undefined, "editor-grid");
+      if (optionsFor(agenda.busId) !== busOptions)
+        card.append(
+          node(
+            "p",
+            "Este bus está inactivo: elige otra unidad o actívalo en la flota antes de guardar.",
+            "editor-warning",
+          ),
+        );
       select(
         fields,
         "Bus del grupo",
-        busOptions,
+        optionsFor(agenda.busId),
         agenda.busId,
         (v) =>
           edit((m) => {

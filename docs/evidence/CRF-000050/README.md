@@ -62,3 +62,8 @@ Para usarlo: abrir Registrar bus, elegir plantilla, seleccionar las posiciones d
 La implementación y evidencia se consolidaron por autorización de Pablo en siete commits. Ver [spec sección 13](../../specs/CRF-000050.md) para los seis hashes funcionales/de pruebas y el commit documental que contiene este reporte. Tras la consolidación del código se repitieron lint y 405 pruebas frontend, aprobados. No se alteró el código backend previamente verificado ni se hizo push o PR.
 
 La creación posterior de una cuenta de prueba local fue solicitada por el usuario; su contraseña no se versiona.
+
+
+## Integración posterior de develop
+
+Los resultados anteriores corresponden a la consolidación inicial. La integración con `develop` y su nueva verificación se registran en [el reporte del 29 de noviembre](merge-develop-2026-11-29.md), incluida la renumeración de la migración y la precaución para bases que ya aplicaron la numeración anterior. Los siete commits iniciales ya fueron publicados; se prepara el commit de integración solicitado.

@@ -20,7 +20,8 @@ const BUS_UNIQUE_CONSTRAINTS = [
   'buses_cooperative_unit_unique',
 ];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const BUS_SUMMARY_COLUMNS = 'id, cooperative_id, bus_group_id, plate, unit_number, capacity';
+const BUS_SUMMARY_COLUMNS =
+  'id, cooperative_id, bus_group_id, plate, unit_number, capacity, status';
 
 const isUuid = (value) => typeof value === 'string' && UUID_PATTERN.test(value);
 
@@ -147,6 +148,7 @@ function presentBusSummary(row) {
     plate: formatBusPlate(row.plate),
     unitNumber: Number(row.unit_number),
     capacity: row.capacity,
+    status: row.status,
   };
 }
 
@@ -159,6 +161,7 @@ function presentAdminBusSummary(row) {
     busGroupName: row.bus_group_name,
     capacity: row.capacity,
     photoCount: row.photo_count,
+    status: row.status,
   };
 }
 
@@ -177,6 +180,7 @@ function presentAdminBusDetails(row, seats, photos) {
       snapshot: row.seat_layout_snapshot,
     },
     capacity: row.capacity,
+    status: row.status,
     seats: seats.map(presentBusSeat),
     photos: photos.map((photo) => ({
       id: photo.id,
@@ -280,12 +284,12 @@ class PgBusRepository extends BusRepository {
     if (!isUuid(cooperativeId)) return [];
     const { rows } = await this.pool.query(
       `SELECT b.id, b.bus_group_id, g.name AS bus_group_name, b.plate, b.unit_number,
-        b.capacity, COUNT(p.id)::int AS photo_count
+        b.capacity, b.status, COUNT(p.id)::int AS photo_count
        FROM buses b
        JOIN bus_groups g ON g.id = b.bus_group_id AND g.cooperative_id = b.cooperative_id
        LEFT JOIN bus_photos p ON p.bus_id = b.id AND p.cooperative_id = b.cooperative_id
        WHERE b.cooperative_id = $1
-       GROUP BY b.id, b.bus_group_id, g.name, b.plate, b.unit_number, b.capacity
+       GROUP BY b.id, b.bus_group_id, g.name, b.plate, b.unit_number, b.capacity, b.status
        ORDER BY b.unit_number, b.id`,
       [cooperativeId],
     );
@@ -297,7 +301,7 @@ class PgBusRepository extends BusRepository {
     const { rows } = await this.pool.query(
       `SELECT b.id, b.cooperative_id, b.bus_group_id, g.name AS bus_group_name, b.plate,
         b.vin, b.unit_number, b.bodywork_brand, b.color, b.seat_layout_id,
-        b.seat_layout_version, b.seat_layout_snapshot, b.capacity
+        b.seat_layout_version, b.seat_layout_snapshot, b.capacity, b.status
        FROM buses b
        JOIN bus_groups g ON g.id = b.bus_group_id AND g.cooperative_id = b.cooperative_id
        WHERE b.id = $1 AND b.cooperative_id = $2`,
@@ -365,6 +369,20 @@ class PgBusRepository extends BusRepository {
       busId: rows[0].bus_id,
       seats: rows.filter((row) => row.seat_id !== null).map(presentBusSeat),
     };
+  }
+
+  // FLEET-11: repetir el mismo estado no cambia updated_at.
+  async updateStatus(id, cooperativeId, status) {
+    if (!isUuid(id) || !isUuid(cooperativeId)) return null;
+    const { rows } = await this.pool.query(
+      `UPDATE buses
+       SET status = $3,
+         updated_at = CASE WHEN status = $3 THEN updated_at ELSE CURRENT_TIMESTAMP END
+       WHERE id = $1 AND cooperative_id = $2
+       RETURNING id, status`,
+      [id, cooperativeId, status],
+    );
+    return rows[0] ? { id: rows[0].id, status: rows[0].status } : null;
   }
 }
 

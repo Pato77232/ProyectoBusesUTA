@@ -7,7 +7,9 @@ const {
   FrequencyNotFromCooperativeError,
   BusNotFromCooperativeError,
   BusNotInRouteSheetGroupError,
+  BusInactiveError,
 } = require('../../domain/errors/route-sheet-errors');
+const { isActiveBus, inactiveBusMessage } = require('../../domain/services/bus-availability');
 
 function addAssignmentToRouteSheetUseCase({
   routeSheetRepository,
@@ -47,6 +49,7 @@ function addAssignmentToRouteSheetUseCase({
     if (bus.busGroupId !== routeSheet.busGroupId) {
       throw new BusNotInRouteSheetGroupError();
     }
+    if (!isActiveBus(bus)) throw new BusInactiveError(inactiveBusMessage(bus));
 
     const assignments = await routeSheetAssignmentRepository.findByRouteSheetId(
       routeSheetId,

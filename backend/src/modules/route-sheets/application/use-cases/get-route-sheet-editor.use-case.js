@@ -1,5 +1,6 @@
 const { uuid } = require('../../domain/value-objects/programming-request');
 const { ProgrammingSourceError } = require('../../domain/errors/programming-persistence-errors');
+const { isActiveBus } = require('../../domain/services/bus-availability');
 function sourceId(value) {
   try {
     return uuid(value);
@@ -82,12 +83,14 @@ function getRouteSheetEditor({
     return {
       ...snapshot,
       sheet: { ...sheet, busGroupName: group.name },
-      buses: buses.map(({ id, plate, unitNumber, cooperativeId, busGroupId }) => ({
-        id,
-        plate,
-        unitNumber,
-        cooperativeId,
-        busGroupId,
+      // FLEET-11: los inactivos se informan para mostrar agendas ya guardadas, no para elegirlos.
+      buses: buses.map((bus) => ({
+        id: bus.id,
+        plate: bus.plate,
+        unitNumber: bus.unitNumber,
+        cooperativeId: bus.cooperativeId,
+        busGroupId: bus.busGroupId,
+        status: isActiveBus(bus) ? 'ACTIVE' : 'INACTIVE',
       })),
       frequencies,
     };

@@ -84,6 +84,7 @@ test('fija el correo acreditado en la reserva y Pagos solo consulta la compra de
   );
   expect(rollback.status).toBe(1);
   expect(rollback.stdout).toBe('P0001');
+  runMigration();
   expect(
     (await pool.query('SELECT guest_contact_email FROM bookings WHERE id=$1', [booking.bookingId]))
       .rows[0].guest_contact_email,

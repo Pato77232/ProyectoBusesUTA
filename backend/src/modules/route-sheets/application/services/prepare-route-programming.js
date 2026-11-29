@@ -1,6 +1,7 @@
 const validateRoutePattern = require('../../domain/services/validate-route-pattern');
 const { RouteProgrammingConflictError } = require('../../domain/errors/route-programming-errors');
 const { ProgrammingSourceError } = require('../../domain/errors/programming-persistence-errors');
+const { isActiveBus, inactiveBusMessage } = require('../../domain/services/bus-availability');
 const CONTINENTAL_OFFSET_MILLISECONDS = -5 * 60 * 60 * 1000;
 
 function conflict(code, message) {
@@ -85,6 +86,7 @@ async function prepareRouteProgramming({
       throw new ProgrammingSourceError();
     if (bus.busGroupId !== busGroupId)
       conflict('BUS_NOT_IN_ROUTE_SHEET_GROUP', 'El bus no pertenece al grupo de la hoja.');
+    if (!isActiveBus(bus)) conflict('BUS_INACTIVE', inactiveBusMessage(bus));
     const activities = agenda.activities.map((activity) => {
       const context = { ...activity, busId: agenda.busId, cooperativeId };
       if (activity.kind === 'TRANSFER') return context;

@@ -18,6 +18,7 @@ const createBusRouter = require('./interfaces/bus-router');
 const listBuses = require('./application/list-buses.use-case');
 const getBusDetails = require('./application/get-bus-details.use-case');
 const getBusPhoto = require('./application/get-bus-photo.use-case');
+const changeBusStatus = require('./application/change-bus-status.use-case');
 
 const { PgSeatTypeRepository, initialize } = require('./infrastructure/pg-seat-type.repository');
 const seatTypeManagement = require('./application/seat-type-management');
@@ -50,6 +51,7 @@ function createFleetModule({ pool, auth, env = process.env }) {
       listBuses: listBuses({ repository: busRepository }),
       getBusDetails: getBusDetails({ repository: busRepository }),
       getBusPhoto: getBusPhoto({ repository: busRepository, storage }),
+      changeBusStatus: changeBusStatus({ repository: busRepository }),
     }),
     seatLayoutRouter: createSeatLayoutRouter({ auth, listSeatLayouts: listLayouts }),
     seatLayoutQueries: { list: listLayouts },

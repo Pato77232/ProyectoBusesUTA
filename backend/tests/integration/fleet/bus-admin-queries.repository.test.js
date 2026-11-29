@@ -40,6 +40,7 @@ test('lista só buses del tenant autenticado, con grupo y número de fotos', asy
       busGroupName: 'Rutas largas',
       capacity: 42,
       photoCount: 1,
+      status: 'ACTIVE', // FLEET-11: la flota muestra el estado de cada unidad.
     },
   ]);
   await expect(repository.listAdminBuses(fixtures.second.cooperativeId)).resolves.toEqual([]);
