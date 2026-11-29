@@ -4,6 +4,10 @@
 
 [ACADEMICA-01](specs/ACADEMICA-01.md) propone DI-VIS-01 (color de separador decorativo) y DI-VIS-02 (espaciado de tarjeta informativa). Estado **propuesto**, sin introducción, selección/autor/revisor ni versión confirmados. La petición de ayuda con defectos superficiales no sustituye la autorización específica de cada candidato. No se modifica producto en ACUERDOS-01. Se mantienen todos los requisitos del protocolo siguiente y las pruebas del comportamiento correcto.
 
+## Simulacro de hotfix CRF-000068 (A-06)
+
+[ACADEMICA-02](specs/ACADEMICA-02.md) define DI-SEARCH-01: el buscador y las próximas salidas responden 503 por un valor de estado inexistente en la consulta. Estado **propuesto** el 29 de noviembre de 2026; solo en la rama del simulacro y en el entorno de pruebas, nunca en `main`. Se introduce tras la aprobación de David en el expediente y se corrige con el hotfix `v0.2.2`.
+
 ## Decisión para la primera entrega
 Edwin indicó el 4 de noviembre de 2026 que la versión **v0.1.0 no requiere errores inducidos**, según [las notas de la versión](releases/v0.1.0.md#3-errores-académicos). Los candidatos DI-VIS-01 y DI-VIS-02 permanecen propuestos y no introducidos; su existencia documental no autoriza implementarlos. Esta decisión sustituye la obligación anterior de poner defectos en `main` para esa entrega. No se atribuye aceptación individual a otros integrantes.
 
