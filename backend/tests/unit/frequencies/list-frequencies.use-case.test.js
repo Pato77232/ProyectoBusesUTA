@@ -37,6 +37,20 @@ test('normaliza filtros: status, origin y destination', async () => {
   });
 });
 
+test('valida y entrega el filtro de grupo de buses al repositorio', async () => {
+  const repository = { list: jest.fn().mockResolvedValue([]) };
+  const useCase = listFrequenciesUseCase({ repository });
+
+  await useCase(
+    { bus_group_id: '10000000-0000-4000-8000-000000000001' },
+    { role: 'COOPERATIVE_ADMIN', cooperative_id: 'coop-1' },
+  );
+
+  expect(repository.list).toHaveBeenCalledWith('coop-1', {
+    bus_group_id: '10000000-0000-4000-8000-000000000001',
+  });
+});
+
 test('ignora filtros vacíos y valida status inválido', async () => {
   // Arrange
   const repository = { list: jest.fn().mockResolvedValue([]) };

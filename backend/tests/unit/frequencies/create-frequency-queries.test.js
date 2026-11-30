@@ -6,6 +6,7 @@ const {
 const row = {
   id: 'frequency-id',
   cooperative_id: 'cooperative-id',
+  bus_group_id: '10000000-0000-4000-8000-000000000001',
   origin: 'Quito',
   destination: 'Ambato',
   departure_time: '08:30',
@@ -30,6 +31,7 @@ describe('frequencyQueries públicas', () => {
     await expect(queries.findById(row.id, row.cooperative_id)).resolves.toEqual({
       id: row.id,
       cooperativeId: row.cooperative_id,
+      busGroupId: row.bus_group_id,
       origin: row.origin,
       destination: row.destination,
       departureTime: row.departure_time,
@@ -47,6 +49,18 @@ describe('frequencyQueries públicas', () => {
   it('consulta solo frecuencias activas de la cooperativa y traduce el resumen', async () => {
     await expect(queries.findActiveByCooperativeId(row.cooperative_id)).resolves.toHaveLength(1);
     expect(repository.list).toHaveBeenCalledWith(row.cooperative_id, { status: 'ACTIVE' });
+  });
+
+  it('consulta solo las frecuencias activas del grupo solicitado', async () => {
+    await expect(
+      queries.findActiveByBusGroupId(row.bus_group_id, row.cooperative_id),
+    ).resolves.toEqual([
+      expect.objectContaining({ id: row.id, busGroupId: row.bus_group_id }),
+    ]);
+    expect(repository.list).toHaveBeenCalledWith(row.cooperative_id, {
+      status: 'ACTIVE',
+      bus_group_id: row.bus_group_id,
+    });
   });
 
   it('incluye paradas operativas al consultar el detalle', async () => {

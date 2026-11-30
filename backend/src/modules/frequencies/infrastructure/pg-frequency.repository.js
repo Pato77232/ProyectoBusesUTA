@@ -6,7 +6,7 @@ const {
 } = require('../domain/frequency-error');
 
 // `departure_time` se lee como `HH:mm` (contrato de la API) y no como el `HH:mm:ss` de PostgreSQL.
-const FREQUENCY_COLUMNS = `id, cooperative_id, origin, destination,
+const FREQUENCY_COLUMNS = `id, cooperative_id, bus_group_id, origin, destination,
   to_char(departure_time, 'HH24:MI') AS departure_time,
   ant_resolution_number, status, created_at, updated_at`;
 const ROUTE_UNIQUE_CONSTRAINT = 'frequencies_cooperative_route_unique';
@@ -15,8 +15,8 @@ const UNIQUE_VIOLATION = '23505';
 const INVALID_TEXT_REPRESENTATION = '22P02';
 
 const INSERT_FREQUENCY = `INSERT INTO frequencies(
-    cooperative_id, origin, destination, departure_time, ant_resolution_number, status)
-  VALUES ($1, $2, $3, $4, $5, $6)
+    cooperative_id, bus_group_id, origin, destination, departure_time, ant_resolution_number, status)
+  VALUES ($1, $2, $3, $4, $5, $6, $7)
   RETURNING ${FREQUENCY_COLUMNS}`;
 // Las paradas se guardan desde la posición 1: las posiciones 0 y N+1 son el origen y el destino.
 const INSERT_STOPS = `INSERT INTO frequency_stops(frequency_id, position, place)
@@ -123,6 +123,7 @@ class PgFrequencyRepository extends FrequencyRepository {
       await client.query('BEGIN');
       const { rows } = await client.query(INSERT_FREQUENCY, [
         cooperativeId,
+        data.bus_group_id,
         data.origin,
         data.destination,
         data.departure_time,
@@ -169,6 +170,10 @@ class PgFrequencyRepository extends FrequencyRepository {
     if (filters.status) {
       values.push(filters.status);
       conditions.push(`status = $${values.length}`);
+    }
+    if (filters.bus_group_id) {
+      values.push(filters.bus_group_id);
+      conditions.push(`bus_group_id = $${values.length}`);
     }
     // Coincidencia exacta normalizada: sin distinguir mayúsculas ni espacios exteriores (FREQ-01 §6).
     for (const [column, value] of [
