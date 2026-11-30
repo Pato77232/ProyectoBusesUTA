@@ -1,5 +1,6 @@
 const {createCooperativeData}=require('../../../src/modules/tenants/domain/cooperative');
-const createCooperative=require('../../../src/modules/tenants/application/create-cooperative.use-case');
+// TENANTS-02: el alta aislada se sustituyó por el alta conjunta con su administrador.
+const registerCooperative=require('../../../src/modules/tenants/application/register-cooperative.use-case');
 const listCooperatives=require('../../../src/modules/tenants/application/list-cooperatives.use-case');
 const PgCooperativeRepository=require('../../../src/modules/tenants/infrastructure/pg-cooperative.repository');
 const valid={name:'Cooperativa de prueba',ruc:'0012345678901'};
@@ -9,15 +10,17 @@ test('normaliza textos, conserva ceros de RUC y convierte opcionales vacíos en 
 test.each([null,[],{}, {...valid,name:' '},{...valid,ruc:1234567890123},{...valid,ruc:'123'},{...valid,ruc:'123456789012x'},{...valid,email:'bad'},{...valid,phone:12},{...valid,id:'client-id'}])('rechaza datos inválidos: %j',(input)=>{
  expect(()=>createCooperativeData(input)).toThrow('VALIDATION_ERROR');
 });
+const admin={email:'admin@example.ec',password:'contraseña larga de prueba'};
+const adminAccounts=()=>({prepare:jest.fn().mockResolvedValue({email:admin.email,passwordHash:'hash'}),insert:jest.fn()});
 test('caso de uso persiste solo datos normalizados para SYSTEM_ADMIN',async()=>{
- const repository={create:jest.fn().mockResolvedValue({id:'generated'})};
- await expect(createCooperative({repository})(valid,{role:'SYSTEM_ADMIN'})).resolves.toEqual({id:'generated'});
- expect(repository.create).toHaveBeenCalledWith({...valid,email:null,phone:null,address:null});
+ const repository={createWithAdmin:jest.fn().mockResolvedValue({cooperative:{id:'generated'},admin:{id:'admin'}})};
+ await expect(registerCooperative({repository,adminAccounts:adminAccounts()})({cooperative:valid,admin},{role:'SYSTEM_ADMIN'})).resolves.toEqual({cooperative:{id:'generated'},admin:{id:'admin'}});
+ expect(repository.createWithAdmin).toHaveBeenCalledWith({...valid,email:null,phone:null,address:null},expect.any(Function));
 });
 test.each([undefined,{role:'CUSTOMER'},{role:'CLERK'},{role:'COOPERATIVE_ADMIN'}])('caso de uso rechaza actor no autorizado: %j',async(actor)=>{
- const repository={create:jest.fn()};
- await expect(createCooperative({repository})(valid,actor)).rejects.toMatchObject({code:'FORBIDDEN'});
- expect(repository.create).not.toHaveBeenCalled();
+ const repository={createWithAdmin:jest.fn()};const accounts=adminAccounts();
+ await expect(registerCooperative({repository,adminAccounts:accounts})({cooperative:valid,admin},actor)).rejects.toMatchObject({code:'FORBIDDEN'});
+ expect(repository.createWithAdmin).not.toHaveBeenCalled();expect(accounts.prepare).not.toHaveBeenCalled();
 });
 test('repositorio traduce solo duplicado de RUC y conserva otros errores',async()=>{
  const pool={query:jest.fn().mockRejectedValue({code:'23505',constraint:'cooperatives_ruc_unique'})};

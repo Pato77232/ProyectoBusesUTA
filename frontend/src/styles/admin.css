@@ -32,6 +32,27 @@
 .admin-card .form-label {
   font-weight: 600;
 }
+/* TENANTS-02: indicador de los dos pasos del alta conjunta. */
+.admin-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  counter-reset: admin-step;
+}
+.admin-steps li {
+  counter-increment: admin-step;
+  color: var(--color-muted);
+}
+.admin-steps li::before {
+  content: counter(admin-step) ". ";
+}
+.admin-steps li[aria-current="step"] {
+  color: inherit;
+  font-weight: 600;
+}
 .admin-card :is(.form-control, .form-select) {
   min-height: 48px;
   border-color: var(--color-muted);

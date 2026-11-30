@@ -31,6 +31,20 @@ class PgAuthRepository {
       [sid, userId],
     );
   }
+  // TENANTS-02: el alta conjunta inserta con el cliente de su transacción.
+  async insertCooperativeAdmin(executor, { cooperativeId, email, passwordHash }) {
+    try {
+      const { rows } = await executor.query(
+        `INSERT INTO users(email,password_hash,role,cooperative_id)
+         VALUES($1,$2,'COOPERATIVE_ADMIN',$3) RETURNING id,email,role,cooperative_id`,
+        [email, passwordHash, cooperativeId],
+      );
+      return rows[0];
+    } catch (error) {
+      if (error.code === '23505') throw new AuthError('ADMIN_ALREADY_EXISTS');
+      throw error;
+    }
+  }
   async createCooperativeAdmin({ cooperativeId, email, passwordHash }) {
     try {
       const { rows } = await this.pool.query(

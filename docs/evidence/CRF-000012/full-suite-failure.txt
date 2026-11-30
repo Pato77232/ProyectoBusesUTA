@@ -1,0 +1,20 @@
+FAIL tests/integration/fleet/bus-seat-immutability.test.js
+  ● la migración se revierte y reaplica sin alterar asientos
+
+    Command failed: /usr/local/bin/node /app/scripts/migrate.js down
+    No se pudo ejecutar la migración. Verifica conexión y esquema.
+
+       5 | function runMigration(direction = 'up') {
+       6 |   assertTestDatabase();
+    >  7 |   execFileSync(process.execPath,[path.join(__dirname,'../../scripts/migrate.js'),direction],{env:process.env,stdio:'pipe'});
+         |   ^
+       8 | }
+       9 | function testPool() { return createPool(assertTestDatabase()); }
+      10 | async function clearAuth(pool) {
+
+      at execFileSync (tests/helpers/database.js:7:3)
+      at runMigration (tests/helpers/migration-target.js:13:5)
+      at Object.<anonymous> (tests/integration/fleet/bus-seat-immutability.test.js:85:5)
+
+
+Resultado completo: 74 suites aprobadas, 1 fallida; 762 pruebas aprobadas, 1 fallida.

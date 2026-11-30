@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-30",
+  "changeRequest": "CRF-000012",
+  "issue": 134,
+  "pr": 165,
+  "testedCommit": "519c312970e7b65991bb0a7c4399f045d71776c4",
+  "acceptance": {
+    "passed": 4,
+    "total": 4
+  },
+  "backend": {
+    "lint": "passed",
+    "format": "passed",
+    "unit": {
+      "passed": 2276,
+      "suites": 132
+    },
+    "integration": {
+      "passed": 762,
+      "failed": 1,
+      "passedSuites": 74,
+      "failedSuites": 1
+    },
+    "targetedUsedDb": {
+      "passed": 34,
+      "failed": 2
+    },
+    "targetedFreshDb": {
+      "passed": 36,
+      "failed": 0
+    }
+  },
+  "frontend": {
+    "lint": "passed",
+    "passed": 495,
+    "targetedPassed": 14,
+    "chrome": "passed"
+  },
+  "overallResult": "Suite técnica con fallo de regresión",
+  "route": "No aplica al formulario de aceptación; regresión pendiente en reporte técnico",
+  "diagnostic": {
+    "code": "P0001",
+    "migration": "1794090000000-booking-sale-lifecycle",
+    "restoredWithMigrator": true
+  },
+  "productionChanged": false,
+  "formSubmitted": false,
+  "humanApproval": false,
+  "acceptanceFormResult": "Todas superadas: cuatro criterios de C-12",
+  "publication": "Evidencias incluidas en el commit solicitado por Pablo después de la ejecución"
+}

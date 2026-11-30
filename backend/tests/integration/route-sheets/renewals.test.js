@@ -135,7 +135,13 @@ beforeEach(async () => {
 });
 afterAll(async () => {
   if (server) await new Promise((r) => server.close(r));
-  if (pool) await pool.end();
+  // CRF-000012: una renovación residual hace que el down de 1794160000000 se niegue
+  // en las suites posteriores que revierten migraciones (fallo dependiente del orden).
+  if (pool) {
+    assertTestDatabase();
+    await pool.query('TRUNCATE cooperatives,users,auth_sessions CASCADE');
+    await pool.end();
+  }
   for (const [s, previous] of signals ?? [])
     for (const listener of process.listeners(s))
       if (!previous.includes(listener)) process.removeListener(s, listener);
