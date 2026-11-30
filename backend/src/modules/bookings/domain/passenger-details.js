@@ -3,6 +3,7 @@ const { createPassenger } = require('./passenger');
 const { createEcuadorianIdentification } = require('./ecuadorian-identification');
 
 const { contact } = require('./passenger-contact');
+const { asField } = require('./passenger-fields');
 const FIELDS = Object.freeze([
   'seatId',
   'identificationNumber',
@@ -26,7 +27,7 @@ function calendarDate(value) {
 
 function passengerName(value) {
   if (typeof value !== 'string' || CONTROL_CHARACTERS.test(value) || !/\p{L}/u.test(value)) {
-    throw new BookingValidationError();
+    throw new BookingValidationError('fullName');
   }
   return value.trim();
 }
@@ -42,11 +43,14 @@ function createPassengerDetails(input, context) {
     throw new BookingValidationError();
   }
   const onDate = calendarDate(context?.onDate);
-  const birthDate = calendarDate(input.birthDate);
-  if (birthDate > onDate) throw new BookingValidationError();
+  // VALID-01: fecha real y no posterior a hoy; el error indica el campo.
+  const birthDate = asField('birthDate', () => calendarDate(input.birthDate));
+  if (birthDate > onDate) throw new BookingValidationError('birthDate');
   const passenger = createPassenger({
     seatId: input.seatId,
-    identificationNumber: createEcuadorianIdentification(input.identificationNumber),
+    identificationNumber: asField('identificationNumber', () =>
+      createEcuadorianIdentification(input.identificationNumber),
+    ),
   });
 
   return Object.freeze({

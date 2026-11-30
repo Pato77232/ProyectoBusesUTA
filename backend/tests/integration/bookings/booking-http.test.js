@@ -544,3 +544,23 @@ test('historial rechaza sesión ausente y filtros o contexto por query', async (
   );
   expect(await counts()).toEqual({ bookings: 0, allocations: 0 });
 });
+
+// VALID-01 (CRF-000011): el servidor indica el campo del pasajero con un mensaje para ese campo.
+test.each([
+  ['2015-02-30', 'passengers.0.birthDate'],
+  ['2999-01-01', 'passengers.0.birthDate'],
+])('fecha de nacimiento %s responde 400 indicando %s sin escribir', async (birthDate, field) => {
+  const browser = await customer();
+  const input = summaryInput();
+  input.passengers = input.passengers.map((passenger, index) =>
+    index === 0 ? { ...passenger, birthDate } : passenger,
+  );
+  const response = await browser.request('/api/v1/bookings/summary', 'POST', input);
+  expect(response.status).toBe(400);
+  expect((await response.json()).error).toEqual({
+    code: 'BOOKING_VALIDATION_ERROR',
+    message: 'La fecha de nacimiento no existe o es posterior a la fecha del viaje.',
+    field,
+  });
+  expect(await counts()).toEqual({ bookings: 0, allocations: 0 });
+});
