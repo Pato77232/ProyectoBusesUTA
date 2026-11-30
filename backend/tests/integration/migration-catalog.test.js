@@ -222,6 +222,8 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'booking_trip_locks',
       'bookings',
       'route_sheet_renewals',
+      'seat_layout_versions',
+      'seat_layouts',
       'tickets',
     ]);
     expect(after.data.bookings).toEqual([]);

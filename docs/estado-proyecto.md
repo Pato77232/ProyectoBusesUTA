@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000051 / C-08 — preparación del 29 de noviembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Editor visual de plantillas](specs/CRF-000051.md), issue #130 | Pablo, asignado en GitHub | Implementación local verificada; revisión humana pendiente | Worktree independiente en `feature/CRF-000051-editor-plantillas` desde `origin/develop` `ca81f98`. Pablo confirmó cuatro asientos regulares y cinco al fondo, y asignación solo durante el alta. Backend: 2.274 unitarias y 769 integraciones; frontend: 495 pruebas; lint/formato y Chrome aprobados. [Evidencia y límites](evidence/CRF-000051/README.md). Cambios locales de #123 conservados en el checkout anterior. Cinco commits y push autorizados por Pablo; spec 10035de, aislamiento c9de2b1, backend 0f52cc9 y editor 21ef5e6; evidencia en el quinto commit documental. Revisión humana, PR, integración y despliegue pendientes. |
+
 ## OPS-WEB-01 — acceso a operaciones de cooperativa, 4 de noviembre de 2026
 
 En `feature/AUTH-WEB-01-cierre-sesion-cambio-cuenta`, sobre commit

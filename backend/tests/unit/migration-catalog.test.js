@@ -10,7 +10,8 @@ const entry = (name) => ({ name, isFile: () => true });
 const files = () => activeNames.map((name) => entry(name + '.js'));
 
 test('catálogo explícito conserva la cadena de develop, Pagos, protección, renovación y totales', () => {
-  expect(activeNames).toHaveLength(40);
+  expect(activeNames).toHaveLength(41);
+  expect(activeNames[40]).toBe('1794400000000-custom-seat-layouts');
   expect(activeNames[16]).toBe('1793730000000-commercial-trips');
   expect(activeNames[17]).toBe('1793740000000-allow-vip-bus-seats');
   expect(activeNames[18]).toBe('1793820000000-install-bookings');
@@ -117,5 +118,6 @@ test('la actualización desde develop conserva sus 34 migraciones como prefijo e
     '1794360000000-booking-guest-contact',
     '1794370000000-booking-counter-cash-sales',
     '1794380000000-bus-operational-status',
+    '1794400000000-custom-seat-layouts',
   ]);
 });
