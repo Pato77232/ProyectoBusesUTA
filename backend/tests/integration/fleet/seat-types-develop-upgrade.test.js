@@ -32,8 +32,8 @@ test('upgrade desde develop conserva bus inactivo, asientos y migraciones de caj
     created = true;
     pool = new Pool({ connectionString: url.href });
     const developNames = activeNames.slice(0, -1);
-    expect(developNames.at(-1)).toBe('1794380000000-bus-operational-status');
-    expect(activeNames.at(-1)).toBe('1794390000000-cooperative-seat-types');
+    expect(developNames.at(-1)).toBe('1794400000000-custom-seat-layouts');
+    expect(activeNames.at(-1)).toBe('1794410000000-cooperative-seat-types');
     await worker(url.href, 'raw', { names: developNames });
     const fixtures = await fleetFixtures(pool);
     const repository = new PgBusRepository(pool);

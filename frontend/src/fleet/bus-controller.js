@@ -100,7 +100,11 @@ export function createBusController({ client, view }) {
   function rejected(error) {
     if (error?.status === 401 || (error?.status === 403 && error.code !== 'CSRF_TOKEN_INVALID'))
       return accessError(error);
-    if (error?.status === 404 && error.code !== 'SEAT_TYPE_NOT_FOUND') return reloadGroups();
+    if (
+      error?.status === 404 &&
+      !['SEAT_TYPE_NOT_FOUND', 'SEAT_LAYOUT_NOT_FOUND'].includes(error.code)
+    )
+      return reloadGroups();
     if (UNCERTAIN_STATUSES.includes(error?.status) || UNCERTAIN_CODES.includes(error?.code))
       return view.status(UNCERTAIN, 'error');
     view.status(

@@ -1,0 +1,22 @@
+{
+  "result": "passed",
+  "checks": [
+    "dos pisos",
+    "cinco al fondo",
+    "rechazo de quinto regular",
+    "mover",
+    "quitar",
+    "hueco y baño",
+    "renumerar por teclado",
+    "guardar y recargar",
+    "conflicto conserva borrador",
+    "guardar copia",
+    "360 y 1280 px",
+    "zoom 200%",
+    "alta real de bus con foto y 7 asientos"
+  ],
+  "screenshots": [
+    "editor-1280.png",
+    "editor-360.png"
+  ]
+}

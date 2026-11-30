@@ -20,6 +20,11 @@ const credentials = {
   password,
   confirmation: password,
 };
+const adminFields = {
+  adminEmail: "principal@example.ec",
+  password,
+  confirmation: password,
+};
 
 function view() {
   const calls = [];
@@ -35,6 +40,7 @@ function view() {
     "lockUncertain",
     "showResult",
     "showCreated",
+    "showStep",
     "clearResult",
   ]) {
     result[method] = (...args) => calls.push([method, ...args]);
@@ -245,6 +251,7 @@ test("409 de administrador permite corregir el alta sin duplicar el envío", asy
   );
 });
 
+// TENANTS-02: el alta incluye la cuenta del administrador; se conservan las comprobaciones.
 test("cooperativa usa catálogo protegido y no repite alta con resultado incierto", async () => {
   const calls = [];
   let fail = false;
@@ -255,7 +262,10 @@ test("cooperativa usa catálogo protegido y no repite alta con resultado inciert
         return { user: { email: "global@example.ec", role: "SYSTEM_ADMIN" } };
       if (options?.method === "POST") {
         if (fail) throw new Error("network");
-        return { cooperative: { ...cooperative } };
+        return {
+          cooperative: { ...cooperative },
+          admin: { email: "principal@example.ec", cooperative_id: cooperativeId },
+        };
       }
       return { cooperatives: [cooperative] };
     },
@@ -269,16 +279,20 @@ test("cooperativa usa catálogo protegido y no repite alta con resultado inciert
     email: "",
     phone: "",
     address: "",
+    ...adminFields,
   });
   assert(rendered.calls.some(([method]) => method === "showCreated"));
   assert.deepEqual(
     calls.find(([, options]) => options?.method === "POST")[1].data,
     {
-      name: cooperative.name,
-      ruc: cooperative.ruc,
-      email: null,
-      phone: null,
-      address: null,
+      cooperative: {
+        name: cooperative.name,
+        ruc: cooperative.ruc,
+        email: null,
+        phone: null,
+        address: null,
+      },
+      admin: { email: "principal@example.ec", password },
     },
   );
   fail = true;
@@ -288,6 +302,7 @@ test("cooperativa usa catálogo protegido y no repite alta con resultado inciert
     email: "",
     phone: "",
     address: "",
+    ...adminFields,
   });
   await controller.submit({
     name: cooperative.name,
@@ -295,6 +310,7 @@ test("cooperativa usa catálogo protegido y no repite alta con resultado inciert
     email: "",
     phone: "",
     address: "",
+    ...adminFields,
   });
   assert.equal(
     calls.filter(([, options]) => options?.method === "POST").length,

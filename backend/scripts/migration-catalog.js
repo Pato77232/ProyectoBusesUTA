@@ -47,7 +47,8 @@ const activeNames = Object.freeze([
   '1794360000000-booking-guest-contact',
   '1794370000000-booking-counter-cash-sales',
   '1794380000000-bus-operational-status',
-  '1794390000000-cooperative-seat-types',
+  '1794400000000-custom-seat-layouts',
+  '1794410000000-cooperative-seat-types',
 ]);
 const migrationsDirectory = path.join(__dirname, '../migrations');
 // node-pg-migrate ancla este patrón; preservar explícitamente su exclusión de ocultos.

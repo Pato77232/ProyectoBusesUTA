@@ -71,10 +71,25 @@ async function main() {
       browser,
       `!!document.querySelector('#admin-form') && !document.querySelector('#admin-form').hidden && !document.querySelector('fieldset').disabled`,
     );
+    // TENANTS-02: paso 1 (cooperativa) y paso 2 (administrador principal) se guardan juntos.
     await browser.evaluate(
       `document.querySelector('[name=name]').value='Cooperativa QA';document.querySelector('[name=ruc]').value='0012345678901';document.querySelector('#admin-form').requestSubmit()`,
     );
+    await wait(
+      browser,
+      `!document.querySelector('[data-step="2"]').hidden && document.querySelector('[data-step="1"]').hidden`,
+    );
+    await browser.evaluate(
+      `document.querySelector('[name=adminEmail]').value=${JSON.stringify(users.cooperative.email)};document.querySelector('[name=password]').value=${JSON.stringify(users.cooperative.password)};document.querySelector('[name=confirmation]').value=${JSON.stringify(users.cooperative.password)};document.querySelector('#admin-form').requestSubmit()`,
+    );
     await wait(browser, `!document.querySelector('#admin-result').hidden`);
+    assert.ok(
+      (
+        await browser.evaluate(
+          `document.querySelector('#admin-result').textContent`,
+        )
+      ).includes(users.cooperative.email),
+    );
     const adminLink = await browser.evaluate(
       `document.querySelector('#admin-result a').getAttribute('href')`,
     );
@@ -100,8 +115,9 @@ async function main() {
       ),
       cooperativeId,
     );
+    // La pantalla de administradores sigue sirviendo para añadir otro a la cooperativa.
     await browser.evaluate(
-      `document.querySelector('[name=email]').value=${JSON.stringify(users.cooperative.email)};document.querySelector('[name=password]').value=${JSON.stringify(users.cooperative.password)};document.querySelector('[name=confirmation]').value=${JSON.stringify(users.cooperative.password)};document.querySelector('#admin-form').requestSubmit()`,
+      `document.querySelector('[name=email]').value='segundo.admin@example.ec';document.querySelector('[name=password]').value=${JSON.stringify(users.cooperative.password)};document.querySelector('[name=confirmation]').value=${JSON.stringify(users.cooperative.password)};document.querySelector('#admin-form').requestSubmit()`,
     );
     await wait(browser, `!document.querySelector('#admin-result').hidden`);
     assert.equal(

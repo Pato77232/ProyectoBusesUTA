@@ -1,3 +1,4 @@
+import { renderLayoutGrid } from './layout-grid.js';
 // FLEET-05: presenta el formulario. Los datos llegan por parámetro; bus-controller.js los pide a la API.
 import {
   buildBusData,
@@ -100,6 +101,9 @@ export function mountBusForm(form, { busGroups, seatLayouts, seatTypes = [], onV
   const legacyControls = form.querySelector('#legacy-seat-controls');
   if (legacyControls && seatTypes.length) legacyControls.hidden = true;
   const photoList = form.querySelector('#photo-list');
+  const preview = document.createElement('div');
+  preview.id = 'bus-layout-preview';
+  seatSection.prepend(preview);
   const findLayout = (id) => seatLayouts.find((layout) => layout.id === id);
 
   if (busGroups.length === 0) {
@@ -132,6 +136,11 @@ export function mountBusForm(form, { busGroups, seatLayouts, seatTypes = [], onV
         selectedSeats(form, ACCESSIBLE_SPACES.name).length >
         0;
     const layout = findLayout(event.target.value);
+    if (
+      layout?.decks.every((deck) => Number.isInteger(deck.rows) && Number.isInteger(deck.columns))
+    )
+      renderLayoutGrid(preview, layout);
+    else preview.replaceChildren();
     renderSeats(seatDecks, layout, DISABLED_SEATS);
     renderSeats(vipDecks, layout, VIP_SEATS);
     renderSeats(accessibleDecks, layout, ACCESSIBLE_SPACES);

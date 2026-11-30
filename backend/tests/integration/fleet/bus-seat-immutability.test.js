@@ -27,6 +27,7 @@ beforeAll(() => {
 });
 beforeEach(async () => {
   assertTestDatabase();
+  // El escenario de reversión no debe heredar reservas vendidas de otras suites.
   await pool.query(
     'TRUNCATE bookings, bus_photos, bus_seats, buses, bus_groups, cooperatives CASCADE',
   );

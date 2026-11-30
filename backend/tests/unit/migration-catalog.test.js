@@ -10,7 +10,8 @@ const entry = (name) => ({ name, isFile: () => true });
 const files = () => activeNames.map((name) => entry(name + '.js'));
 
 test('catálogo explícito conserva la cadena de develop, Pagos, protección, renovación y totales', () => {
-  expect(activeNames).toHaveLength(41);
+  expect(activeNames).toHaveLength(42);
+  expect(activeNames[40]).toBe('1794400000000-custom-seat-layouts');
   expect(activeNames[16]).toBe('1793730000000-commercial-trips');
   expect(activeNames[17]).toBe('1793740000000-allow-vip-bus-seats');
   expect(activeNames[18]).toBe('1793820000000-install-bookings');
@@ -35,7 +36,7 @@ test('catálogo explícito conserva la cadena de develop, Pagos, protección, re
   expect(activeNames[37]).toBe('1794360000000-booking-guest-contact');
   expect(activeNames[38]).toBe('1794370000000-booking-counter-cash-sales');
   expect(activeNames[39]).toBe('1794380000000-bus-operational-status');
-  expect(activeNames[40]).toBe('1794390000000-cooperative-seat-types');
+  expect(activeNames[41]).toBe('1794410000000-cooperative-seat-types');
   expect(() => validateHistory(activeNames.slice(0, 22))).not.toThrow();
   expect(new Set(activeNames).size).toBe(activeNames.length);
   expect([...activeNames].sort()).toEqual(activeNames);
@@ -118,6 +119,7 @@ test('la actualización desde develop conserva sus 34 migraciones como prefijo e
     '1794360000000-booking-guest-contact',
     '1794370000000-booking-counter-cash-sales',
     '1794380000000-bus-operational-status',
-    '1794390000000-cooperative-seat-types',
+    '1794400000000-custom-seat-layouts',
+    '1794410000000-cooperative-seat-types',
   ]);
 });

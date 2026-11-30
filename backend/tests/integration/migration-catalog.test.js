@@ -223,6 +223,8 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'bookings',
       'bus_seat_type_assignments',
       'route_sheet_renewals',
+      'seat_layout_versions',
+      'seat_layouts',
       'seat_types',
       'tickets',
     ]);

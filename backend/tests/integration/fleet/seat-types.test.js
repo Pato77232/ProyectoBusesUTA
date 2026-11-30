@@ -286,3 +286,54 @@ test('down no pierde el nombre congelado aunque el catálogo vuelva a su nombre 
     { name: 'Confort' },
   ]);
 });
+
+// PR #163: C-07 y TENANTS-02 comparten una única transacción.
+test('alta conjunta revierte cooperativa y tipos si falla la creación del administrador', async () => {
+  const cooperativeRepository = new PgCooperativeRepository(pool, {
+    initializeSeatTypes: initialize,
+  });
+  await expect(
+    cooperativeRepository.createWithAdmin(
+      { name: 'Conjunta incompleta', ruc: '1234567890123' },
+      async (client, cooperativeId) => {
+        expect(
+          (await client.query('SELECT id FROM seat_types WHERE cooperative_id=$1', [cooperativeId]))
+            .rows,
+        ).toHaveLength(2);
+        throw new Error('fallo de administrador');
+      },
+    ),
+  ).rejects.toThrow('fallo de administrador');
+  expect(
+    (await pool.query("SELECT id FROM cooperatives WHERE ruc='1234567890123'")).rows,
+  ).toHaveLength(0);
+  expect((await pool.query('SELECT count(*)::int AS count FROM seat_types')).rows[0].count).toBe(4);
+});
+
+test('alta conjunta usa el mismo cliente para inicializador y administrador', async () => {
+  let initializerClient;
+  const cooperativeRepository = new PgCooperativeRepository(pool, {
+    initializeSeatTypes: async (input) => {
+      initializerClient = input.client;
+      await initialize(input);
+    },
+  });
+  const result = await cooperativeRepository.createWithAdmin(
+    { name: 'Conjunta completa', ruc: '1234567890123' },
+    async (client, cooperativeId) => {
+      expect(client).toBe(initializerClient);
+      const { rows } = await client.query(
+        "INSERT INTO users(email,password_hash,role,cooperative_id) VALUES('joint@qa.invalid','hash-qa','COOPERATIVE_ADMIN',$1) RETURNING id",
+        [cooperativeId],
+      );
+      return rows[0];
+    },
+  );
+  expect(
+    (await pool.query('SELECT id FROM seat_types WHERE cooperative_id=$1', [result.cooperative.id]))
+      .rows,
+  ).toHaveLength(2);
+  expect(
+    (await pool.query('SELECT id FROM users WHERE id=$1', [result.admin.id])).rows,
+  ).toHaveLength(1);
+});

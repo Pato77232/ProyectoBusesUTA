@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-30",
+  "headBefore": "29e47fce2c6cfe1dca551d0691917b3a92fdd612",
+  "develop": "93f63d08b4faf8011071244856660c0d984c9d89",
+  "runtime": "Node 24.21.0 / PostgreSQL 16.13 (Docker QA exclusivo)",
+  "backend": {
+    "lint": 0,
+    "format": 0,
+    "unit": {
+      "passed": 2314,
+      "suites": 135
+    },
+    "integration": {
+      "passed": 787,
+      "suites": 79
+    }
+  },
+  "frontend": {
+    "lint": 0,
+    "passed": 516
+  },
+  "browsers": {
+    "seatTypes": "pr163-browser/browser-report.json",
+    "seatLayouts": "pr163-layout-browser/resultado.json",
+    "result": "passed"
+  },
+  "migration": {
+    "old": "1794390000000-cooperative-seat-types",
+    "new": "1794410000000-cooperative-seat-types",
+    "sameContent": true,
+    "catalogSize": 42
+  },
+  "humanReview": "pending",
+  "deployed": false
+}

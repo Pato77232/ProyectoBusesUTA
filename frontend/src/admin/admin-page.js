@@ -92,14 +92,46 @@ function showCooperatives(cooperatives, selectedId = null) {
   refresh.hidden = false;
 }
 
-function showCreated(cooperative) {
+const value = (name) => form.elements.namedItem(name)?.value || "";
+
+function cooperativeValues() {
+  return {
+    name: value("name"),
+    ruc: value("ruc"),
+    email: value("email"),
+    phone: value("phone"),
+    address: value("address"),
+    adminEmail: value("adminEmail"),
+    password: value("password"),
+    confirmation: value("confirmation"),
+  };
+}
+
+// TENANTS-02: alta en dos pasos; solo el paso visible se puede editar.
+let currentStep = 1;
+function showStep(step) {
+  currentStep = step;
+  for (const section of form.querySelectorAll("[data-step]"))
+    section.hidden = section.dataset.step !== String(step);
+  for (const label of form.querySelectorAll("[data-step-label]")) {
+    if (label.dataset.stepLabel === String(step))
+      label.setAttribute("aria-current", "step");
+    else label.removeAttribute("aria-current");
+  }
+  const first = form.querySelector(`[data-step="${step}"] input`);
+  if (step === 2) first?.focus();
+}
+
+function showCreated(cooperative, admin) {
   result.replaceChildren();
   const text = document.createElement("p");
   text.textContent = `${cooperative.name} · RUC ${cooperative.ruc} · ID ${cooperative.id}`;
+  const account = document.createElement("p");
+  account.textContent = `Administrador principal: ${admin.email}`;
   const link = document.createElement("a");
   link.href = `/pages/administrador-cooperativa.html?cooperativeId=${encodeURIComponent(cooperative.id)}`;
-  link.textContent = "Asignar administrador principal";
-  result.append(text, link);
+  link.textContent = "Añadir otro administrador";
+  result.append(text, account, link);
   result.hidden = false;
   form.reset();
 }
@@ -125,6 +157,7 @@ const view = {
   lockUncertain,
   showCooperatives,
   showCreated,
+  showStep,
   showResult,
   clearResult,
 };
@@ -142,23 +175,23 @@ const controller =
         requestedCooperativeId: requested.length === 1 ? requested[0] : null,
       });
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
+function clearInvalid() {
   for (const input of form.querySelectorAll("[aria-invalid]")) {
     input.removeAttribute("aria-invalid");
     if (input.name === "password")
       input.setAttribute("aria-describedby", "admin-password-help");
     else input.removeAttribute("aria-describedby");
   }
-  const value = (name) => form.elements.namedItem(name)?.value || "";
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  clearInvalid();
   if (mode === "cooperatives") {
-    controller.submit({
-      name: value("name"),
-      ruc: value("ruc"),
-      email: value("email"),
-      phone: value("phone"),
-      address: value("address"),
-    });
+    const values = cooperativeValues();
+    // Enter en el paso 1 avanza; solo el paso 2 envía.
+    if (currentStep === 1) controller.next(values);
+    else controller.submit(values);
   } else {
     controller.submit({
       cooperativeId: value("cooperative"),
@@ -169,4 +202,13 @@ form.addEventListener("submit", (event) => {
   }
 });
 refresh?.addEventListener("click", () => controller.refresh?.());
+document
+  .querySelector("#admin-next")
+  ?.addEventListener("click", () => {
+    clearInvalid();
+    controller.next(cooperativeValues());
+  });
+document
+  .querySelector("#admin-back")
+  ?.addEventListener("click", () => controller.back());
 controller.start();
