@@ -92,6 +92,11 @@ export function createAccountController({
       view.showResult(result.user);
       view.notice("La cuenta se creó correctamente. Ya puede iniciar sesión.");
     } catch (error) {
+      // VALID-01: el servidor indica el campo; el mensaje se muestra junto a él.
+      if (["email", "password"].includes(error?.field)) {
+        view.invalid(error.field, error.message);
+        return;
+      }
       const result = accountError(error);
       uncertain = Boolean(result.uncertain);
       if (result.access) {

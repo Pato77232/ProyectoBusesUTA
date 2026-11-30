@@ -1,3 +1,4 @@
+// VALID-01 (CRF-000011): RUC con dígito verificador válido, como exige el alta.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAccountController } from "../../src/admin/account-controller.js";
@@ -12,7 +13,7 @@ const otherId = "00000000-0000-4000-8000-000000000002";
 const cooperative = {
   id: cooperativeId,
   name: "Cooperativa UTA",
-  ruc: "0012345678901",
+  ruc: "1791000013001",
 };
 const password = "contraseña segura de prueba";
 const credentials = {
@@ -333,4 +334,43 @@ test("validación de cuenta comprueba correo, longitud y confirmación", () => {
     "confirmation",
   );
   assert.equal(validateAccount(credentials), null);
+});
+
+// VALID-01 (CRF-000011): el campo que indica el servidor se marca con su mensaje.
+test("el alta de oficinista marca el campo que indica el servidor", async () => {
+  const client = {
+    request: async (path) => {
+      if (path.endsWith("/me"))
+        return {
+          user: {
+            email: "admin@example.ec",
+            role: "COOPERATIVE_ADMIN",
+            cooperative_id: cooperativeId,
+          },
+        };
+      throw Object.assign(new Error("Mensaje del servidor."), {
+        status: 400,
+        code: "VALIDATION_ERROR",
+        field: "password",
+      });
+    },
+  };
+  const rendered = view();
+  const controller = createAccountController({
+    client,
+    view: rendered,
+    kind: "clerks",
+  });
+  await controller.start();
+  await controller.submit({ cooperativeId, ...credentials });
+  assert.deepEqual(
+    rendered.calls.filter(([method]) => method === "invalid").at(-1),
+    ["invalid", "password", "Mensaje del servidor."],
+  );
+  assert(rendered.calls.some(([method]) => method === "clearSecrets"));
+  await controller.submit({ cooperativeId, ...credentials });
+  assert.equal(
+    rendered.calls.filter(([method]) => method === "invalid").length,
+    2,
+  );
 });

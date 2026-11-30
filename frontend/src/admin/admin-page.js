@@ -1,4 +1,5 @@
 import { createApiClient } from "../api/api-client.js";
+import { clearFieldErrors, showFieldError } from "../forms/field-errors.js";
 import { createAccountController } from "./account-controller.js";
 import { createCooperativesController } from "./cooperatives-controller.js";
 
@@ -40,14 +41,11 @@ function setBusy(busy) {
   document.querySelector("main").setAttribute("aria-busy", String(busy));
 }
 
+// VALID-01: el mensaje queda junto al campo; el aviso general también lo anuncia.
 function invalid(field, message) {
   notice(message);
   const input = form.elements.namedItem(field);
-  input?.setAttribute("aria-invalid", "true");
-  input?.setAttribute(
-    "aria-describedby",
-    field === "password" ? "admin-password-help admin-status" : "admin-status",
-  );
+  showFieldError(input, message);
   input?.focus();
 }
 
@@ -176,12 +174,7 @@ const controller =
       });
 
 function clearInvalid() {
-  for (const input of form.querySelectorAll("[aria-invalid]")) {
-    input.removeAttribute("aria-invalid");
-    if (input.name === "password")
-      input.setAttribute("aria-describedby", "admin-password-help");
-    else input.removeAttribute("aria-describedby");
-  }
+  clearFieldErrors(form);
 }
 
 form.addEventListener("submit", (event) => {

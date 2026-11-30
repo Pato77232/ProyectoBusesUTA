@@ -1,3 +1,5 @@
+import { clearFieldErrors, showFieldError } from "../forms/field-errors.js";
+
 export function createRegisterView(root) {
   const form = root.querySelector("form");
   const fields = form.querySelector("fieldset");
@@ -13,12 +15,8 @@ export function createRegisterView(root) {
     root
       .querySelector("main")
       .setAttribute("aria-busy", String(mode === "submitting"));
-    email.removeAttribute("aria-invalid");
-    password.removeAttribute("aria-invalid");
-    confirmation.removeAttribute("aria-invalid");
-    email.removeAttribute("aria-describedby");
-    password.setAttribute("aria-describedby", "password-help");
-    confirmation.removeAttribute("aria-describedby");
+    // VALID-01: el mensaje del campo con el problema se muestra junto a él.
+    clearFieldErrors(form);
     if (errorField) {
       const input =
         errorField === "email"
@@ -26,13 +24,7 @@ export function createRegisterView(root) {
           : errorField === "confirmation"
             ? confirmation
             : password;
-      input.setAttribute("aria-invalid", "true");
-      input.setAttribute(
-        "aria-describedby",
-        errorField === "password"
-          ? "password-help register-status"
-          : "register-status",
-      );
+      showFieldError(input, message);
       input.focus();
     } else if (mode !== "form") {
       status.focus();

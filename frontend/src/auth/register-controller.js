@@ -61,6 +61,16 @@ export function createRegisterController({
       });
       registeredEmail = email.trim();
     } catch (error) {
+      // VALID-01: el servidor indica el campo; el mensaje se muestra junto a él.
+      if (["email", "password"].includes(error?.field)) {
+        state = "form";
+        view.render({
+          mode: state,
+          message: error.message,
+          errorField: error.field,
+        });
+        return;
+      }
       state = ERRORS[error.code] ? "form" : "uncertain";
       view.render({
         mode: state,
