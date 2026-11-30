@@ -64,6 +64,29 @@
       >
         Reintentar
       </button>
+      <div id="inventory-filters" class="row g-3 align-items-end mb-4" hidden>
+        <div class="col-12 col-md-6">
+          <label for="inventory-group" class="form-label">Grupo de buses</label>
+          <select
+            id="inventory-group"
+            class="form-select"
+            disabled
+            aria-describedby="inventory-filter-help"
+          >
+            <option value="">Todos</option>
+          </select>
+          <p id="inventory-filter-help" class="form-text mb-0">
+            Elige un grupo o «Todos» para ver la flota completa.
+          </p>
+        </div>
+        <p
+          id="inventory-count"
+          class="col-12 col-md-6 mb-0"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        ></p>
+      </div>
       <div id="bus-inventory" aria-live="polite"></div>
     </main>
     <script type="module" src="/src/fleet/bus-inventory-page.js"></script>

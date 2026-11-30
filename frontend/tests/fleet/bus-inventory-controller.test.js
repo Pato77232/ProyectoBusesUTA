@@ -73,6 +73,7 @@ function fixture({ routes = {}, search = "" } = {}) {
       events.push([name, ...args]);
   const view = {
     loading: record("loading"),
+    filters: record("filters"),
     showList: record("showList"),
     showDetails: record("showDetails"),
     signedOut: record("signedOut"),

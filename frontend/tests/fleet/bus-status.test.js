@@ -73,6 +73,7 @@ function inventory(replies) {
   const view = Object.fromEntries(
     [
       "loading",
+      "filters",
       "showList",
       "showDetails",
       "signedOut",
