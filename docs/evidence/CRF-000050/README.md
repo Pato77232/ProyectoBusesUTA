@@ -72,3 +72,14 @@ Los resultados anteriores corresponden a la consolidación inicial. La integraci
 ## Registro documental — 30/11/2026
 
 Se actualizó la trazabilidad del trabajo realizado en CRF-000050: catálogo de tipos por cooperativa, asignación por selección múltiple y control de asientos ofrecidos, con evidencias enlazadas en este reporte. Esta actualización es únicamente documental; no modifica funcionalidades ni representa una nueva ejecución de pruebas. Se mantienen los resultados y límites registrados en la evidencia de integración.
+
+
+## Guía de consulta de evidencias
+
+Para revisar CRF-000050, consultar en este orden:
+
+1. [Spec funcional](../../specs/CRF-000050.md): alcance y comportamiento acordados del catálogo y la selección múltiple.
+2. [Reporte del navegador](browser-report.json): escenarios ejecutados sobre catálogo, editor y alta de bus.
+3. [Integración con develop](merge-develop-2026-11-29.md): resultados posteriores a la integración y límites de actualización de bases existentes.
+
+Las cifras de cada reporte corresponden a su ejecución original; no deben sumarse como pruebas distintas ni interpretarse como una nueva ejecución por esta guía.
