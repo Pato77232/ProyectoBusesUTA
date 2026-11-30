@@ -6,6 +6,7 @@ const {
 } = require('../../../src/modules/frequencies/domain/frequency-error');
 
 const valid = {
+  bus_group_id: '10000000-0000-4000-8000-000000000001',
   origin: 'Ambato',
   destination: 'Quito',
   departure_time: '14:00',
@@ -27,6 +28,7 @@ test('normaliza textos, aplica ACTIVE por defecto y deja la ruta directa sin par
 
   // Assert
   expect(frequency).toEqual({
+    bus_group_id: valid.bus_group_id,
     origin: 'Ambato',
     destination: 'Quito',
     departure_time: '14:00',
@@ -90,6 +92,15 @@ test('ignora el cooperative_id del cuerpo: lo toma el servidor de la sesión (RN
   // Assert
   expect(frequency.cooperative_id).toBeUndefined();
 });
+
+test.each([undefined, null, '', 'grupo-invalido'])(
+  'requiere un grupo de buses válido: %p',
+  (busGroupId) => {
+    expect(() => createFrequency({ ...valid, bus_group_id: busGroupId })).toThrow(
+      FrequencyValidationError,
+    );
+  },
+);
 
 test.each([undefined, null, '', '   '])(
   'rechaza la frecuencia sin resolución ANT cuando llega ausente o vacía: %j (RN-21)',
