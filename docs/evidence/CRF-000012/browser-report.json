@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "commit": "519c312970e7b65991bb0a7c4399f045d71776c4",
+  "criteriaPassed": 4,
+  "checks": [
+    "dos pasos visibles por separado",
+    "Siguiente bloqueado con nombre vacío, RUC corto y correo inválido",
+    "Siguiente no persiste datos",
+    "Volver conserva datos",
+    "confirmación de contraseña inválida no escribe",
+    "correo ocupado revierte alta sin filas nuevas",
+    "alta válida crea ambos vinculados",
+    "RUC duplicado no crea cuenta ni cooperativa",
+    "administrador creado puede iniciar sesión",
+    "contraseñas limpiadas tras alta",
+    "sin desbordamiento 360/1280"
+  ],
+  "limits": [
+    "sin lector de pantalla ni zoom nativo 200%",
+    "sin caída de red ni fallo del motor durante COMMIT",
+    "login inicial por API para aislar el recorrido de un smoke heredado desactualizado"
+  ]
+}

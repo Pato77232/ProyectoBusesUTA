@@ -1026,3 +1026,10 @@ Rama feature/BOOK-08-acreditacion-web desde 46a96a2; origin/develop observado en
 Actualización posterior BOOK-08: Leslie autoriza commit y push de B/C en feature/BOOK-08-acreditacion-web. Se mantienen los resultados comprobados y los pendientes D/revisión humana/integración; no se declara PR creada.
 
 Actualización D: pantalla local de acreditación implementada, sin commit/push/PR. [Evidencia de pantalla](evidence/BOOK-08/2026-11-04-pantalla-acreditacion.md): lint frontend y 333 pruebas aprobadas; Chrome/PostgreSQL aislado aprobó solicitud desde compra, bandeja CLERK, revisión por teclado, privacidad, reflujo y resumen posterior. El intento de repetir integraciones backend en otra base temporal fue interrumpido por el entorno sin resultado, por lo que no se presenta como aprobado; D no modifica backend y conserva la evidencia B/C. Pendientes: revisión humana e integración.
+
+
+## C-12 / CRF-000012 — prueba del 30 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| TENANTS-02, issue #134, PR #165 | Edwin; prueba solicitada por Pablo con asistencia de Codex | Cuatro criterios de aceptación aprobados; regresión técnica pendiente | Base 519c312 probada en copia QA aislada. Backend lint/formato y 2.276 unitarias; integración completa 762 aprobadas/1 fallida en reversión de asientos. Tres suites sobre base usada: 34 aprobadas/2 fallidas; base nueva: 36/36. Diagnóstico P0001 en protección de ventas/rechazos persistidos. Frontend lint y 495 pruebas, Chrome específico aprobados. [Reporte y formulario](evidence/CRF-000012/README.md). Formulario limitado a los cuatro criterios: Todas superadas. Fallo de regresión conservado en el reporte técnico. Commit/push de evidencias solicitado por Pablo; sin cambios de producción ni aprobación humana. |

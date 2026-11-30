@@ -63,3 +63,12 @@ La contraseña nunca se devuelve ni se registra.
 - Pruebas adaptadas y marcadas TENANTS-02: `cooperatives.test.js`, `tests/unit/tenants/create-cooperative.test.js`, `tests/admin/administration.test.js` y `tests/admin-browser-smoke.cjs` (dos pasos; sigue comprobando la pantalla de añadir otro administrador).
 - **Smoke `test:admin` no verificable aquí:** falla en el inicio de sesión inicial, antes de llegar a este cambio. Desde la integración `c04e0d2`, el login redirige al panel del rol y la prueba espera «Sesión iniciada.» en la misma página. Además requiere `google-chrome` (con Edge: `BROWSER_BIN`). Es un problema previo de la prueba, fuera del alcance de este CRF.
 - Pendiente: prueba y revisión de Pablo en el sistema de control de cambios.
+
+
+## 8. Prueba de aceptación solicitada por Pablo — 30/11/2026
+
+Se probó el commit `519c312970e7b65991bb0a7c4399f045d71776c4` en una copia QA aislada, con asistencia de Codex. Los cuatro criterios funcionales pasaron en Chrome y PostgreSQL: dos pasos, validación de Siguiente sin persistencia, alta conjunta con cuenta vinculada y login posterior, y reversión ante correo/RUC ocupados. Capturas 360/1280 y script reproducible conservados.
+
+Backend lint/formato y 2.276 unitarias aprobados; frontend lint y 495 pruebas aprobados. La suite completa de integración terminó con **762 aprobadas y 1 fallida** en reversión de migraciones de asientos. Reejecución de tres suites sobre la base usada: 34 aprobadas/2 fallidas; mismas suites en base nueva: 36/36. El diagnóstico devuelve P0001 al revertir booking-sale-lifecycle con ventas/rechazos persistidos, compatible con residuos entre suites. No se modificaron producto, migraciones ni protecciones.
+
+Por indicación de Pablo, el formulario de aceptación incluye únicamente los cuatro criterios: Todas superadas. El fallo de regresión permanece en el reporte técnico y la suite completa no se declara aprobada. [Evidencia y límites](../evidence/CRF-000012/README.md); [textos del formulario](../evidence/CRF-000012/formulario.md). Pendiente revisión humana. Publicación de estas evidencias autorizada por Pablo.

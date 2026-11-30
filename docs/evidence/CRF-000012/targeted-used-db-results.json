@@ -1,0 +1,167 @@
+{
+  "context": "Reejecución dirigida sobre la base posterior a la suite completa; NO base nueva",
+  "success": false,
+  "passed": 34,
+  "failed": 2,
+  "tests": [
+    {
+      "file": "tests/integration/cooperatives.test.js",
+      "assertions": [
+        {
+          "name": "SYSTEM_ADMIN crea la cooperativa y su administrador principal juntos",
+          "status": "passed"
+        },
+        {
+          "name": "un correo de administrador ocupado revierte también la cooperativa",
+          "status": "passed"
+        },
+        {
+          "name": "un RUC duplicado no crea la cuenta del administrador",
+          "status": "passed"
+        },
+        {
+          "name": "sin administrador o con credenciales inválidas no se escribe nada",
+          "status": "passed"
+        },
+        {
+          "name": "SYSTEM_ADMIN lista cooperativas ordenadas sin datos de contacto",
+          "status": "passed"
+        },
+        {
+          "name": "CUSTOMER no consulta el catálogo global",
+          "status": "passed"
+        },
+        {
+          "name": "COOPERATIVE_ADMIN no consulta el catálogo global",
+          "status": "passed"
+        },
+        {
+          "name": "CLERK no consulta el catálogo global",
+          "status": "passed"
+        },
+        {
+          "name": "sin sesión vigente no se consulta el catálogo global",
+          "status": "passed"
+        },
+        {
+          "name": "opcionales omitidos o vacíos se guardan como null",
+          "status": "passed"
+        },
+        {
+          "name": "CUSTOMER recibe 403 y no escribe",
+          "status": "passed"
+        },
+        {
+          "name": "COOPERATIVE_ADMIN recibe 403 y no escribe",
+          "status": "passed"
+        },
+        {
+          "name": "CLERK recibe 403 y no escribe",
+          "status": "passed"
+        },
+        {
+          "name": "sesión ausente, revocada o vencida no permite crear",
+          "status": "passed"
+        },
+        {
+          "name": "CSRF ausente o manipulado bloquea el alta",
+          "status": "passed"
+        },
+        {
+          "name": "rechaza datos inválidos, id y permisos aportados en el cuerpo",
+          "status": "passed"
+        },
+        {
+          "name": "RUC duplicado y solicitudes simultáneas producen una sola fila",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/integration/cooperative-admin.test.js",
+      "assertions": [
+        {
+          "name": "crea administrador, conserva sesión del operador y permite login con contexto correcto",
+          "status": "passed"
+        },
+        {
+          "name": "CUSTOMER no crea administradores",
+          "status": "passed"
+        },
+        {
+          "name": "COOPERATIVE_ADMIN no crea administradores",
+          "status": "passed"
+        },
+        {
+          "name": "CLERK no crea administradores",
+          "status": "passed"
+        },
+        {
+          "name": "rechaza sesiones ausentes, revocadas y vencidas sin escrituras",
+          "status": "passed"
+        },
+        {
+          "name": "CSRF inválido y cuerpos o UUID inválidos no escriben",
+          "status": "passed"
+        },
+        {
+          "name": "cooperativa inexistente devuelve 404 sin crear usuario",
+          "status": "passed"
+        },
+        {
+          "name": "email normalizado existente no convierte la cuenta ni crea administrador",
+          "status": "passed"
+        },
+        {
+          "name": "altas simultáneas y segunda alta preservan un único administrador",
+          "status": "passed"
+        },
+        {
+          "name": "índice reversible conserva filas y rechaza duplicados previos sin borrarlos",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "file": "tests/integration/fleet/bus-seat-immutability.test.js",
+      "assertions": [
+        {
+          "name": "el alta crea los asientos igual que antes",
+          "status": "passed"
+        },
+        {
+          "name": "rechaza cambiar offered de un asiento registrado",
+          "status": "passed"
+        },
+        {
+          "name": "rechaza cambiar category de un asiento registrado",
+          "status": "passed"
+        },
+        {
+          "name": "rechaza cambiar label de un asiento registrado",
+          "status": "passed"
+        },
+        {
+          "name": "rechaza cambiar layout_seat_key de un asiento registrado",
+          "status": "passed"
+        },
+        {
+          "name": "rechaza cambiar row_index de un asiento registrado",
+          "status": "passed"
+        },
+        {
+          "name": "rechaza una actualización que no cambia valores",
+          "status": "passed"
+        },
+        {
+          "name": "rechaza borrar asientos, también en cascada desde el bus",
+          "status": "passed"
+        },
+        {
+          "name": "la migración se revierte y reaplica sin alterar asientos",
+          "status": "failed"
+        }
+      ]
+    }
+  ]
+}
