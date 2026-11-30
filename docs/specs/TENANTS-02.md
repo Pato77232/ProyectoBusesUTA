@@ -64,6 +64,38 @@ La contraseña nunca se devuelve ni se registra.
 - **Smoke `test:admin` no verificable aquí:** falla en el inicio de sesión inicial, antes de llegar a este cambio. Desde la integración `c04e0d2`, el login redirige al panel del rol y la prueba espera «Sesión iniciada.» en la misma página. Además requiere `google-chrome` (con Edge: `BROWSER_BIN`). Es un problema previo de la prueba, fuera del alcance de este CRF.
 - Pendiente: prueba y revisión de Pablo en el sistema de control de cambios.
 
+## 8. Correcciones, ronda 2 (30 de noviembre de 2026)
+
+David pidió tres cosas: (1) resolver y documentar el fallo de regresión que Pablo detectó en la suite completa ([evidencia](../evidence/CRF-000012/README.md)), (2) una ejecución completa satisfactoria sobre el código candidato y (3) que el CCC registre su decisión sobre el rollout hacia `develop`.
+
+### 8.1 Causa del fallo de regresión
+
+No es un defecto del alta conjunta. Varias suites de integración revierten migraciones para comprobar su `down`, y algunos `down` se niegan a propósito (`P0001`) si hay datos persistidos que se perderían. Dos suites dejaban esos datos al terminar, porque solo limpiaban al **empezar** cada prueba:
+
+| Suite que deja datos | Dato residual | `down` que se niega | Suites afectadas |
+|---|---|---|---|
+| `bookings/booking-sale-confirmation.test.js` | Reserva `SOLD` | `1794090000000-booking-sale-lifecycle` | `fleet/bus-seat-immutability`, `cooperative-admin` (las que falló Pablo) |
+| `route-sheets/renewals.test.js` | Fila en `route_sheet_renewals` | `1794160000000-route-sheet-renewals` | `bookings/pg-booking.repository` |
+
+Jest ordena las suites según su caché (fallos y duraciones previas), por eso el fallo dependía del orden: en un equipo pasaba todo y en otro no. Reproducido de forma determinista ejecutando la suite residual y después la afectada: 2 fallos idénticos a los de Pablo, y 1 fallo en `pg-booking.repository` con la de renovaciones.
+
+### 8.2 Corrección
+
+Cada una de las dos suites limpia en `afterAll` lo mismo que ya limpiaba al empezar (`TRUNCATE` sobre la base de pruebas protegida por `assertTestDatabase`). No se eliminó, debilitó ni cambió ninguna comprobación; no se tocaron migraciones ni código de producto. Tras la corrección, los mismos órdenes que fallaban pasan (19/19 y 16/16).
+
+Estos dos archivos pertenecen a Reservas y Hojas de ruta, fuera de los módulos autorizados para CRF-000012: **desviación por registrar ante el CCC** (solo pruebas, sin cambio funcional).
+
+### 8.3 Ejecución completa sobre el código candidato
+
+Base de pruebas nueva (`docker-compose.test.yml`, `down -v` + `up`), rama `feature/CRF-000012-alta-cooperativa` con esta corrección:
+
+- Backend: lint y formato limpios; **2276/2276** unitarias (132 suites) y **763/763** de integración (75 suites).
+- Frontend: lint limpio y **495/495** pruebas.
+
+### 8.4 Rollout hacia develop
+
+El plan de rollout aprobado dice `main`; la rama y el PR #165 van a `develop`, la práctica acordada del equipo. La decisión corresponde al CCC (David); queda **pendiente de registro**, no se da por aprobada aquí.
+
 
 ## 8. Prueba de aceptación solicitada por Pablo — 30/11/2026
 
