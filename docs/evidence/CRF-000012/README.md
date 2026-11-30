@@ -80,3 +80,8 @@ Por indicación de Pablo, el formulario registra únicamente los cuatro criterio
 ## Publicación de evidencias
 
 Pablo solicitó el commit y push de las evidencias a la rama de C-12. Este commit incorpora solo documentación, capturas, resultados y el script reproducible de esta ejecución; conserva el fallo de regresión y diferencia su resultado del formulario de aceptación. Las menciones anteriores a «sin commit/push» describen la ejecución de pruebas previa a esta autorización.
+
+
+## Registro del trabajo documental — 30/11/2026
+
+Las evidencias de aceptación quedaron publicadas en el commit `d683f98`. Para el seguimiento se registra la organización del reporte, capturas y textos de los cuatro criterios de C-12. Esta actualización aclara el trabajo documental realizado; no modifica Cooperativas ni Autenticación, no repite las pruebas y mantiene pendiente la incidencia de regresión descrita arriba.
