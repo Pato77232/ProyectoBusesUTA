@@ -4,12 +4,18 @@ import {
   requireRole,
   validateAccount,
 } from "./admin-core.js";
+import {
+  isValidEcuadorianRuc,
+  isValidEmail,
+  normalizeEcuadorianPhone,
+} from "../forms/field-rules.js";
 
 // TENANTS-02 (CRF-000012): la cooperativa y su administrador se registran juntos en dos pasos.
 const COOPERATIVE_STEP = 1;
 const ADMIN_STEP = 2;
 
-function validateCooperative({ name, ruc, email }) {
+// VALID-01 (CRF-000011): mismas reglas que el servidor para RUC, correo y teléfono.
+function validateCooperative({ name, ruc, email, phone }) {
   if (typeof name !== "string" || !name.trim()) {
     return { field: "name", message: "Introduce el nombre de la cooperativa." };
   }
@@ -19,14 +25,39 @@ function validateCooperative({ name, ruc, email }) {
       message: "El RUC debe tener exactamente 13 dígitos.",
     };
   }
-  if (email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email.trim())) {
+  if (!isValidEcuadorianRuc(ruc.trim())) {
+    return {
+      field: "ruc",
+      message:
+        "El RUC no es válido: revisa la provincia, el establecimiento (001) y el dígito verificador.",
+    };
+  }
+  if (email?.trim() && !isValidEmail(email)) {
     return {
       field: "email",
       message: "Introduce un correo válido o deja el campo vacío.",
     };
   }
+  if (phone?.trim() && !normalizeEcuadorianPhone(phone)) {
+    return {
+      field: "phone",
+      message:
+        "Usa un celular de 10 dígitos (09XXXXXXXX) o un fijo de 9 dígitos (0[2-7]XXXXXXX), o deja el campo vacío.",
+    };
+  }
   return null;
 }
+
+// VALID-01: campo que indica el servidor → nombre del campo en el formulario y su paso.
+const SERVER_FIELDS = {
+  "cooperative.name": ["name", COOPERATIVE_STEP],
+  "cooperative.ruc": ["ruc", COOPERATIVE_STEP],
+  "cooperative.email": ["email", COOPERATIVE_STEP],
+  "cooperative.phone": ["phone", COOPERATIVE_STEP],
+  "cooperative.address": ["address", COOPERATIVE_STEP],
+  "admin.email": ["adminEmail", ADMIN_STEP],
+  "admin.password": ["password", ADMIN_STEP],
+};
 
 /** El correo de la cuenta usa el campo `adminEmail` para no confundirse con el de contacto. */
 function validateAdmin({ adminEmail, password, confirmation }) {
@@ -125,6 +156,10 @@ export function createCooperativesController({ client, view }) {
       view.deny(
         "Tu sesión no permite esta operación. Inicia sesión con un administrador del sistema.",
       );
+    } else if (SERVER_FIELDS[error?.field]) {
+      const [field, step] = SERVER_FIELDS[error.field];
+      view.showStep(step);
+      view.invalid(field, error.message);
     } else if (error?.code === "COOPERATIVE_ALREADY_EXISTS") {
       view.showStep(COOPERATIVE_STEP);
       view.invalid(

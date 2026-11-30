@@ -5,7 +5,8 @@ const CooperativeError = require('../domain/cooperative-error');
 const ADMIN_ERRORS = new Set(['ADMIN_VALIDATION_ERROR', 'ADMIN_ALREADY_EXISTS']);
 
 function adminError(error) {
-  return ADMIN_ERRORS.has(error?.code) ? new CooperativeError(error.code) : error;
+  if (!ADMIN_ERRORS.has(error?.code)) return error;
+  return new CooperativeError(error.code, error.field ? `admin.${error.field}` : undefined);
 }
 
 /**

@@ -3,9 +3,10 @@ const {createCooperativeData}=require('../../../src/modules/tenants/domain/coope
 const registerCooperative=require('../../../src/modules/tenants/application/register-cooperative.use-case');
 const listCooperatives=require('../../../src/modules/tenants/application/list-cooperatives.use-case');
 const PgCooperativeRepository=require('../../../src/modules/tenants/infrastructure/pg-cooperative.repository');
-const valid={name:'Cooperativa de prueba',ruc:'0012345678901'};
+// VALID-01 (CRF-000011): RUC con dígito verificador válido; las altas por la API ya lo exigen.
+const valid={name:'Cooperativa de prueba',ruc:'1791000013001'};
 test('normaliza textos, conserva ceros de RUC y convierte opcionales vacíos en null',()=>{
- expect(createCooperativeData({name:' Bus UTA ',ruc:' 0012345678901 ',email:' TEST@EXAMPLE.EC ',phone:' ',address:null})).toEqual({name:'Bus UTA',ruc:'0012345678901',email:'test@example.ec',phone:null,address:null});
+ expect(createCooperativeData({name:' Bus UTA ',ruc:' 0990004196001 ',email:' TEST@EXAMPLE.EC ',phone:' ',address:null})).toEqual({name:'Bus UTA',ruc:'0990004196001',email:'test@example.ec',phone:null,address:null});
 });
 test.each([null,[],{}, {...valid,name:' '},{...valid,ruc:1234567890123},{...valid,ruc:'123'},{...valid,ruc:'123456789012x'},{...valid,email:'bad'},{...valid,phone:12},{...valid,id:'client-id'}])('rechaza datos inválidos: %j',(input)=>{
  expect(()=>createCooperativeData(input)).toThrow('VALIDATION_ERROR');
