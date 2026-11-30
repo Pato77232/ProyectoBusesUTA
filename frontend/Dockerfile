@@ -65,3 +65,7 @@ COPY pages/historial-reservas.html /usr/share/nginx/html/pages/historial-reserva
 COPY pages/buses.html /usr/share/nginx/html/pages/buses.html
 COPY pages/grupos-buses.html /usr/share/nginx/html/pages/grupos-buses.html
 COPY pages/mi-cuenta.html /usr/share/nginx/html/pages/mi-cuenta.html
+
+# CRF-000051: editor y estilos de plantillas privadas.
+COPY pages/plantillas-asientos.html /usr/share/nginx/html/pages/plantillas-asientos.html
+COPY src/styles/seat-layouts.css /usr/share/nginx/html/src/styles/seat-layouts.css
