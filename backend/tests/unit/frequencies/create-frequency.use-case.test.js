@@ -6,6 +6,7 @@ const {
   FrequencyAlreadyExistsError,
   FrequencyValidationError,
   FrequencyError,
+  BusGroupNotFoundError,
 } = require('../../../src/modules/frequencies/domain/frequency-error');
 
 const valid = {
@@ -23,7 +24,8 @@ test('crea la frecuencia cuando el usuario es COOPERATIVE_ADMIN de la cooperativ
   const repository = {
     create: jest.fn().mockResolvedValue({ id: 'uuid-123', ...frequency }),
   };
-  const useCase = createFrequencyUseCase({ repository });
+  const busGroupQueries = { findById: jest.fn().mockResolvedValue({ id: valid.bus_group_id }) };
+  const useCase = createFrequencyUseCase({ repository, busGroupQueries });
 
   // Act
   const result = await useCase(valid, { role: 'COOPERATIVE_ADMIN', cooperative_id: 'coop-1' });
@@ -31,13 +33,14 @@ test('crea la frecuencia cuando el usuario es COOPERATIVE_ADMIN de la cooperativ
   // Assert
   expect(repository.create).toHaveBeenCalledTimes(1);
   expect(repository.create).toHaveBeenCalledWith('coop-1', frequency);
+  expect(busGroupQueries.findById).toHaveBeenCalledWith(valid.bus_group_id, 'coop-1');
   expect(result).toEqual({ id: 'uuid-123', ...frequency });
 });
 
 test('rechaza a usuarios sin rol COOPERATIVE_ADMIN', async () => {
   // Arrange
   const repository = { create: jest.fn() };
-  const useCase = createFrequencyUseCase({ repository });
+  const useCase = createFrequencyUseCase({ repository, busGroupQueries: { findById: jest.fn() } });
 
   // Act / Assert
   await expect(useCase(valid, { role: 'CUSTOMER' })).rejects.toBeInstanceOf(FrequencyError);
@@ -48,7 +51,7 @@ test('rechaza a usuarios sin rol COOPERATIVE_ADMIN', async () => {
 test('rechaza cuando el actor no tiene cooperative_id', async () => {
   // Arrange
   const repository = { create: jest.fn() };
-  const useCase = createFrequencyUseCase({ repository });
+  const useCase = createFrequencyUseCase({ repository, busGroupQueries: { findById: jest.fn() } });
 
   // Act / Assert
   await expect(useCase(valid, { role: 'COOPERATIVE_ADMIN' })).rejects.toMatchObject({
@@ -61,7 +64,7 @@ test('propaga FrequencyRequiresAntResolutionError del dominio', async () => {
   // Arrange
   const input = { ...valid, ant_resolution_number: '' };
   const repository = { create: jest.fn() };
-  const useCase = createFrequencyUseCase({ repository });
+  const useCase = createFrequencyUseCase({ repository, busGroupQueries: { findById: jest.fn() } });
 
   // Act / Assert
   await expect(
@@ -74,7 +77,7 @@ test('propaga FrequencySegmentPricesMismatchError del dominio', async () => {
   // Arrange
   const input = { ...valid, segment_prices: [] };
   const repository = { create: jest.fn() };
-  const useCase = createFrequencyUseCase({ repository });
+  const useCase = createFrequencyUseCase({ repository, busGroupQueries: { findById: jest.fn() } });
 
   // Act / Assert
   await expect(
@@ -87,7 +90,7 @@ test('propaga FrequencyValidationError del dominio', async () => {
   // Arrange
   const input = { ...valid, origin: 'Quito', destination: 'Quito' };
   const repository = { create: jest.fn() };
-  const useCase = createFrequencyUseCase({ repository });
+  const useCase = createFrequencyUseCase({ repository, busGroupQueries: { findById: jest.fn() } });
 
   // Act / Assert
   await expect(
@@ -99,10 +102,21 @@ test('propaga FrequencyValidationError del dominio', async () => {
 test('propaga FrequencyAlreadyExistsError del repositorio', async () => {
   // Arrange
   const repository = { create: jest.fn().mockRejectedValue(new FrequencyAlreadyExistsError()) };
-  const useCase = createFrequencyUseCase({ repository });
+  const useCase = createFrequencyUseCase({ repository, busGroupQueries: { findById: jest.fn().mockResolvedValue({ id: valid.bus_group_id }) } });
 
   // Act / Assert
   await expect(
     useCase(valid, { role: 'COOPERATIVE_ADMIN', cooperative_id: 'coop-1' }),
   ).rejects.toBeInstanceOf(FrequencyAlreadyExistsError);
+});
+
+test('rechaza un grupo inexistente o ajeno antes de guardar la frecuencia', async () => {
+  const repository = { create: jest.fn() };
+  const busGroupQueries = { findById: jest.fn().mockResolvedValue(null) };
+  const useCase = createFrequencyUseCase({ repository, busGroupQueries });
+
+  await expect(
+    useCase(valid, { role: 'COOPERATIVE_ADMIN', cooperative_id: 'coop-1' }),
+  ).rejects.toBeInstanceOf(BusGroupNotFoundError);
+  expect(repository.create).not.toHaveBeenCalled();
 });

@@ -24,6 +24,7 @@ const ERRORS = {
     'Ya existe una frecuencia con esa ruta y hora en la cooperativa.',
   ],
   FREQUENCY_NOT_FOUND: [404, 'Frecuencia no encontrada.'],
+  BUS_GROUP_NOT_FOUND: [404, 'Grupo de buses no encontrado.'],
   FORBIDDEN: [403, 'Acceso no permitido.'],
 };
 
