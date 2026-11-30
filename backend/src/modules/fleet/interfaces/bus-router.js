@@ -13,6 +13,16 @@ const STATUS = new Map([
   [errors.BusAlreadyExistsError, 409],
   [BusStatusValidationError, 400],
 ]);
+// VALID-01 (CRF-000011): mismos mensajes que la interfaz para cada campo del registro.
+const FIELD_MESSAGES = Object.freeze({
+  plate: 'Escribe tres letras y cuatro dígitos, por ejemplo TBM-2213.',
+  vin: 'Escribe el número de chasis.',
+  unitNumber: 'Escribe un número de unidad entero mayor que cero.',
+  bodyworkBrand: 'Escribe la marca de carrocería.',
+  color: 'Escribe el color.',
+  busGroupId: 'Elige un grupo.',
+  seatLayoutId: 'Elige una plantilla de asientos.',
+});
 // FLEET-11: el cuerpo del cambio de estado es `{ "status": "INACTIVE" }`.
 const STATUS_BODY_LIMIT = '1kb';
 
@@ -97,6 +107,11 @@ function createBusRouter({
     },
   );
   router.use((error, req, res, next) => {
+    // VALID-01: un dato inválido de un campo responde con ese campo y su mensaje.
+    if (error instanceof errors.BusRegistrationValidationError && FIELD_MESSAGES[error.field]) {
+      const message = FIELD_MESSAGES[error.field];
+      return res.status(400).json({ error: { code: error.code, message, field: error.field } });
+    }
     if (error instanceof queryErrors.BusQueryForbiddenError) error.httpStatus = 403;
     if (
       error instanceof queryErrors.BusNotFoundError ||

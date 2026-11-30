@@ -20,7 +20,7 @@ const PHOTOS = [new globalThis.File([new Uint8Array(10)], 'bus.png', { type: 'im
 
 const failure = (status, code) => Object.assign(new Error(code), { status, code });
 
-function fixture(routes = {}) {
+function fixture(routes = {}, viewExtras = {}) {
   const calls = [];
   const events = [];
   const replies = {
@@ -49,6 +49,7 @@ function fixture(routes = {}) {
     registered: record('registered'),
     signedOut: record('signedOut'),
     blocked: record('blocked'),
+    ...viewExtras,
   };
   return { controller: createBusController({ client, view }), calls, events };
 }
@@ -206,4 +207,40 @@ test('si la sesión cambia de cooperativa antes de enviar, no envía', async () 
   await controller.submit(DATA, PHOTOS);
   assert.equal(calls.filter((call) => call.key === 'POST /api/v1/buses').length, 0);
   assert.match(last(events, 'blocked')[1], /La sesión cambió/);
+});
+
+// VALID-01 (CRF-000011): el campo que indica el servidor se marca junto al campo.
+test('un campo rechazado por el servidor se señala en el formulario', async () => {
+  const message = 'Escribe tres letras y cuatro dígitos, por ejemplo TBM-2213.';
+  const marked = [];
+  const { controller, events } = fixture(
+    {
+      'POST /api/v1/buses': () => {
+        throw Object.assign(failure(400, 'VALIDATION_ERROR'), { field: 'plate', message });
+      },
+    },
+    { fieldError: (...args) => marked.push(args) > 0 },
+  );
+  await controller.start();
+  await controller.submit(DATA, PHOTOS);
+  assert.deepEqual(marked, [['plate', message]]);
+  assert.deepEqual(last(events, 'status'), ['status', 'Revisa los campos señalados.', 'error']);
+});
+
+test('sin campo reconocido conserva el aviso general del rechazo', async () => {
+  const { controller, events } = fixture(
+    {
+      'POST /api/v1/buses': () => {
+        throw Object.assign(failure(400, 'VALIDATION_ERROR'), { field: 'photos' });
+      },
+    },
+    { fieldError: () => false },
+  );
+  await controller.start();
+  await controller.submit(DATA, PHOTOS);
+  assert.deepEqual(last(events, 'status'), [
+    'status',
+    'Revisa los datos y las fotografías. El servidor no pudo aceptarlos.',
+    'error',
+  ]);
 });

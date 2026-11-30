@@ -99,6 +99,9 @@ export function createBusController({ client, view }) {
     if (error?.status === 404) return reloadGroups();
     if (UNCERTAIN_STATUSES.includes(error?.status) || UNCERTAIN_CODES.includes(error?.code))
       return view.status(UNCERTAIN, 'error');
+    // VALID-01: el campo que indica el servidor muestra su mensaje junto a él.
+    if (error?.field && view.fieldError?.(error.field, error.message))
+      return view.status('Revisa los campos señalados.', 'error');
     view.status(
       REJECTIONS[error?.code] ??
         'No se aceptó el registro. Revisa los datos o inténtalo más tarde.',
