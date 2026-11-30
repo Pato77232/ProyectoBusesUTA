@@ -10,11 +10,15 @@ beforeAll(() => {
   pool = testPool();
 });
 
-beforeEach(async () => {
+async function clearBookings() {
   assertTestDatabase();
   await pool.query(
     'TRUNCATE booking_guest_access_tokens, booking_proof_receipt_results, booking_seat_allocations, bookings, booking_trip_locks',
   );
+}
+
+beforeEach(async () => {
+  await clearBookings();
   await pool.query("INSERT INTO booking_trip_locks VALUES('coop-sale','trip-sale')");
   await pool.query(
     `INSERT INTO bookings(
@@ -39,7 +43,10 @@ beforeEach(async () => {
   );
 });
 
+// CRF-000012: una venta SOLD residual hace que el down de 1794090000000 se niegue
+// en las suites posteriores que revierten migraciones (fallo dependiente del orden).
 afterAll(async () => {
+  if (pool) await clearBookings();
   await pool?.end();
 });
 
