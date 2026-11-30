@@ -1,4 +1,5 @@
 const createCooperativeAdmin = require('./application/create-cooperative-admin.use-case');
+const createCooperativeAdminAccounts = require('./application/cooperative-admin-accounts');
 const createClerk = require('./application/create-clerk.use-case');
 const createAdminRouter = require('./interfaces/cooperative-admin-router');
 const { randomUUID } = require('node:crypto');
@@ -62,6 +63,7 @@ async function createAuthModule({ pool, env = process.env, mailer }) {
     authenticate,
     authorize,
     csrfProtection: csrf.protect,
+    cooperativeAdminAccounts: createCooperativeAdminAccounts({ repository, hasher }),
     maintenance: Object.freeze({
       startPasswordResetWorker({ onFailure = () => {} } = {}) {
         if (!workerConfig.enabled) return null;

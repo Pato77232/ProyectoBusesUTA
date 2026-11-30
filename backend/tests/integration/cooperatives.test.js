@@ -9,6 +9,8 @@ const {assertTestDatabase}=require('../../scripts/test-database');
 const PASSWORD='contraseña ficticia cooperativas';
 const env={JWT_SECRET:'test-only-cooperatives-secret-not-for-production-12345'};
 const payload={name:'Cooperativa de prueba',ruc:'0012345678901'};
+// TENANTS-02: el alta exige la cuenta del administrador principal.
+const adminAccount={email:'principal@example.ec',password:'contraseña del administrador principal'};
 let pool,hash,server,url,baselineCooperatives;
 class Browser {
  constructor(){this.cookies=new Map();this.csrf='';}
@@ -26,7 +28,8 @@ class Browser {
   await this.token();const res=await this.request('/api/v1/auth/login','POST',{email:`${role.toLowerCase()}@example.ec`,password:PASSWORD});
   expect(res.status).toBe(200);await this.token();
  }
- create(body=payload,csrf=this.csrf){return this.request('/api/v1/cooperatives','POST',body,csrf);}
+ create(body=payload,csrf=this.csrf,admin=adminAccount){return this.register({cooperative:body,admin},csrf);}
+ register(body,csrf=this.csrf){return this.request('/api/v1/cooperatives','POST',body,csrf);}
 }
 beforeAll(async()=>{runMigration();pool=testPool();hash=await(await createHasher()).hash(PASSWORD);});
 beforeEach(async()=>{
@@ -43,12 +46,45 @@ beforeEach(async()=>{
 });
 afterEach(async()=>{if(server)await new Promise(resolve=>server.close(resolve));});
 afterAll(async()=>{if(pool)await pool.end();});
-test('SYSTEM_ADMIN crea y persiste cooperativa sin crear administrador',async()=>{
+// TENANTS-02: sustituye la prueba que exigía crear una cooperativa sin administrador.
+test('SYSTEM_ADMIN crea la cooperativa y su administrador principal juntos',async()=>{
  const browser=new Browser();await browser.signIn();
- const res=await browser.create({...payload,name:'  Cooperativa UTA  ',email:' CONTACTO@EXAMPLE.EC ',phone:'  0991234567  ',address:'  Ambato  '});
- expect(res.status).toBe(201);const {cooperative}=await res.json();
+ const res=await browser.create({...payload,name:'  Cooperativa UTA  ',email:' CONTACTO@EXAMPLE.EC ',phone:'  0991234567  ',address:'  Ambato  '},browser.csrf,{...adminAccount,email:' Principal@Example.EC '});
+ expect(res.status).toBe(201);expect(res.headers.get('cache-control')).toBe('no-store');
+ const body=await res.json();const {cooperative,admin}=body;
  expect(cooperative).toEqual({id:expect.any(String),name:'Cooperativa UTA',ruc:payload.ruc,email:'contacto@example.ec',phone:'0991234567',address:'Ambato',created_at:expect.any(String),updated_at:expect.any(String)});
+ expect(admin).toEqual({id:expect.any(String),email:'principal@example.ec',role:'COOPERATIVE_ADMIN',cooperative_id:cooperative.id});
+ expect(JSON.stringify(body)).not.toContain(adminAccount.password);
  expect((await pool.query('SELECT id FROM cooperatives WHERE ruc=$1',[payload.ruc])).rows[0].id).toBe(cooperative.id);
+ const stored=(await pool.query('SELECT role,cooperative_id,password_hash FROM users WHERE email=$1',['principal@example.ec'])).rows;
+ expect(stored).toEqual([{role:'COOPERATIVE_ADMIN',cooperative_id:cooperative.id,password_hash:expect.not.stringContaining(adminAccount.password)}]);
+ const login=await new Browser();await login.token();
+ expect((await login.request('/api/v1/auth/login','POST',{email:'principal@example.ec',password:adminAccount.password})).status).toBe(200);
+});
+test('un correo de administrador ocupado revierte también la cooperativa',async()=>{
+ const browser=new Browser();await browser.signIn();
+ const res=await browser.create(payload,browser.csrf,{...adminAccount,email:'customer@example.ec'});
+ expect(res.status).toBe(409);
+ expect(await res.json()).toEqual({error:{code:'ADMIN_ALREADY_EXISTS',message:'Ya existe una cuenta con ese correo.'}});
+ expect((await pool.query('SELECT * FROM cooperatives')).rows).toEqual(baselineCooperatives);
+ expect((await pool.query('SELECT count(*)::int AS count FROM users')).rows[0].count).toBe(4);
+});
+test('un RUC duplicado no crea la cuenta del administrador',async()=>{
+ const browser=new Browser();await browser.signIn();
+ const res=await browser.create({...payload,ruc:baselineCooperatives[0].ruc});
+ expect(res.status).toBe(409);expect((await res.json()).error.code).toBe('COOPERATIVE_ALREADY_EXISTS');
+ expect((await pool.query('SELECT id FROM users WHERE email=$1',[adminAccount.email])).rows).toEqual([]);
+});
+test('sin administrador o con credenciales inválidas no se escribe nada',async()=>{
+ const browser=new Browser();await browser.signIn();
+ for(const body of [payload,{cooperative:payload},{admin:adminAccount}]){
+  const res=await browser.register(body);expect(res.status).toBe(400);expect((await res.json()).error.code).toBe('VALIDATION_ERROR');
+ }
+ for(const admin of [{email:'sin-arroba',password:adminAccount.password},{email:'ok@example.ec',password:'corta'},{...adminAccount,role:'SYSTEM_ADMIN'},null]){
+  const res=await browser.create(payload,browser.csrf,admin);
+  expect(res.status).toBe(400);expect((await res.json()).error.code).toBe('ADMIN_VALIDATION_ERROR');
+ }
+ expect((await pool.query('SELECT * FROM cooperatives')).rows).toEqual(baselineCooperatives);
  expect((await pool.query('SELECT count(*)::int AS count FROM users')).rows[0].count).toBe(4);
 });
 test('SYSTEM_ADMIN lista cooperativas ordenadas sin datos de contacto',async()=>{
