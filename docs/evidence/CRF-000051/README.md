@@ -104,3 +104,9 @@ Cuenta ficticia: `editor-qa@example.ec`, contraseña `Ficticia-plantillas-QA-202
 Pablo solicitó crear y publicar los cinco commits, sin abrir PR. Referencia remota comprobada antes de preparar commits: misma base ca81f98. Spec inicial 10035de, aislamiento c9de2b1, backend 0f52cc9, frontend 21ef5e6 y quinto commit de evidencia. Se mantienen los resultados de las pruebas ejecutadas; desde entonces no se cambió el comportamiento del producto. La comprobación de igualdad entre HEAD y la rama remota se realiza después del push y se informa en el chat.
 
 Los archivos de salida `.log` se añaden explícitamente como evidencia de esta tarea; la exclusión global de logs se mantiene. [Textos independientes para los tres cuadros del sistema de seguimiento](seguimiento.md).
+
+## Aclaración de trazabilidad — 30 de noviembre de 2026
+
+Antes de esta actualización se comprobó que la rama local y la remota coincidían en [339aaf8 — evidencia de CRF-000051](https://github.com/Pato77232/ProyectoBusesUTA/commit/339aaf86c021b2bd047bcedb08ce1120dc131819), el quinto commit publicado. Ese commit conserva las salidas de [backend](backend.log), [frontend](frontend.log), la [incidencia reproducida en develop](develop-base.log) y el [resultado del navegador](browser/resultado.json), correspondientes al trabajo ya realizado en la issue #130.
+
+Esta aclaración es únicamente documental: no modifica código, no ejecuta nuevas pruebas ni reemplaza los resultados o incidencias anteriores. La publicación de evidencia no acredita aprobación del CCC, revisión humana, integración ni despliegue.
