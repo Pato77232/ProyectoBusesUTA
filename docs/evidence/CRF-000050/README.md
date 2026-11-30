@@ -66,4 +66,9 @@ La creación posterior de una cuenta de prueba local fue solicitada por el usuar
 
 ## Integración posterior de develop
 
-Los resultados anteriores corresponden a la consolidación inicial. La integración con `develop` y su nueva verificación se registran en [el reporte del 29 de noviembre](merge-develop-2026-11-29.md), incluida la renumeración de la migración y la precaución para bases que ya aplicaron la numeración anterior. Los siete commits iniciales ya fueron publicados; se prepara el commit de integración solicitado.
+Los resultados anteriores corresponden a la consolidación inicial. La integración con `develop` y su nueva verificación se registran en [el reporte del 29 de noviembre](merge-develop-2026-11-29.md), incluida la renumeración de la migración y la precaución para bases que ya aplicaron la numeración anterior. Los siete commits iniciales y el commit de integración `2497752` fueron publicados en la rama de CRF-000050.
+
+
+## Registro documental — 30/11/2026
+
+Se actualizó la trazabilidad del trabajo realizado en CRF-000050: catálogo de tipos por cooperativa, asignación por selección múltiple y control de asientos ofrecidos, con evidencias enlazadas en este reporte. Esta actualización es únicamente documental; no modifica funcionalidades ni representa una nueva ejecución de pruebas. Se mantienen los resultados y límites registrados en la evidencia de integración.
