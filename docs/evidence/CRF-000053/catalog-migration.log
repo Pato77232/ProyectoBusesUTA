@@ -1,0 +1,17 @@
+
+> busesuta-backend@0.2.1 test:integration
+> cross-env NODE_ENV=test jest tests/integration --runInBand --runTestsByPath tests/integration/fleet/bus-catalogs-migration.test.js
+
+PASS tests/integration/fleet/bus-catalogs-migration.test.js
+  ✓ actualiza develop sin inventar modelos; down sin asignaciones preserva buses y down con asignaciones se protege (1739 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        3.975 s
+Ran all test suites within paths "tests/integration", "tests/integration/fleet/bus-catalogs-migration.test.js".
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -1088,3 +1088,14 @@ Incorporado develop `ea34418` sobre C-09 `e04cbfd` por solicitud de Pablo. Únic
 ### CRF-000040 / PR #168 — resolución local con develop, 1 de diciembre de 2026
 
 Se incorporó develop `5bb77778` después de la corrección `0c6a7378`. Se conservaron las tres entradas del catálogo en orden y las entradas de ambos lados en este registro. Pasaron 562 pruebas de frontend, la comprobación del catálogo y 10 recorridos en Chrome con API y PostgreSQL aislado desde una base nueva. El validador rechaza con `MIGRATION_HISTORY_UNEXPECTED` un historial que ya tenga las migraciones de Flota 179440 y 179441 sin la 179439 de Frecuencias. Antes de aplicar el cambio en un entorno con datos se requiere confirmar su historial y acordar la transición si corresponde.
+
+
+## C-15 / CRF-000053 — actualización local del 1 de diciembre de 2026
+
+| Tarea / responsable | Estado comprobado | Evidencia y pendientes |
+|---|---|---|
+| [CRF-000053](specs/CRF-000053.md) / Pablo | Implementación local completa en `feature/CRF-000053-catalogos-buses`, base `origin/develop` `33faacf`. Cinco commits y push autorizados posteriormente por Pablo; publicación a confirmar contra el SHA remoto al entregar. | Administración General crea/edita/desactiva/reactiva marcas y opciones de chasis; formulario de buses con selectores activos. VIN, placa y unidad se mantienen por bus; snapshots históricos conservados. [Evidencias](evidence/CRF-000053/README.md). Revisión humana, condición formal C1 e integración pendientes. |
+
+Verificación: lint backend/frontend y formato backend aprobados; 583 pruebas frontend, 109 integraciones dirigidas en ocho suites de Flota y recorrido Chrome con stack real aprobados. Migración nueva, actualización histórica y rollback protegido verificados. No se usaron bases interactivas ni se añadieron dependencias. Recursos QA retirados.
+
+La suite general conserva fallos de la base: 2441 unitarias aprobadas/una fallida y 570 integraciones aprobadas/254 fallidas. En una copia de develop sin cambios se reprodujeron el fallo de composición y 255 integraciones fallidas. Comparación final por nombre de prueba: ningún fallo nuevo. No se declara CI global verde ni cierre de la solicitud; detalles y comparación en [verification.json](evidence/CRF-000053/verification.json).

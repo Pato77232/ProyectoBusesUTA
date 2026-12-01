@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "checks": [
+    "Creación por Enter, edición, desactivación y reactivación en Administración General.",
+    "Error de duplicado conserva el nombre; navegación de catálogo a nombre por Tab.",
+    "Alta real con marca/modelo seleccionados, VIN independiente, foto y asientos.",
+    "API rechaza selección desactivada sin nuevo bus; actualizar conserva VIN/foto; bus anterior mantiene modelo histórico."
+  ],
+  "viewports": [
+    1280,
+    360
+  ],
+  "zoom": "CSS 200%",
+  "limits": "Sin lector de pantalla ni zoom nativo; Chrome headless."
+}
