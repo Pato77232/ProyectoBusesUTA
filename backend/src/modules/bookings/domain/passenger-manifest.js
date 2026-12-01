@@ -1,5 +1,6 @@
 const { BookingValidationError } = require('./booking-error');
 const { createPassengerDetails } = require('./passenger-details');
+const { rememberPassengerIndex, withPassengerField } = require('./passenger-fields');
 
 const FIELDS = Object.freeze(['seatIds', 'passengers']);
 
@@ -31,8 +32,12 @@ function createPassengerManifest(input, context) {
   }
 
   const passengers = new Map();
-  for (const inputPassenger of input.passengers) {
-    const passenger = createPassengerDetails(inputPassenger, context);
+  for (const [index, inputPassenger] of input.passengers.entries()) {
+    // VALID-01: los errores llevan la posición del pasajero en el arreglo enviado.
+    const passenger = rememberPassengerIndex(
+      withPassengerField(index, () => createPassengerDetails(inputPassenger, context)),
+      index,
+    );
     if (!seats.has(passenger.seatId) || passengers.has(passenger.seatId)) {
       throw new BookingValidationError();
     }

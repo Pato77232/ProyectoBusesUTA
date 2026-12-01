@@ -32,6 +32,8 @@ COPY src/styles/app.css /usr/share/nginx/html/src/styles/app.css
 COPY src/styles/login.css /usr/share/nginx/html/src/styles/login.css
 COPY src/styles/admin.css /usr/share/nginx/html/src/styles/admin.css
 COPY src/api /usr/share/nginx/html/src/api
+# VALID-01: reglas y mensajes de campo compartidos por los formularios.
+COPY src/forms /usr/share/nginx/html/src/forms
 COPY assets /usr/share/nginx/html/assets
 
 USER nginx

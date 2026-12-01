@@ -109,6 +109,12 @@ export function createBusController({ client, view }) {
       return reloadGroups();
     if (UNCERTAIN_STATUSES.includes(error?.status) || UNCERTAIN_CODES.includes(error?.code))
       return view.status(UNCERTAIN, 'error');
+    // VALID-01: el campo que indica el servidor muestra su mensaje junto a él; el rechazo de
+    // placa de C-16 (BUS_PLATE_INVALID) corresponde al campo placa.
+    const field = error?.code === 'BUS_PLATE_INVALID' ? 'plate' : error?.field;
+    const message = error?.code === 'BUS_PLATE_INVALID' ? BUS_PLATE_MESSAGE : error?.message;
+    if (field && view.fieldError?.(field, message))
+      return view.status('Revisa los campos señalados.', 'error');
     view.status(
       REJECTIONS[error?.code] ??
         'No se aceptó el registro. Revisa los datos o inténtalo más tarde.',

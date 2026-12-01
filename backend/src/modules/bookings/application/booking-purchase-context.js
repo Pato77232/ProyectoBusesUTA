@@ -1,4 +1,5 @@
 const { contact } = require('../domain/passenger-contact');
+const { withPassengerField } = require('../domain/passenger-fields');
 const {
   createAvailabilityRequest,
   createAvailabilityTrip,
@@ -32,7 +33,7 @@ function copyPurchaseInput(input, acceptance = false) {
     fromPosition: input.fromPosition,
     toPosition: input.toPosition,
   });
-  const passengers = input.passengers.map((passenger) => {
+  const passengers = input.passengers.map((passenger, index) => {
     if (
       !passenger ||
       typeof passenger !== 'object' ||
@@ -44,7 +45,9 @@ function copyPurchaseInput(input, acceptance = false) {
     }
     return Object.freeze({
       ...passenger,
-      ...(passenger.contact !== undefined ? { contact: contact(passenger.contact) } : {}),
+      ...(passenger.contact !== undefined
+        ? { contact: withPassengerField(index, () => contact(passenger.contact)) }
+        : {}),
     });
   });
   return Object.freeze({

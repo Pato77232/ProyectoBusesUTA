@@ -1,4 +1,5 @@
 // TENANTS-02 (CRF-000012): alta de cooperativa y administrador en dos pasos.
+// VALID-01 (CRF-000011): RUC con dígito verificador válido, como exige el alta.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createCooperativesController } from "../../src/admin/cooperatives-controller.js";
@@ -7,7 +8,7 @@ const cooperativeId = "00000000-0000-4000-8000-000000000001";
 const password = "contraseña segura de prueba";
 const values = {
   name: "Cooperativa UTA",
-  ruc: "0012345678901",
+  ruc: "1791000013001",
   email: "",
   phone: "",
   address: "",
@@ -75,7 +76,7 @@ test("finalizar envía la cooperativa y el administrador juntos", async () => {
   assert.deepEqual(posts()[0][1].data, {
     cooperative: {
       name: "Cooperativa UTA",
-      ruc: "0012345678901",
+      ruc: "1791000013001",
       email: null,
       phone: null,
       address: null,
@@ -126,4 +127,46 @@ test("un RUC duplicado vuelve al paso 1 y marca el RUC", async () => {
   await controller.submit(values);
   assert.deepEqual(last("showStep"), ["showStep", 1]);
   assert.equal(last("invalid")[1], "ruc");
+});
+
+// VALID-01 (CRF-000011): RUC con dígito verificador, teléfono y campo del servidor.
+test("Siguiente rechaza un RUC con dígito verificador inválido", async () => {
+  const { controller, last } = setup(created);
+  await controller.start();
+  assert.equal(controller.next({ ...values, ruc: "1791000014001" }), false);
+  assert.equal(last("invalid")[1], "ruc");
+  assert.match(last("invalid")[2], /dígito verificador/);
+});
+
+test("Siguiente rechaza un teléfono que no es celular ni fijo ecuatoriano", async () => {
+  const { controller, last } = setup(created);
+  await controller.start();
+  assert.equal(controller.next({ ...values, phone: "0812345678" }), false);
+  assert.equal(last("invalid")[1], "phone");
+  assert.equal(controller.next({ ...values, phone: "(03) 242-1234" }), true);
+  assert.equal(controller.next({ ...values, phone: "099 123 4567" }), true);
+});
+
+test("el campo que indica el servidor se marca en su paso con su mensaje", async () => {
+  const cases = [
+    ["cooperative.phone", "phone", 1],
+    ["cooperative.ruc", "ruc", 1],
+    ["admin.password", "password", 2],
+    ["admin.email", "adminEmail", 2],
+  ];
+  for (const [serverField, field, step] of cases) {
+    const { controller, last } = setup(() => {
+      throw Object.assign(failure(400, "VALIDATION_ERROR"), {
+        field: serverField,
+        message: "Mensaje del servidor.",
+      });
+    });
+    await controller.start();
+    await controller.submit(values);
+    assert.deepEqual(last("showStep"), ["showStep", step], serverField);
+    assert.deepEqual(last("invalid").slice(1), [
+      field,
+      "Mensaje del servidor.",
+    ]);
+  }
 });

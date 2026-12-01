@@ -494,3 +494,17 @@ test('C-16 evita duplicados normalizados y entre cooperativas sin alterar archiv
   expect(await fs.readdir(path.join(root, 'buses'))).toEqual([bus.id]);
   expect(await fs.readdir(path.join(root, '.staging'))).toEqual([]);
 });
+
+// VALID-01 (CRF-000011): el servidor indica el campo del bus con el mismo mensaje que la interfaz.
+test.each([
+  ['vin', '   ', 'Escribe el número de chasis.'],
+  ['color', '   ', 'Escribe el color.'],
+  ['unitNumber', 0, 'Escribe un número de unidad entero mayor que cero.'],
+])('un %s inválido responde 400 indicando el campo sin escribir', async (field, value, message) => {
+  const browser = new Browser();
+  await browser.signIn();
+  const response = await browser.upload({ ...data(), [field]: value });
+  expect(response.status).toBe(400);
+  expect((await response.json()).error).toEqual({ code: 'VALIDATION_ERROR', message, field });
+  await assertEmpty();
+});

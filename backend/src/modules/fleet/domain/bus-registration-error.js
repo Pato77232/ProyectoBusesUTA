@@ -1,8 +1,10 @@
 class BusRegistrationValidationError extends Error {
-  constructor() {
+  /** `field` (VALID-01) es el campo inválido del formulario, si el error es de un campo. */
+  constructor(field) {
     super('Datos de registro de bus inválidos.');
     this.name = 'BusRegistrationValidationError';
     this.code = 'VALIDATION_ERROR';
+    if (field) this.field = field;
   }
 }
 

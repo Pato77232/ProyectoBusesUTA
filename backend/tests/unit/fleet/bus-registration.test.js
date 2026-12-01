@@ -183,3 +183,31 @@ test.each([
     expect(error.message).toBe('El grupo de buses no está disponible.');
   }
 });
+
+// VALID-01 (CRF-000011): cada dato inválido indica el campo del formulario.
+test.each([
+  [{ plate: 'TB-12' }, 'plate'],
+  [{ plate: ' ' }, 'plate'],
+  [{ vin: '  ' }, 'vin'],
+  [{ unitNumber: '0' }, 'unitNumber'],
+  [{ unitNumber: 'uno' }, 'unitNumber'],
+  [{ bodyworkBrand: '' }, 'bodyworkBrand'],
+  [{ color: '   ' }, 'color'],
+  [{ busGroupId: 'no-es-uuid' }, 'busGroupId'],
+  [{ seatLayoutId: '' }, 'seatLayoutId'],
+])('%j informa el campo %s', (change, field) => {
+  expect(() => createBusRegistrationData({ ...valid, ...change })).toThrow(
+    expect.objectContaining({ name: 'BusRegistrationValidationError', field }),
+  );
+});
+
+test('un campo extra no se atribuye a un campo', () => {
+  let error;
+  try {
+    createBusRegistrationData({ ...valid, cooperativeId: COOPERATIVE_ID });
+  } catch (caught) {
+    error = caught;
+  }
+  expect(error).toBeInstanceOf(BusRegistrationValidationError);
+  expect(error.field).toBeUndefined();
+});

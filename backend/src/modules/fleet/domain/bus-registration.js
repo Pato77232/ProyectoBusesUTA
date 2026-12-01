@@ -22,28 +22,29 @@ const DECIMAL_PATTERN = /^[0-9]+$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PLATE_LETTER_COUNT = 3;
 
-function requireValid(condition) {
-  if (!condition) throw new BusRegistrationValidationError();
+// VALID-01: `field` indica el campo del formulario que falla, si corresponde a uno.
+function requireValid(condition, field) {
+  if (!condition) throw new BusRegistrationValidationError(field);
 }
 
-function requiredText(value) {
-  requireValid(typeof value === 'string' && value.trim().length > 0);
+function requiredText(value, field) {
+  requireValid(typeof value === 'string' && value.trim().length > 0, field);
   return value.trim();
 }
 
 function canonicalPlate(value) {
-  const plate = requiredText(value).toUpperCase();
-  requireValid(PLATE_PATTERN.test(plate));
+  const plate = requiredText(value, 'plate').toUpperCase();
+  requireValid(PLATE_PATTERN.test(plate), 'plate');
   return plate.replace('-', '');
 }
 
 function unitNumber(value) {
   let normalized = value;
   if (typeof value === 'string') {
-    requireValid(DECIMAL_PATTERN.test(value.trim()));
+    requireValid(DECIMAL_PATTERN.test(value.trim()), 'unitNumber');
     normalized = Number(value.trim());
   }
-  requireValid(Number.isSafeInteger(normalized) && normalized > 0);
+  requireValid(Number.isSafeInteger(normalized) && normalized > 0, 'unitNumber');
   return normalized;
 }
 
@@ -62,21 +63,24 @@ function createBusRegistrationData(input) {
   requireValid(input && typeof input === 'object' && !Array.isArray(input));
   requireValid([Object.prototype, null].includes(Object.getPrototypeOf(input)));
   requireValid(Object.keys(input).every((key) => FIELDS.includes(key)));
-  const busGroupId = requiredText(input.busGroupId).toLowerCase();
-  requireValid(UUID_PATTERN.test(busGroupId));
-  requireValid(Number.isSafeInteger(input.seatLayoutVersion) && input.seatLayoutVersion > 0);
+  const busGroupId = requiredText(input.busGroupId, 'busGroupId').toLowerCase();
+  requireValid(UUID_PATTERN.test(busGroupId), 'busGroupId');
+  requireValid(
+    Number.isSafeInteger(input.seatLayoutVersion) && input.seatLayoutVersion > 0,
+    'seatLayoutId',
+  );
   requireValid(!(input.seatTypeAssignments !== undefined && input.vipSeatKeys !== undefined));
   return Object.freeze({
     ...(input.seatTypeAssignments !== undefined && {
       seatTypeAssignments: require('./seat-type').assignments(input.seatTypeAssignments),
     }),
     plate: canonicalPlate(input.plate),
-    vin: requiredText(input.vin).toUpperCase(),
+    vin: requiredText(input.vin, 'vin').toUpperCase(),
     unitNumber: unitNumber(input.unitNumber),
-    bodyworkBrand: requiredText(input.bodyworkBrand),
-    color: requiredText(input.color),
+    bodyworkBrand: requiredText(input.bodyworkBrand, 'bodyworkBrand'),
+    color: requiredText(input.color, 'color'),
     busGroupId,
-    seatLayoutId: requiredText(input.seatLayoutId),
+    seatLayoutId: requiredText(input.seatLayoutId, 'seatLayoutId'),
     seatLayoutVersion: input.seatLayoutVersion,
     disabledSeatKeys: seatKeys(input.disabledSeatKeys),
     // Campo opcional: un alta sin marcas conserva exactamente su forma anterior.
