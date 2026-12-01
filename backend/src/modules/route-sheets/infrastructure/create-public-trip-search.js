@@ -7,7 +7,7 @@ module.exports = ({ pool, tripQueries }) =>
       FROM route_sheet_trips t JOIN route_sheets s ON s.id=t.route_sheet_id AND s.cooperative_id=t.cooperative_id
       CROSS JOIN LATERAL jsonb_array_elements(t.route_points) WITH ORDINALITY a(point,position)
       CROSS JOIN LATERAL jsonb_array_elements(t.route_points) WITH ORDINALITY b(point,position)
-      WHERE s.status='PUBLISHED' AND a.position<b.position
+      WHERE s.status='PUBLISH' AND a.position<b.position
         AND lower(btrim(a.point->>'locationKey'))=lower(btrim($1))
         AND lower(btrim(b.point->>'locationKey'))=lower(btrim($2))
         AND ((a.point->>'departureAt')::timestamptz AT TIME ZONE 'America/Guayaquil')::date=$3::date
@@ -48,7 +48,7 @@ module.exports = ({ pool, tripQueries }) =>
       const { rows } = await pool.query(
         `SELECT t.id, jsonb_array_length(t.route_points)-1 AS last_position
       FROM route_sheet_trips t JOIN route_sheets s ON s.id=t.route_sheet_id AND s.cooperative_id=t.cooperative_id
-      WHERE s.status='PUBLISHED' AND t.departure_at>clock_timestamp()
+      WHERE s.status='PUBLISH' AND t.departure_at>clock_timestamp()
         AND t.departure_at>=COALESCE(($1::date)::timestamp AT TIME ZONE 'America/Guayaquil',clock_timestamp())
         AND t.departure_at<COALESCE((($1::date)+1)::timestamp AT TIME ZONE 'America/Guayaquil',
           clock_timestamp()+make_interval(days=>$2::int))
