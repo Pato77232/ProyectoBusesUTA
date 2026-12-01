@@ -72,6 +72,7 @@ async function start(env = process.env) {
       pool,
       auth,
       commitmentQueries: createFrequencyCommitmentQueries({ occupancyQueries }),
+      busGroupQueries: fleet.busGroupQueries,
     });
     const routeSheets = createRouteSheetsModule({
       pool,

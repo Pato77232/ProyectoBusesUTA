@@ -14,6 +14,9 @@ export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
   const document = form.ownerDocument;
   let draft = createDraft();
   const find = (id) => form.querySelector(`#${id}`);
+  const group = find('bus_group_id');
+  group.closest('div').hidden = !connected;
+  group.disabled = !connected;
   const element = (tag, text, className) => {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
@@ -143,6 +146,8 @@ export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
     if (connected && find('frequency-fields').disabled) return;
     clearErrors();
     const { errors, data } = reviewDraft(draft);
+    if (connected && !group.value)
+      errors.bus_group_id = 'Selecciona el grupo de buses de la frecuencia.';
     for (const [id, message] of Object.entries(errors)) {
       find(id).setAttribute('aria-invalid', 'true');
       const error = find(`${id}-error`);
@@ -151,7 +156,7 @@ export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
     }
     const first = Object.keys(errors)[0];
     if (!first && connected) {
-      onValid(data);
+      onValid({ ...data, bus_group_id: group.value });
       return;
     }
     find('review-status').textContent = first
@@ -163,6 +168,12 @@ export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
   renderPrices();
   find('frequency-fields').disabled = connected;
   return {
+    setGroups(groups) {
+      const selected = group.value;
+      group.replaceChildren(new Option('Selecciona un grupo', ''));
+      for (const { id, name } of groups) group.add(new Option(name, id));
+      if (groups.some(({ id }) => id === selected)) group.value = selected;
+    },
     reset() {
       draft = createDraft();
       form.reset();
@@ -181,9 +192,12 @@ export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
         String(mode === 'checking' || mode === 'saving'),
       );
       find('review-status').textContent = message;
+      find('check-session').textContent =
+        mode === 'groups-error' ? 'Volver a cargar los grupos' : 'Comprobar sesión';
       find('check-session').hidden = ![
         'signed-out',
         'check-error',
+        'groups-error',
         'uncertain',
       ].includes(mode);
       find('new-frequency').hidden = mode !== 'success';

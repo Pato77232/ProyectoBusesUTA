@@ -4,6 +4,7 @@ function toSummary(frequency) {
   return {
     id: frequency.id,
     cooperativeId: frequency.cooperative_id,
+    busGroupId: frequency.bus_group_id,
     origin: frequency.origin,
     destination: frequency.destination,
     departureTime: frequency.departure_time,
@@ -25,6 +26,14 @@ function createFrequencyQueries({ repository }) {
 
     async findActiveByCooperativeId(cooperativeId) {
       const frequencies = await repository.list(cooperativeId, { status: 'ACTIVE' });
+      return frequencies.map(toSummary);
+    },
+
+    async findActiveByBusGroupId(busGroupId, cooperativeId) {
+      const frequencies = await repository.list(cooperativeId, {
+        status: 'ACTIVE',
+        bus_group_id: busGroupId,
+      });
       return frequencies.map(toSummary);
     },
 
