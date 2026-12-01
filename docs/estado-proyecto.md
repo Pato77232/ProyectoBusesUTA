@@ -9,26 +9,27 @@
 ## Shirley — CRF-000067, exportación CSV de cooperativas — 1 de diciembre de 2026
 
 A-03 aprobada en el portal e identificada en GitHub Issue #158. La implementación
-está en la rama feature/CRF-000067-exportar-cooperativas-csv, basada ahora en el
-tip remoto 5bb7777 tras el rechazo del primer push; la rama anterior se conserva
-localmente como feature/CRF-000067-exportar-cooperativas-csv-base-local.
+está en la rama feature/CRF-000067-exportar-cooperativas-csv, basada ahora en
+origin/develop 301e63e. La copia anterior basada en 5bb7777 se conserva como
+feature/CRF-000067-exportar-cooperativas-csv-base-5bb7777.
 GET /api/v1/cooperatives/export.csv devuelve los seis campos
 aprobados en orden por nombre e ID, como CSV UTF-8 con BOM y escape de celdas;
 solo una sesión SYSTEM_ADMIN puede acceder. La pantalla de Cooperativas ofrece
 el enlace únicamente a SYSTEM_ADMIN. No hay migraciones ni cambios de datos.
 
-Commits locales sobre la base remota: ef1ab90 y 86be09f.
+Commits de implementación y pruebas sobre la base actual: 70bd1e4 y 379f29a.
 
 Verificación previa al traslado desde la base 162c80b: backend 2.191/2.191
 unitarias, Cooperativas 19/19 integraciones, frontend 384/384; lint backend y
 frontend, formato backend y git diff --check aprobados. La suite backend
 completa de integración registró 736/738: fallaron dos pruebas ajenas al cambio
 al revertir migraciones, en commercial-purchase.test.js y
-bus-seat-immutability.test.js. Tras reaplicar sobre el tip remoto 5bb7777:
-pruebas unitarias CSV 7/7, integración CSV 5/5 en PostgreSQL efímero y pruebas
-de administración frontend 9/9 aprobadas; lint backend/frontend y formato
-backend aprobados. No se repitieron las suites completas. No se tocaron las
-pruebas ni migraciones que fallaron. Revisión visual manual en QA e inspección
+bus-seat-immutability.test.js. Tras reaplicar sobre 5bb7777: pruebas unitarias
+CSV 7/7, integración CSV 5/5 en PostgreSQL efímero y pruebas de administración
+frontend 9/9 aprobadas. Tras actualizar a develop 301e63e: unitarias CSV 7/7,
+integración CSV 5/5, administración frontend 10/10, lint backend/frontend y
+formato backend aprobados. No se repitieron las suites completas. No se tocaron
+las pruebas ni migraciones que fallaron. Revisión visual manual en QA e inspección
 independiente de Pablo pendientes. Sin push, PR, merge, despliegue, revisión
 humana o integración; asistencia de Codex en código, pruebas y documentación.
 
