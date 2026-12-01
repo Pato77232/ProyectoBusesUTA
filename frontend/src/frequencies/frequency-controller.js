@@ -16,7 +16,8 @@ const REJECTIONS = {
   VALIDATION_ERROR:
     'Revisa los datos de la frecuencia. El servidor no pudo aceptarlos.',
   FREQUENCY_REQUIRES_ANT_RESOLUTION: 'Introduce el número de resolución ANT.',
-  BUS_GROUP_NOT_FOUND: 'El grupo ya no está disponible. Vuelve a cargar los grupos.',
+  BUS_GROUP_NOT_FOUND:
+    'El grupo ya no está disponible. Vuelve a cargar los grupos.',
   FREQUENCY_SEGMENT_PRICES_MISMATCH:
     'Revisa que cada tramo del recorrido tenga su valor.',
   FREQUENCY_ALREADY_EXISTS:
@@ -133,12 +134,19 @@ export function createFrequencyController({ client, view }) {
                 'Sesión verificada. Completa los datos para crear la frecuencia.',
               );
             else
-              show('groups-error', 'Aún no hay grupos de buses. Crea un grupo y vuelve a comprobar.');
+              show(
+                'groups-error',
+                'Aún no hay grupos de buses. Crea un grupo y vuelve a comprobar.',
+              );
           } catch (error) {
             groups = [];
             view.setGroups(groups);
             if ([401, 403].includes(error?.status)) accessError(error);
-            else show('groups-error', 'No pudimos cargar los grupos de buses. Vuelve a comprobar.');
+            else
+              show(
+                'groups-error',
+                'No pudimos cargar los grupos de buses. Vuelve a comprobar.',
+              );
           }
         }
       }
@@ -162,6 +170,10 @@ export function createFrequencyController({ client, view }) {
         Array.isArray(data[key]) ? [...data[key]] : data[key],
       ]),
     );
+    if (data.arrival_time !== undefined) {
+      request.arrival_time = data.arrival_time;
+      request.stop_times = data.stop_times ?? [];
+    }
     busy = true;
     show('saving', 'Verificando sesión y guardando frecuencia…');
     try {

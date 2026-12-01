@@ -81,6 +81,7 @@ async function readProgramming(client, routeSheetId, cooperativeId) {
       cooperativeId,
       cycleStartDate: date(header.cycle_start_date),
       cycleLengthDays: header.cycle_length_days,
+      ...(header.rotation_calendar && { rotationCalendar: header.rotation_calendar }),
       startAt: iso(header.start_at),
       endExclusive: iso(header.end_exclusive),
       requiredServices: required.map((r) => ({
@@ -135,6 +136,14 @@ async function writeProgramming(client, context, candidate, revision) {
     ],
   );
   // El libro de identidades retiene las retiradas: no reciclar identidades comerciales.
+  await client.query(
+    'UPDATE route_sheet_programmings SET rotation_calendar=$3::jsonb WHERE route_sheet_id=$1 AND cooperative_id=$2',
+    [
+      routeSheetId,
+      cooperativeId,
+      candidate.rotationCalendar ? JSON.stringify(candidate.rotationCalendar) : null,
+    ],
+  );
   for (const row of programmingIdentities(candidate)) {
     const inserted = await client.query(
       `INSERT INTO route_sheet_programming_ids(id,route_sheet_id,cooperative_id,kind,frequency_id,departure_at)

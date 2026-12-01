@@ -1,6 +1,6 @@
 import { isUuid } from "./contracts.js";
 import { createLifecycleActions } from "./lifecycle-actions.js";
-import { buildRotationCalendar } from "./rotation-calendar.js";
+import { createDailyProgramming, dailyCalendar } from "./daily-programming.js";
 import {
   readEditor,
   programModel,
@@ -13,7 +13,6 @@ import {
   removeRequired,
   addActivity,
 } from "./editor-model.js";
-const RECOMMENDED_ACTIVE_BUSES = 4;
 
 export function createEditorController({
   client,
@@ -120,6 +119,7 @@ export function createEditorController({
       programming: programModel(context),
       tariff: tariffModel(context),
     };
+    state.calendar = dailyCalendar(state.models.programming, context);
     state.dirty = { programming: false, tariff: false };
     state.review = null;
     state.conflict = false;
@@ -138,6 +138,18 @@ export function createEditorController({
       const context = await fetchContext();
       if (!context) return;
       install(context);
+      if (
+        !context.programming.programming &&
+        context.sheet.status === "DRAFT"
+      ) {
+        try {
+          state.models.programming = createDailyProgramming(context, newId);
+          state.calendar = dailyCalendar(state.models.programming, context);
+          state.dirty.programming = true;
+        } catch (error) {
+          state.fleetWarning = error.message;
+        }
+      }
       if (lifecycle.restore()) return;
       show(
         "ready",
@@ -261,56 +273,70 @@ export function createEditorController({
     }
   }
   async function generate() {
-    if (!editable() || !state.dirty.programming) return;
+    if (!editable()) return;
     state.busy = true;
-    state.fleetWarning = "";
-    state.calendar = null;
-    show("loading", "Consultando los buses activos del grupo…");
+    show("loading", "Consultando frecuencias y buses activos del grupo…");
     try {
       const fresh = await fetchContext();
       if (!fresh) return;
       if (
         fresh.sheet.status !== "DRAFT" ||
-        fresh.sheet.busGroupId !== state.context.sheet.busGroupId ||
         fresh.programming.revision !== state.context.programming.revision
       ) {
         state.conflict = true;
-        show(
-          "conflict",
-          "La hoja cambió. Recarga la versión guardada antes de generar la vista previa.",
-        );
+        show("conflict", "La hoja cambió. Recarga antes de generar.");
         return;
       }
-      state.context = { ...state.context, buses: fresh.buses };
-      const buses = fresh.buses.filter((bus) => bus.status === "ACTIVE");
-      const missing = RECOMMENDED_ACTIVE_BUSES - buses.length;
-      if (missing > 0)
-        state.fleetWarning =
-          missing === 1
-            ? "Falta 1 bus activo para llegar a 4."
-            : `Faltan ${missing} buses activos para llegar a 4.`;
-      const { requiredServices, cycleStartDate } = state.models.programming;
-      const selected = new Set(requiredServices.map(({ frequencyId }) => frequencyId));
-      const frequencies = fresh.frequencies.filter(({ id, status }) => selected.has(id) && status === "ACTIVE");
-      state.calendar =
-        frequencies.length === selected.size
-          ? buildRotationCalendar({ buses, frequencies, cycleStartDate })
-          : { message: "Revisa las frecuencias seleccionadas. El calendario solo admite frecuencias activas." };
+      state.context = fresh;
+      state.models.programming = createDailyProgramming(fresh, newId);
+      state.dirty.programming = true;
+      state.calendar = dailyCalendar(state.models.programming, fresh);
+      state.fleetWarning = "";
+      show(
+        "editing",
+        "Borrador generado. Puedes intercambiar buses por día y guardar antes de confirmar la hoja.",
+      );
     } catch (error) {
       if (!accessError(error))
-        show("error", "No se pudieron consultar los buses del grupo. Vuelve a generar.");
-      return;
+        show("invalid", error.message || "No se pudo generar el calendario.");
     } finally {
       state.busy = false;
       view.touch(state);
     }
-    review("programming");
+  }
+  function swapDaily(rowIndex, day, busId) {
+    if (!editable() || !state.models.programming.rotationCalendar) return;
+    const previous = globalThis.structuredClone(state.models.programming);
+    const rows = previous.rotationCalendar.rows;
+    const other = rows.find((r) => r.busIds[day] === busId);
+    if (!rows[rowIndex] || !other) return;
+    [rows[rowIndex].busIds[day], other.busIds[day]] = [
+      other.busIds[day],
+      rows[rowIndex].busIds[day],
+    ];
+    try {
+      state.models.programming = createDailyProgramming(
+        state.context,
+        newId,
+        previous,
+      );
+      state.dirty.programming = true;
+      state.calendar = dailyCalendar(state.models.programming, state.context);
+      show(
+        "editing",
+        "Intercambio aplicado solo a ese día. Al guardar se valida la cobertura del ciclo.",
+      );
+    } catch (error) {
+      show("invalid", error.message);
+    }
   }
   function cancel() {
     if (state.busy) return;
     state.review = null;
     state.fleetWarning = "";
-    state.calendar = null;
+    state.calendar = state.models
+      ? dailyCalendar(state.models.programming, state.context)
+      : null;
     show("editing", "Guardado cancelado. Tus cambios locales siguen aquí.");
   }
   function reload() {
@@ -531,6 +557,7 @@ export function createEditorController({
     block,
     review,
     generate,
+    swapDaily,
     cancel,
     confirm,
     reconcile,

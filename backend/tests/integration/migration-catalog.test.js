@@ -472,6 +472,14 @@ async function expectBookingIdType(pool, expected) {
   expect(rows.every((row) => row.data_type === expected)).toBe(true);
 }
 function comparableRows(table, rows) {
+  // CRF-000041: el horario nuevo queda pendiente explícitamente en datos históricos.
+  if (table === 'frequencies')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      if ('schedule' in value) expect(value.schedule).toBeNull();
+      delete value.schedule;
+      return { row: JSON.stringify(value) };
+    });
   // FLEET-11: los buses existentes se actualizan como activos; la columna nueva no altera la fila.
   if (table === 'buses')
     return rows.map(({ row }) => {

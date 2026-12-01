@@ -3,6 +3,7 @@ import { createEditorController } from "./editor-controller.js";
 import { createEditorView } from "./editor-view.js";
 let controller;
 const view = createEditorView(document, {
+  swapDaily: (...args) => controller.swapDaily(...args),
   edit: (...args) => controller.edit(...args),
   required: (...args) => controller.required(...args),
   removeService: (...args) => controller.removeService(...args),
@@ -28,7 +29,7 @@ controller = createEditorController({
 });
 document.querySelector("#program-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  controller.generate();
+  controller.review("programming");
 });
 document.querySelector("#tariff-form").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -41,3 +42,7 @@ globalThis.addEventListener("beforeunload", (event) => {
   }
 });
 controller.load();
+
+document
+  .querySelector("#daily-generate")
+  .addEventListener("click", () => controller.generate());

@@ -72,3 +72,5 @@ COPY pages/mi-cuenta.html /usr/share/nginx/html/pages/mi-cuenta.html
 # CRF-000051: editor y estilos de plantillas privadas.
 COPY pages/plantillas-asientos.html /usr/share/nginx/html/pages/plantillas-asientos.html
 COPY src/styles/seat-layouts.css /usr/share/nginx/html/src/styles/seat-layouts.css
+
+COPY pages/horarios-frecuencias.html /usr/share/nginx/html/pages/horarios-frecuencias.html

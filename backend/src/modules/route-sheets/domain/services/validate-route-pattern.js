@@ -1,4 +1,5 @@
 const validateBusAgenda = require('./validate-bus-agenda');
+const validateDailyRotation = require('./validate-daily-rotation');
 const { parseScheduledInstant } = require('../value-objects/scheduled-instant');
 const { createDayCyclePeriod, toScheduledIso } = require('../value-objects/day-cycle-period');
 const {
@@ -114,6 +115,7 @@ function assertCoverage(agendas, requiredServices) {
 }
 
 function validateRoutePattern(input) {
+  if (input?.rotationCalendar) return validateDailyRotation(input);
   requireObject(input, 'Patrón');
   const cooperativeId = requireText(input.cooperativeId, 'cooperativeId');
   const busGroupId = requireText(input.busGroupId, 'busGroupId');

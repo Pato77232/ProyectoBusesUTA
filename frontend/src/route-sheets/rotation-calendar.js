@@ -5,18 +5,20 @@ const DAY_MS = 86_400_000;
 
 export function buildRotationCalendar({ buses, frequencies, cycleStartDate }) {
   if (!frequencies.length)
-    return { message: "Selecciona al menos una frecuencia comercial." };
+    return { message: "El grupo no tiene frecuencias registradas activas." };
   const restCount = buses.length - frequencies.length;
   if (restCount < MIN_REST_ROWS)
     return {
-      message: "El calendario necesita un bus activo por frecuencia comercial y dos para descanso cada día.",
+      message: `Faltan ${frequencies.length + MIN_REST_ROWS - buses.length} buses activos: se necesitan ${frequencies.length + MIN_REST_ROWS} para ${frequencies.length} frecuencias registradas y dos descansos.`,
     };
 
   let start;
   try {
     start = Date.parse(instant(`${cycleStartDate}T00:00`));
   } catch {
-    return { message: "Introduce una fecha válida para iniciar el calendario." };
+    return {
+      message: "Introduce una fecha válida para iniciar el calendario.",
+    };
   }
   const orderedBuses = [...buses].sort(
     (a, b) => a.unitNumber - b.unitNumber || a.id.localeCompare(b.id),
@@ -25,7 +27,11 @@ export function buildRotationCalendar({ buses, frequencies, cycleStartDate }) {
     localTime(new Date(start + index * DAY_MS).toISOString()).slice(0, 10),
   );
   const rows = [...frequencies]
-    .sort((a, b) => a.departureTime.localeCompare(b.departureTime) || a.id.localeCompare(b.id))
+    .sort(
+      (a, b) =>
+        a.departureTime.localeCompare(b.departureTime) ||
+        a.id.localeCompare(b.id),
+    )
     .map((frequency) => ({
       label: `${frequency.origin} → ${frequency.destination} · ${frequency.departureTime}`,
     }));
@@ -37,7 +43,8 @@ export function buildRotationCalendar({ buses, frequencies, cycleStartDate }) {
     rows: rows.map(({ label }, row) => ({
       label,
       buses: days.map(
-        (_, day) => orderedBuses[(row - day + days.length) % days.length].unitNumber,
+        (_, day) =>
+          orderedBuses[(row - day + days.length) % days.length].unitNumber,
       ),
     })),
   };
