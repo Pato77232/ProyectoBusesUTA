@@ -1063,3 +1063,15 @@ Pablo autorizó resolver conflictos, crear un commit de integración y publicar 
 ### C-26 / PR #167 — resolución del 30 de noviembre de 2026
 
 Pablo autorizó resolver conflictos, crear un commit y publicar la rama. Incorporado develop `cd13450` sobre C-26 `d4082f1`; conservados los registros de C-07/C-26 y los accesos de inventario, plantillas, grupos, registro y tipos del panel. Sin cambios en lógica del filtro o backend. Frontend lint y 526 pruebas aprobadas; Chrome C-26 contra API real aprobado. Backend idéntico a `df08570`, cuya evidencia anterior se conserva sin presentarla como nueva ejecución. [Reporte de resolución](evidence/CRF-000056/pr167-resolucion-2026-11-30.md). PR #167 pendiente de revisión humana e integración; push a verificar por SHA remoto al entregar.
+
+
+## C-09 / CRF-000052 — actualización local del 30 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000052](specs/CRF-000052.md), issue #131 | Pablo | Implementación local completa y verificada; revisión humana pendiente | Rama `feature/CRF-000052-editor-panel-administrador`, base develop `cd13450`. Se conserva el editor administrativo de C-08 y el mapa de venta; C-09 añade guard de identidad, retirada del borrador ante 401/403/cambio de cuenta y bloqueo de refresco/guardado concurrentes. Node 24: lint/frontend/backend y formato backend aprobados; 530 pruebas frontend, 2.314 unitarias y 788 integraciones backend. Chrome con API/PostgreSQL reales: creación/edición, acceso por rol/tenant, pérdida de sesión, mapa de 42 asientos con teclado, 360/1280 y zoom CSS 200 %. Fallo de conexión y 403 de escritura simulados explícitamente. [Evidencia y límites](evidence/CRF-000052/README.md). Cinco commits y publicación autorizados posteriormente por Pablo; push por comprobar contra el SHA remoto al entregar. Sin PR, integración ni despliegue de C-09. |
+
+
+### C-09 / PR #169 — resolución con develop del 30 de noviembre de 2026
+
+Incorporado develop `ea34418` sobre C-09 `e04cbfd` por solicitud de Pablo. Único conflicto: unión de entradas C-09/C-26 en este registro; ambas conservadas. Frontend lint y 540 pruebas aprobadas en Node 24.21.0. Backend y editor/guard idénticos a la versión ya probada; evidencia anterior conservada, sin nuevas ejecuciones backend/Chrome. [Reporte](evidence/CRF-000052/pr169-resolucion-2026-11-30.md). Commit y publicación de resolución en la rama de PR #169; revisión humana e integración hacia develop pendientes.

@@ -1,4 +1,5 @@
 import { createApiClient } from "../api/api-client.js";
+import { createSeatLayoutAccess } from "./seat-layout-access.js";
 import { blankLayout } from "./layout-editor-state.js";
 import { mountLayoutEditor } from "./layout-editor-view.js";
 const client = createApiClient();
@@ -7,13 +8,12 @@ const endpoint = "/api/v1/seat-layouts";
 let editor,
   current = null,
   dirty = false,
-  busy = false,
-  actor = null;
+  busy = false;
 function status(text) {
   query("#layout-status").textContent = text;
 }
 function changed() {
-  dirty = true;
+  if (access.allowed) dirty = true;
 }
 function load(layout) {
   query("#layout-rows").value = layout.decks[0].rows;
@@ -32,16 +32,25 @@ function load(layout) {
 const discard = () =>
   !dirty ||
   globalThis.confirm("Hay cambios sin guardar. ¿Quieres descartarlos?");
-async function session() {
-  const { user } = await client.request("/api/v1/auth/me");
-  if (user?.role !== "COOPERATIVE_ADMIN")
-    throw new Error("Necesitas una sesión de administrador de cooperativa.");
-  if (
-    actor &&
-    (actor.id !== user.id || actor.cooperative_id !== user.cooperative_id)
-  )
-    throw new Error("La sesión cambió. Recarga la página para continuar.");
-  actor = { id: user.id, cooperative_id: user.cooperative_id };
+function withdrawEditor(error) {
+  editor = null;
+  current = null;
+  dirty = false;
+  query("#layout-form").reset();
+  query("#layout-list").replaceChildren();
+  query("#layout-editor").replaceChildren();
+  query("#layout-content").hidden = true;
+  query("#layout-fields").disabled = true;
+  query("#layout-refresh").disabled = true;
+  query("#layout-login").hidden = false;
+  query("#layout-clerk").hidden = error.role !== "CLERK";
+}
+const access = createSeatLayoutAccess({ client, onRevoked: withdrawEditor });
+const session = () => access.verify();
+function setBusy(value) {
+  busy = value;
+  query("#layout-fields").disabled = value || !access.allowed;
+  query("#layout-refresh").disabled = value || !access.allowed;
 }
 async function refresh() {
   const { seatLayouts } = await client.request(endpoint);
@@ -53,7 +62,7 @@ async function refresh() {
     button.className = "btn btn-outline-dark";
     button.textContent = `${layout.name} · ${layout.capacity} asientos · ${layout.arrangement === "CUSTOM" ? "Tu diseño v" + layout.version : "Base para copiar"}`;
     button.addEventListener("click", () => {
-      if (!busy && discard()) {
+      if (access.allowed && !busy && discard()) {
         load(layout);
         status("Plantilla cargada. Puedes editarla.");
       }
@@ -66,19 +75,20 @@ async function refresh() {
     );
 }
 function failure(error) {
+  if (error.status === 401 || error.status === 403) access.revoke(error);
   status(
     error.status === 401
       ? "Tu sesión venció. Inicia sesión para continuar."
       : error.message ||
           "No se pudo completar la operación. Conservamos el diseño; comprueba la conexión.",
   );
-  if (error.status === 401) query("#layout-login").hidden = false;
+  if (error.status === 401 || error.status === 403)
+    query("#layout-status").focus();
 }
 async function save(copy = false) {
-  if (busy || !query("#layout-form").reportValidity()) return;
-  busy = true;
-  query("#layout-fields").disabled = true;
-  query("#layout-refresh").disabled = true;
+  if (busy || !access.allowed || !query("#layout-form").reportValidity())
+    return;
+  setBusy(true);
   status("Guardando plantilla…");
   try {
     await session();
@@ -100,9 +110,7 @@ async function save(copy = false) {
   } catch (error) {
     failure(error);
   } finally {
-    busy = false;
-    query("#layout-fields").disabled = false;
-    query("#layout-refresh").disabled = false;
+    setBusy(false);
   }
 }
 query("#layout-form").addEventListener("submit", (event) => {
@@ -112,6 +120,7 @@ query("#layout-form").addEventListener("submit", (event) => {
 query("#layout-name").addEventListener("input", changed);
 query("#layout-copy").addEventListener("click", () => save(true));
 query("#layout-new").addEventListener("click", () => {
+  if (!access.allowed || busy) return;
   try {
     const layout = blankLayout(
       Number(query("#layout-rows").value),
@@ -126,12 +135,16 @@ query("#layout-new").addEventListener("click", () => {
   }
 });
 query("#layout-refresh").addEventListener("click", async () => {
+  if (!access.allowed || busy) return;
+  setBusy(true);
   try {
     await session();
     await refresh();
     status("Lista actualizada. El borrador del editor se conserva.");
   } catch (error) {
     failure(error);
+  } finally {
+    setBusy(false);
   }
 });
 globalThis.addEventListener("beforeunload", (event) => {
@@ -146,6 +159,7 @@ async function start() {
     load(blankLayout());
     await refresh();
     query("#layout-content").hidden = false;
+    setBusy(false);
   } catch (error) {
     failure(error);
   }

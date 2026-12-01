@@ -270,3 +270,36 @@ test('rechaza geometría inválida y cooperativa del body sin escrituras parcial
   }
   expect((await pool.query('SELECT * FROM seat_layouts')).rows).toEqual([]);
 });
+
+// C-09: leer el mapa de venta no concede permisos para consultar o escribir plantillas.
+test('C-09 niega catálogo y diseño a CLERK y otros roles sin modificar versiones', async () => {
+  const admin = new Browser();
+  await admin.signIn();
+  const created = await send(admin, endpoint, 'POST', design());
+  expect(created.status).toBe(201);
+  const layout = (await created.json()).seatLayout;
+  const before = (await pool.query('SELECT * FROM seat_layout_versions ORDER BY layout_id,version'))
+    .rows;
+  for (const role of ['CLERK', 'CUSTOMER', 'SYSTEM_ADMIN']) {
+    const browser = new Browser();
+    await browser.signIn(role);
+    expect((await browser.request(endpoint)).status).toBe(403);
+    expect((await browser.request(endpoint + '/' + layout.id)).status).toBe(403);
+    expect((await send(browser, endpoint, 'POST', design())).status).toBe(403);
+    expect(
+      (await send(browser, endpoint + '/' + layout.id, 'PUT', { ...design(), expectedVersion: 1 }))
+        .status,
+    ).toBe(403);
+  }
+  const anonymous = new Browser();
+  expect((await anonymous.request(endpoint)).status).toBe(401);
+  expect((await send(anonymous, endpoint, 'POST', design())).status).toBe(401);
+  expect(
+    (await send(anonymous, endpoint + '/' + layout.id, 'PUT', { ...design(), expectedVersion: 1 }))
+      .status,
+  ).toBe(401);
+  expect(
+    (await pool.query('SELECT * FROM seat_layout_versions ORDER BY layout_id,version')).rows,
+  ).toEqual(before);
+  expect((await pool.query('SELECT id FROM seat_layouts')).rows).toEqual([{ id: layout.id }]);
+});
