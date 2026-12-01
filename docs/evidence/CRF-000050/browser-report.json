@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-29",
+  "result": "passed",
+  "checks": [
+    "sesión real y CSRF",
+    "Normal/VIP iniciales",
+    "creación de tipo VIP personalizado",
+    "reflujo 360/1280",
+    "foco de teclado",
+    "color en configuración por posición",
+    "aplicar un tipo a varios asientos",
+    "selección por piso y entre pisos",
+    "selección por teclado y reinicio de plantilla",
+    "selección separada de no ofrecidos",
+    "marcar y desmarcar posiciones accesibles",
+    "excluir y volver a ofrecer sin cambiar tipo",
+    "refrescar catálogo conserva la configuración",
+    "capacidad y tipos guardados por la API real",
+    "alta real de bus con fotografía",
+    "descriptor congelado tras editar/desactivar"
+  ],
+  "limits": [
+    "sin zoom nativo 200% ni lector de pantalla",
+    "venta e historia de viajes verificadas por pruebas de contratos; este recorrido visual cubre catálogo/editor"
+  ]
+}

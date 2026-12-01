@@ -92,7 +92,10 @@ afterEach(async () => {
     await pool.query('DELETE FROM auth_sessions WHERE user_id=$1', [account.userId]);
     await pool.query('DELETE FROM users WHERE id=$1', [account.userId]);
   }
-  if (cooperativeId) await pool.query('DELETE FROM cooperatives WHERE id=$1', [cooperativeId]);
+  if (cooperativeId) {
+    await pool.query('DELETE FROM seat_types WHERE cooperative_id=$1', [cooperativeId]);
+    await pool.query('DELETE FROM cooperatives WHERE id=$1', [cooperativeId]);
+  }
   if (storage) {
     for (const name of await readdir(storage)) await unlink(path.join(storage, name));
     await rmdir(storage);

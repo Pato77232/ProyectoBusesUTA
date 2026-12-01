@@ -203,6 +203,7 @@ function restore(snapshot, requestedId) {
     points,
     seatIds: Object.freeze(offered.seats.map((s) => s.seatId)),
     seats: offered.seats,
+    ...(offered.seatTypesVersion === 1 && { seatTypesVersion: 1 }),
     tariff,
     prices: frequencyTariff.prices,
   };

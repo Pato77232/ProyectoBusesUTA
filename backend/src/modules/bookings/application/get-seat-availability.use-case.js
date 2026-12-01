@@ -18,11 +18,18 @@ function getSeatAvailability({ tripCatalog, segmentCatalog, allocationReader }) 
 
     const context = Object.freeze({ tripId: trip.tripId, cooperativeId: trip.cooperativeId });
     const allocations = await allocationReader.listEffectiveByTrip(context);
-    return listSeatAvailability({
+    const availability = listSeatAvailability({
       query: { ...request, cooperativeId: trip.cooperativeId },
       seatIds: trip.seatIds,
       allocations,
     });
+    if (!Array.isArray(foundTrip.seats)) return availability;
+    return Object.freeze(
+      availability.map((seat) => {
+        const source = foundTrip.seats.find((entry) => entry.seatId === seat.seatId);
+        return Object.freeze({ ...seat, category: source.category, seatType: source.seatType });
+      }),
+    );
   };
 }
 

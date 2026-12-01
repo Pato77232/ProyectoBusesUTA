@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-30",
+  "pr": 167,
+  "headBefore": "d4082f141667d86cadb6f3c4abbc70d434c294c6",
+  "develop": "cd13450",
+  "conflictsResolved": [
+    "docs/estado-proyecto.md",
+    "frontend/pages/operaciones-cooperativa.html"
+  ],
+  "frontend": {
+    "lint": 0,
+    "tests": 526,
+    "failed": 0
+  },
+  "chrome": {
+    "exitCode": 0,
+    "report": "browser-report.json"
+  },
+  "backend": {
+    "changed": false,
+    "identicalTo": "df08570",
+    "suitesRepeated": false,
+    "priorEvidence": "../CRF-000050/pr163-verification.json"
+  },
+  "humanReview": "pending",
+  "mergedToDevelop": false
+}
