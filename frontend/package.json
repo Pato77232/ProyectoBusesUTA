@@ -14,6 +14,7 @@
     "test:frequencies:api": "node tests/crear-frecuencia-api-smoke.cjs",
     "test:payments": "node tests/payments-smoke.cjs",
     "test:route-sheets": "node tests/route-sheets-smoke.cjs",
+    "test:seat-categories": "node tests/seat-categories-smoke.cjs",
     "test:seat-types": "node tests/seat-types-smoke.cjs"
   }
 }
