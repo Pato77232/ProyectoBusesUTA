@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000051 / C-08 — preparación del 29 de noviembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Editor visual de plantillas](specs/CRF-000051.md), issue #130 | Pablo, asignado en GitHub | Implementación local verificada; revisión humana pendiente | Worktree independiente en `feature/CRF-000051-editor-plantillas` desde `origin/develop` `ca81f98`. Pablo confirmó cuatro asientos regulares y cinco al fondo, y asignación solo durante el alta. Backend: 2.274 unitarias y 769 integraciones; frontend: 495 pruebas; lint/formato y Chrome aprobados. [Evidencia y límites](evidence/CRF-000051/README.md). Cambios locales de #123 conservados en el checkout anterior. Cinco commits y push autorizados por Pablo; spec 10035de, aislamiento c9de2b1, backend 0f52cc9 y editor 21ef5e6; evidencia en el quinto commit documental. Revisión humana, PR, integración y despliegue pendientes. |
+
 ## OPS-WEB-01 — acceso a operaciones de cooperativa, 4 de noviembre de 2026
 
 En `feature/AUTH-WEB-01-cierre-sesion-cambio-cuenta`, sobre commit
@@ -1028,6 +1034,11 @@ Actualización posterior BOOK-08: Leslie autoriza commit y push de B/C en featur
 Actualización D: pantalla local de acreditación implementada, sin commit/push/PR. [Evidencia de pantalla](evidence/BOOK-08/2026-11-04-pantalla-acreditacion.md): lint frontend y 333 pruebas aprobadas; Chrome/PostgreSQL aislado aprobó solicitud desde compra, bandeja CLERK, revisión por teclado, privacidad, reflujo y resumen posterior. El intento de repetir integraciones backend en otra base temporal fue interrumpido por el entorno sin resultado, por lo que no se presenta como aprobado; D no modifica backend y conserva la evidencia B/C. Pendientes: revisión humana e integración.
 
 
+## C-07 / CRF-000050 — actualización local del 29 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000050](specs/CRF-000050.md), issue #129 | Pablo | Implementación verificada; develop integrado en la rama de trabajo; revisión humana pendiente | Siete commits publicados. Resolución de conflictos con develop ca81f98: backend 2.278 unitarias + 772 integraciones y una regresión adicional de actualización; frontend 504 pruebas; lint/formato/build y Chrome aprobados. Migración de tipos renumerada a 1794390000000. Base interactiva anterior conservada sin actualizar. [Evidencia de integración y límites](evidence/CRF-000050/merge-develop-2026-11-29.md). PR, revisión y despliegue externos pendientes. |
 ## C-12 / CRF-000012 — prueba del 30 de noviembre de 2026
 
 | Tarea | Responsable | Estado | Evidencia y límites |
@@ -1039,3 +1050,40 @@ Corrección ronda 2 (30 de noviembre de 2026, Edwin): causa del fallo de regresi
 ## CRF-000040 — Corrección de alta de frecuencias, 1 de diciembre de 2026
 
 La ronda 1 quedó en «Correcciones requeridas» por la ausencia del grupo en el alta. Corrección local en la rama de C-02 con selector, validación y envío de `bus_group_id`. La suite de frontend aprobó 497 pruebas y el recorrido Chrome con API y PostgreSQL aislados aprobó 10 escenarios, incluido el rechazo antes del POST sin grupo y la persistencia del grupo seleccionado. Evidencia del contrato y alcance en [CRF-000040](specs/CRF-000040.md). Publicación y revisión pendientes.
+
+### C-07 / PR #163 — resolución de conflictos del 30 de noviembre de 2026
+
+Pablo autorizó resolver conflictos, crear un commit de integración y publicar la rama de la PR. Base C-07 `29e47fc`, develop incorporado `93f63d0` (incluye C-12 y C-08). Conservadas alta conjunta, tipos y plantillas privadas; migración de tipos renumerada a 1794410000000 sin alterar contenido. Backend: lint/formato y 2.314 unitarias + 787 integraciones aprobadas; frontend: lint y 516 pruebas; ambos recorridos Chrome aprobados. [Resolución, evidencia y límites](evidence/CRF-000050/pr163-resolucion-2026-11-30.md). Bases interactivas y checkout original sin modificar. El commit se publica en la rama de PR #163; revisión humana, integración hacia develop y despliegue pendientes. Confirmación del push por comparación de SHA remoto al entregar.
+
+
+## C-26 / CRF-000056 — actualización local del 30 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000056](specs/CRF-000056.md), issue #148 | Pablo | Implementación local completa y verificada; revisión humana pendiente | Rama `feature/CRF-000056-listado-y-filtros-de-flota`, base `94d5efd`. Acceso Consultar flota en el panel, filtro por grupo UUID y Todos, conteo, conservación de filtro al cambiar estado y manejo de vacío/acceso. Node 24: lint frontend/backend y formato backend aprobados; 505 pruebas frontend, 2.276 unitarias y 763 integraciones backend aprobadas. Chrome real con API/PostgreSQL: teclado, 360/1280 y zoom CSS 200 %; desaparición de unidades y 503 mediante lectura simulada expresamente. [Evidencia y límites](evidence/CRF-000056/README.md). Cinco commits y push autorizados posteriormente por Pablo; publicación por comprobar contra el remoto al entregar. Sin PR, integración ni despliegue; no depende de PR #163/#164. |
+
+
+### C-26 / PR #167 — resolución del 30 de noviembre de 2026
+
+Pablo autorizó resolver conflictos, crear un commit y publicar la rama. Incorporado develop `cd13450` sobre C-26 `d4082f1`; conservados los registros de C-07/C-26 y los accesos de inventario, plantillas, grupos, registro y tipos del panel. Sin cambios en lógica del filtro o backend. Frontend lint y 526 pruebas aprobadas; Chrome C-26 contra API real aprobado. Backend idéntico a `df08570`, cuya evidencia anterior se conserva sin presentarla como nueva ejecución. [Reporte de resolución](evidence/CRF-000056/pr167-resolucion-2026-11-30.md). PR #167 pendiente de revisión humana e integración; push a verificar por SHA remoto al entregar.
+
+
+## C-16 / CRF-000054 — actualización local del 30 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000054](specs/CRF-000054.md), issue #138 | Pablo | Implementación local completa y verificada; revisión humana pendiente | Rama `feature/CRF-000054-validacion-placa-bus`, base develop `ea34418`. Alta exige ABC-1234; no completa ceros; conserva normalización interna y unicidad. Frontend lint y 546 pruebas; backend lint/formato, 2.338 unitarias y 794 integraciones aprobadas. Chrome con API/PostgreSQL reales: validación, conservación de campos/foto, teclado, 360/1280 y zoom CSS 200 %, alta y duplicado. [Evidencia y límites](evidence/CRF-000054/README.md). Condición CCC sobre tres dígitos documentada como decisión de implementación delegada, pendiente de revisión formal. Cinco commits y push autorizados posteriormente por Pablo; publicación a verificar contra SHA remoto al entregar. Sin PR, integración ni despliegue de CRF54. |
+## C-09 / CRF-000052 — actualización local del 30 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000052](specs/CRF-000052.md), issue #131 | Pablo | Implementación local completa y verificada; revisión humana pendiente | Rama `feature/CRF-000052-editor-panel-administrador`, base develop `cd13450`. Se conserva el editor administrativo de C-08 y el mapa de venta; C-09 añade guard de identidad, retirada del borrador ante 401/403/cambio de cuenta y bloqueo de refresco/guardado concurrentes. Node 24: lint/frontend/backend y formato backend aprobados; 530 pruebas frontend, 2.314 unitarias y 788 integraciones backend. Chrome con API/PostgreSQL reales: creación/edición, acceso por rol/tenant, pérdida de sesión, mapa de 42 asientos con teclado, 360/1280 y zoom CSS 200 %. Fallo de conexión y 403 de escritura simulados explícitamente. [Evidencia y límites](evidence/CRF-000052/README.md). Cinco commits y publicación autorizados posteriormente por Pablo; push por comprobar contra el SHA remoto al entregar. Sin PR, integración ni despliegue de C-09. |
+
+
+### C-09 / PR #169 — resolución con develop del 30 de noviembre de 2026
+
+Incorporado develop `ea34418` sobre C-09 `e04cbfd` por solicitud de Pablo. Único conflicto: unión de entradas C-09/C-26 en este registro; ambas conservadas. Frontend lint y 540 pruebas aprobadas en Node 24.21.0. Backend y editor/guard idénticos a la versión ya probada; evidencia anterior conservada, sin nuevas ejecuciones backend/Chrome. [Reporte](evidence/CRF-000052/pr169-resolucion-2026-11-30.md). Commit y publicación de resolución en la rama de PR #169; revisión humana e integración hacia develop pendientes.
+
+### CRF-000040 / PR #168 — resolución local con develop, 1 de diciembre de 2026
+
+Se incorporó develop `5bb77778` después de la corrección `0c6a7378`. Se conservaron las tres entradas del catálogo en orden y las entradas de ambos lados en este registro. Pasaron 562 pruebas de frontend, la comprobación del catálogo y 10 recorridos en Chrome con API y PostgreSQL aislado desde una base nueva. El validador rechaza con `MIGRATION_HISTORY_UNEXPECTED` un historial que ya tenga las migraciones de Flota 179440 y 179441 sin la 179439 de Frecuencias. Antes de aplicar el cambio en un entorno con datos se requiere confirmar su historial y acordar la transición si corresponde.

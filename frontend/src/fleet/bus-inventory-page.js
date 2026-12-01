@@ -8,4 +8,5 @@ const controller = createBusInventoryController({
   view,
 });
 view.onStatusChange(controller.changeStatus);
+view.onGroupChange(controller.filterByGroup);
 controller.start();

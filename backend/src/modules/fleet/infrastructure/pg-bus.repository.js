@@ -1,3 +1,5 @@
+const { hasSeatTypes, resolveSeatTypes, descriptorSql } = require('./resolve-seat-types');
+const { SeatTypeError } = require('../domain/seat-type');
 const { randomUUID } = require('node:crypto');
 const BusRepository = require('../domain/bus.repository');
 const {
@@ -69,6 +71,16 @@ async function insertSeats(client, request, newId) {
       deck integer, row_index integer, column_index integer, category text, offered boolean)`,
     [id, cooperativeId, JSON.stringify(seats)],
   );
+  const assignments = seats
+    .map((seat, index) => ({ seat, type: configuration.seats[index].seatType }))
+    .filter((entry) => entry.type);
+  for (const { seat, type } of assignments) {
+    await client.query(
+      `INSERT INTO bus_seat_type_assignments(seat_id,cooperative_id,seat_type_id,name,color,pricing_category)
+      VALUES($1,$2,$3,$4,$5,$6)`,
+      [seat.id, cooperativeId, type.id, type.name, type.color, type.pricingCategory],
+    );
+  }
 }
 
 async function insertPhotos(client, request) {
@@ -124,6 +136,7 @@ function presentBusSeat(row) {
     column: row.column_index,
     category: row.category,
     offered: row.offered,
+    ...(row.seat_type !== undefined && { seatType: row.seat_type }),
   };
 }
 
@@ -206,6 +219,16 @@ class PgBusRepository extends BusRepository {
         [data.busGroupId, request.cooperativeId],
       );
       assertBusGroupOwnership(group.rows[0], request.cooperativeId, data.busGroupId);
+      if (await hasSeatTypes(client)) {
+        const types = await resolveSeatTypes(
+          client,
+          request.cooperativeId,
+          data,
+          request.configuration.seats,
+        );
+        request.configuration = createBusSeatConfiguration(data, input.configuration.layout, types);
+      } else if (data.seatTypeAssignments !== undefined)
+        throw new SeatTypeError('SEAT_TYPE_NOT_FOUND');
       const row = await insertBus(client, request);
       await insertSeats(client, request, this.newId);
       const response = presentBus(row, await insertPhotos(client, request));
@@ -286,9 +309,10 @@ class PgBusRepository extends BusRepository {
     );
     const bus = rows[0];
     if (!bus) return null;
+    const typeColumn = (await hasSeatTypes(this.pool)) ? ', ' + descriptorSql('bus_seats') : '';
     const [seatResult, photoResult] = await Promise.all([
       this.pool.query(
-        `SELECT id AS seat_id, layout_seat_key, label, deck, row_index, column_index, category, offered
+        `SELECT id AS seat_id, layout_seat_key, label, deck, row_index, column_index, category, offered ${typeColumn}
          FROM bus_seats WHERE bus_id = $1 AND cooperative_id = $2
          ORDER BY deck DESC, label, id`,
         [id, cooperativeId],
@@ -329,9 +353,10 @@ class PgBusRepository extends BusRepository {
   // LEFT JOIN: un bus sin asientos es una lista vacía, no un bus inexistente.
   async listSeats(busId, cooperativeId) {
     if (!isUuid(busId) || !isUuid(cooperativeId)) return null;
+    const typeColumn = (await hasSeatTypes(this.pool)) ? ', ' + descriptorSql() : '';
     const { rows } = await this.pool.query(
       `SELECT b.id AS bus_id, s.id AS seat_id, s.layout_seat_key, s.label, s.deck, s.row_index,
-        s.column_index, s.category, s.offered
+        s.column_index, s.category, s.offered ${typeColumn}
        FROM buses b
        LEFT JOIN bus_seats s
          ON s.bus_id = b.id AND s.cooperative_id = b.cooperative_id

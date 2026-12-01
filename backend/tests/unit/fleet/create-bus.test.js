@@ -56,3 +56,14 @@ test('avería de catálogo conserva error técnico y no finge plantilla ausente'
   await expect(execute({ data, photos: [] }, actor)).rejects.toBe(failure);
   expect(persist).not.toHaveBeenCalled();
 });
+
+test.each(['ABC1234', 'ABC-123', 'AB-123'])(
+  'C-16 rechaza placa original %s antes de catálogo, fotos o persistencia',
+  async (plate) => {
+    await expect(execute({ data: { ...data, plate }, photos: [] }, actor)).rejects.toMatchObject({
+      code: 'BUS_PLATE_INVALID',
+    });
+    expect(catalog.list).not.toHaveBeenCalled();
+    expect(persist).not.toHaveBeenCalled();
+  },
+);

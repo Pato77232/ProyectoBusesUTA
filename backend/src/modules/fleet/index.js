@@ -18,14 +18,30 @@ const createBusRouter = require('./interfaces/bus-router');
 const listBuses = require('./application/list-buses.use-case');
 const getBusDetails = require('./application/get-bus-details.use-case');
 const getBusPhoto = require('./application/get-bus-photo.use-case');
+const PgSeatLayoutRepository = require('./infrastructure/pg-seat-layout.repository');
+const manageSeatLayouts = require('./application/manage-seat-layouts');
 const changeBusStatus = require('./application/change-bus-status.use-case');
+
+const { PgSeatTypeRepository, initialize } = require('./infrastructure/pg-seat-type.repository');
+const seatTypeManagement = require('./application/seat-type-management');
+const createSeatTypeRouter = require('./interfaces/seat-type-router');
 
 function createFleetModule({ pool, auth, env = process.env }) {
   if (env.NODE_ENV === 'production' && !env.BUS_PHOTO_STORAGE_DIR)
     throw new Error('Configura BUS_PHOTO_STORAGE_DIR para Fleet.');
   const repository = new PgBusGroupRepository(pool);
   const catalog = new StaticSeatLayoutCatalog();
-  const listLayouts = listSeatLayouts({ catalog });
+  const listBases = listSeatLayouts({ catalog });
+  const layoutRepository = new PgSeatLayoutRepository(pool);
+  const management = manageSeatLayouts({
+    repository: layoutRepository,
+    catalog,
+    newId: randomUUID,
+  });
+  const listLayouts = async (actor) => {
+    const bases = await listBases();
+    return actor ? [...bases, ...(await management.list(actor))] : bases;
+  };
   const storage = new LocalBusPhotoStorage({
     root: env.BUS_PHOTO_STORAGE_DIR || path.join(os.homedir(), '.busesuta', 'fleet-photos'),
   });
@@ -36,15 +52,20 @@ function createFleetModule({ pool, auth, env = process.env }) {
     logger,
   });
   return {
+    cooperativeSeatTypeInitializer: { initialize },
+    seatTypeRouter: createSeatTypeRouter({
+      auth,
+      management: seatTypeManagement({ repository: new PgSeatTypeRepository(pool) }),
+    }),
     busRouter: createBusRouter({
       auth,
-      createBus: createBus({ catalog, persist, newId: randomUUID }),
+      createBus: createBus({ catalog, persist, newId: randomUUID, layoutRepository }),
       listBuses: listBuses({ repository: busRepository }),
       getBusDetails: getBusDetails({ repository: busRepository }),
       getBusPhoto: getBusPhoto({ repository: busRepository, storage }),
       changeBusStatus: changeBusStatus({ repository: busRepository }),
     }),
-    seatLayoutRouter: createSeatLayoutRouter({ auth, listSeatLayouts: listLayouts }),
+    seatLayoutRouter: createSeatLayoutRouter({ auth, listSeatLayouts: listLayouts, management }),
     seatLayoutQueries: { list: listLayouts },
     router: createRouter({
       createBusGroup: createBusGroup({ repository }),

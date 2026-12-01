@@ -1,0 +1,18 @@
+{
+  "result": "passed",
+  "checks": [
+    "API real: tres buses propios, grupos reales y ocultamiento de unidad ajena",
+    "Teclado, filtro por grupo, inclusión de inactivos, conteo y Todos sin nuevas lecturas",
+    "PATCH real: inactivar conserva grupo y actualiza tarjetas; reflujo 360/1280 y zoom 200%",
+    "Detalle real por teclado conserva navegación y oculta filtro",
+    "Refresco simulado: grupo seleccionado sin resultados y recuperación con Todos",
+    "503 simulado: error sin controles/datos y reintento contra API real",
+    "Cooperativa vacía real: mensaje específico y selector deshabilitado",
+    "Rol cliente y sesión cerrada reales: sin filtro ni tarjetas"
+  ],
+  "limits": [
+    "Sin certificación de lector de pantalla ni otros navegadores",
+    "Fotografías ficticias no verificadas visualmente; se comprueba listado y detalle textual",
+    "Desaparición de unidades y error 503 usan respuestas simuladas, como se indica"
+  ]
+}

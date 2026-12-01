@@ -424,3 +424,73 @@ test('fallo técnico de disco responde 500 genérico sin ruta, stack ni detalles
   });
   await assertEmpty();
 });
+
+// C-16: el contrato público exige el guion; los DTO internos siguen siendo canónicos.
+test.each(['ABC1234', 'ABC-123', 'AB-123', 'ßA-1234'])(
+  'C-16 rechaza %s por HTTP con mensaje claro y sin archivos o datos parciales',
+  async (plate) => {
+    const browser = new Browser();
+    await browser.signIn();
+    const response = await browser.upload({ ...data(), plate });
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toEqual({
+      code: 'BUS_PLATE_INVALID',
+      message: 'Usa tres letras, guion y cuatro dígitos, por ejemplo ABC-1234.',
+    });
+    await assertEmpty();
+  },
+);
+test.each([
+  ['ABC-1234', 'ABC1234'],
+  [' abc-0123 ', 'ABC0123'],
+])('C-16 acepta %s y conserva almacenamiento, ceros y presentación', async (plate, stored) => {
+  const browser = new Browser();
+  await browser.signIn();
+  const response = await browser.upload({ ...data(), plate });
+  expect(response.status).toBe(201);
+  const { bus } = await response.json();
+  expect(bus.plate).toBe(plate.trim().toUpperCase());
+  expect((await pool.query('SELECT plate FROM buses WHERE id=$1', [bus.id])).rows).toEqual([
+    { plate: stored },
+  ]);
+  const listed = await browser.request('/api/v1/buses');
+  expect((await listed.json()).buses[0].plate).toBe(bus.plate);
+  const detail = await browser.request('/api/v1/buses/' + bus.id);
+  expect((await detail.json()).bus.plate).toBe(bus.plate);
+});
+test('C-16 evita duplicados normalizados y entre cooperativas sin alterar archivos previos', async () => {
+  const browser = new Browser();
+  await browser.signIn();
+  const response = await browser.upload({ ...data(), plate: 'ABC-0123' });
+  expect(response.status).toBe(201);
+  const { bus } = await response.json();
+  const before = (await pool.query('SELECT * FROM buses')).rows;
+  const duplicate = await browser.upload({
+    ...data(),
+    plate: ' abc-0123 ',
+    vin: 'SECOND',
+    unitNumber: 2,
+  });
+  expect(duplicate.status).toBe(409);
+  expect((await duplicate.json()).error.code).toBe('BUS_ALREADY_EXISTS');
+  await pool.query(
+    "INSERT INTO users(email,password_hash,role,cooperative_id) VALUES('other_admin@example.ec',$1,'COOPERATIVE_ADMIN',$2)",
+    [hash, fixtures.second.cooperativeId],
+  );
+  const other = new Browser();
+  await other.signIn('OTHER_ADMIN');
+  const cross = await other.upload({
+    ...data(),
+    busGroupId: fixtures.second.busGroupId,
+    plate: 'ABC-0123',
+    vin: 'THIRD',
+    unitNumber: 3,
+  });
+  expect(cross.status).toBe(409);
+  expect((await cross.json()).error.code).toBe('BUS_ALREADY_EXISTS');
+  expect((await pool.query('SELECT * FROM buses')).rows).toEqual(before);
+  expect((await pool.query('SELECT id FROM bus_photos')).rows).toHaveLength(1);
+  expect((await pool.query('SELECT id FROM bus_seats')).rows).toHaveLength(42);
+  expect(await fs.readdir(path.join(root, 'buses'))).toEqual([bus.id]);
+  expect(await fs.readdir(path.join(root, '.staging'))).toEqual([]);
+});

@@ -1,22 +1,35 @@
 const CooperativeRepository = require('../domain/cooperative.repository');
 const CooperativeError = require('../domain/cooperative-error');
 class PgCooperativeRepository extends CooperativeRepository {
-  constructor(pool) {
+  constructor(pool, { initializeSeatTypes } = {}) {
     super();
     this.pool = pool;
+    this.initializeSeatTypes = initializeSeatTypes;
   }
   async create(data, executor = this.pool) {
+    const ownsTransaction = Boolean(this.initializeSeatTypes) && executor === this.pool;
+    const client = ownsTransaction ? await this.pool.connect() : executor;
     try {
-      const { rows } = await executor.query(
+      if (ownsTransaction) await client.query('BEGIN');
+      const { rows } = await client.query(
         `INSERT INTO cooperatives(name,ruc,email,phone,address)
         VALUES($1,$2,$3,$4,$5) RETURNING id,name,ruc,email,phone,address,created_at,updated_at`,
         [data.name, data.ruc, data.email, data.phone, data.address],
       );
+      if (this.initializeSeatTypes) {
+        await this.initializeSeatTypes({ cooperativeId: rows[0].id, client });
+      }
+      if (ownsTransaction) {
+        await client.query('COMMIT');
+      }
       return rows[0];
     } catch (error) {
+      if (ownsTransaction) await client.query('ROLLBACK');
       if (error.code === '23505' && error.constraint === 'cooperatives_ruc_unique')
         throw new CooperativeError('COOPERATIVE_ALREADY_EXISTS');
       throw error;
+    } finally {
+      if (ownsTransaction) client.release();
     }
   }
 
