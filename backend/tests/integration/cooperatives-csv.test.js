@@ -131,6 +131,21 @@ test('SYSTEM_ADMIN descarga CSV con los seis campos y celdas especiales escapada
   );
 });
 
+test('neutraliza fórmulas en valores descargados por el endpoint', async () => {
+  await pool.query('UPDATE cooperatives SET name=$1,address=$2 WHERE id=$3', [
+    '=1+1',
+    ' @SUM(1,1)',
+    exportedCooperative.id,
+  ]);
+  const browser = new Browser();
+  await browser.signIn();
+  const response = await browser.request('/api/v1/cooperatives/export.csv');
+
+  expect(response.status).toBe(200);
+  const csv = Buffer.from(await response.arrayBuffer()).toString('utf8');
+  expect(csv).toContain('"\'=1+1"');
+  expect(csv).toContain('"\' @SUM(1,1)"');
+});
 test.each(['CUSTOMER', 'COOPERATIVE_ADMIN', 'CLERK'])(
   '%s no puede descargar el CSV',
   async (role) => {

@@ -14,7 +14,9 @@ function formatValue(value) {
 }
 
 function escapeField(value) {
-  return `"${formatValue(value).replace(/"/gu, '""')}"`;
+  const text = formatValue(value);
+  const safeText = /^[\s\uFEFF]*[=+\-@]/u.test(text) ? "'" + text : text;
+  return '"' + safeText.replace(/"/gu, '""') + '"';
 }
 
 function createCooperativesCsv(cooperatives) {
