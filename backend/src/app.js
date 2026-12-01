@@ -39,6 +39,7 @@ function createApp({
       next();
     });
   // El alta de Fleet autentica antes de consumir cualquier cuerpo, incluido JSON inválido.
+  if (fleet?.busCatalogRouter) app.use(`${API_PREFIX}/bus-catalogs`, fleet.busCatalogRouter);
   if (fleet?.busRouter) app.use(`${API_PREFIX}/buses`, fleet.busRouter);
   app.use(express.json());
 

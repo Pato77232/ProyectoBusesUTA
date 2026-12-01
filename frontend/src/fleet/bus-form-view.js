@@ -11,6 +11,7 @@ import {
 import { mountSeatEditor } from './bus-seat-editor.js';
 
 const FIELD_NAMES = [
+  'chassisOptionId',
   'plate',
   'vin',
   'unitNumber',
