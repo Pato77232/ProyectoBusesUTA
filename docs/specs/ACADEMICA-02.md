@@ -71,7 +71,24 @@ Comprobado el 29 de noviembre de 2026 aplicando el cambio sin commitearlo y revi
 4. `npm run lint`, `npm run format:check` y las pruebas unitarias pasan (2.237). La suite completa `npm test` termina con error: `migration-catalog.test.js` falló al ejecutar el proceso de reversión y `fleet/bus-photo-storage.test.js` excedió su límite de 20 segundos. No se modificaron esas pruebas.
 5. No se hizo merge ni tag. La publicación de `v0.2.2` queda pendiente de confirmación del CCC porque `main` permanece sin cambios.
 
-Pendiente: adjuntar al expediente CRF las evidencias antes/después y registrar allí la aprobación textual. Los resultados de esta sección son logs automatizados; no se tomaron capturas de la interfaz web.
+Los resultados de esta sección son logs automatizados; no se tomaron capturas de la interfaz web. Los completa §7.1.
+
+### 7.1 Verificación solicitada por el CCC (01/12/2026)
+
+David pidió investigar los fallos de §7.4, comprobar una compra completa y adjuntar evidencia antes/después del entorno de pruebas. Edwin lo verificó con Codex sobre `83cfca1` (`83cfca1c4a56c65348ed7a673f62befaa8f74f7a`). Evidencia en [docs/evidence/CRF-000068](../evidence/CRF-000068/).
+
+1. **El hotfix no cambia código.** `git diff 12b5f05 83cfca1 -- backend frontend` está vacío: la rama solo agrega documentación, versión y CHANGELOG. Cualquier fallo de pruebas en `83cfca1` se reproduce igual en `main`.
+2. **Suite completa en verde** con PostgreSQL efímero recién creado (`docker-compose.test.yml`): `npm run lint` y `npm run format:check` sin errores; `npm test` con 2.237 unitarias y 750/750 de integración. Archivo: `suite-completa-83cfca1.txt`.
+3. **Fallo previo dependiente del orden de las suites.** En una primera corrida sobre una base ya usada falló `fleet/bus-seat-immutability.test.js` («la migración se revierte y reaplica sin alterar asientos»; 749/750). Causa: `bookings/booking-sale-confirmation.test.js` deja una reserva `REJECTED` en la base compartida y la migración `1794090000000-booking-sale-lifecycle` se niega a revertir, que es lo que está diseñada para hacer, mientras existan ventas o rechazos. Reproducido en cuatro pasos sobre `12b5f05` (v0.2.1). Archivo: `reproduccion-fallo-previo-main.txt`.
+4. **`migration-catalog` y `bus-photo-storage`:** pasaron 19/19 y 18/18 en tres rondas sobre `12b5f05`. Usan entre el 50 % y el 70 % del límite de 20 s por prueba. La más lenta de fotos tarda 13,8 s porque Jest compara dos buffers de 5 MB byte a byte, trabajo de CPU: escribir y leer en disco tarda 5 ms. Las de reversión de migraciones tardan entre 9,9 y 12,8 s porque lanzan un proceso de Node por paso. En un equipo más lento o con carga superan los 20 s, lo que explica los fallos de §7.4. Archivo: `migration-catalog-y-bus-photo-storage.txt`.
+5. **No se modificó ninguna prueba**, no se desactivaron y no se amplió el límite de tiempo. Corregir la fragilidad de los puntos 3 y 4 cambia pruebas previas, fuera del alcance de este hotfix; requiere spec propia y aprobación.
+6. **Evidencia antes/después** con la pila completa de `docker-compose.yml`, como en el README, con credenciales efímeras y el frontend publicado en un puerto alternativo. Navegador Edge, capturas a 1280 y 375 px. Script: `qa-navegador.cjs`; se copia a `frontend/tests/` de la versión a probar.
+   - **Con el defecto** (`46c5370`): búsqueda Ambato → Quito para una hoja publicada → `GET /api/v1/trips` HTTP 503 `SEARCH_UNAVAILABLE`, sin resultados y el mensaje «No se pudo comprobar la oferta…»; próximas salidas → HTTP 503. Carpeta `antes/`.
+   - **Con el hotfix** (`83cfca1`): búsqueda → HTTP 200 con el viaje; próximas salidas → HTTP 200. Carpeta `despues/`.
+7. **Compra completa con el hotfix:** desde el enlace «Ver asientos» del buscador, reserva de un asiento (`PENDING_PAYMENT`, asiento `RESERVED`), subida del comprobante dentro del plazo, aprobación por el oficinista de la cooperativa (reserva y asiento `SOLD`) y boleto con QR en «Mis boletos». Archivos: `despues/informe-hotfix.json` y capturas.
+8. **`v0.2.2`:** el tag no está publicado en el remoto. Un tag anterior sobre `2befe46` se eliminó porque no incluía el commit de versión. Según el plan aprobado, `v0.2.2` se publica después de las pruebas, la revisión Conforme y la fusión del PR #171, apuntando al commit de fusión en `main`.
+
+Pendiente: revisión del CCC con esta evidencia, registro de la aprobación textual en el expediente, fusión del PR #171 y tag `v0.2.2` sobre el commit de fusión.
 
 ## 8. Registro
 
@@ -81,3 +98,4 @@ Pendiente: adjuntar al expediente CRF las evidencias antes/después y registrar 
 | 30/11/2026 | Autorizado | David (CCC) eligió la opción A, comunicada por Edwin; pendiente de registro textual en el expediente |
 | 30/11/2026 | Introducido | `77d5dd4b3436b9f1c2626c847778bc124d0b7f1d` · `trip-queries`: 2 fallidas y 6 superadas con el defecto; 8 de 8 con el cambio revertido (sin commit) |
 | 30/11/2026 | Revertido y verificado en QA | Rama `hotfix/CRF-000068-corregir-filtro-publicados`; revert `5b579505c67931c40fee9d928b0c3d921c015e18`; búsqueda 8/8, compra comercial 10/10, confirmación de venta 4/4, lint/formato y 2.237 unitarias en verde. Suite completa con dos fallos de integración; véase §7. Tag y evidencias externas pendientes. |
+| 01/12/2026 | Verificación ampliada para el CCC | `83cfca1`: lint, formato, 2.237 unitarias y 750/750 de integración con base limpia. Fallo de reversión previo y dependiente del orden, reproducido en `12b5f05`. Márgenes de tiempo de `migration-catalog`/`bus-photo-storage` medidos. Capturas antes (503) y después (200), compra completa hasta el boleto QR. Ver §7.1 y `docs/evidence/CRF-000068`. Tag pendiente de Conforme y fusión. |
