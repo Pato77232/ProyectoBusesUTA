@@ -4,6 +4,7 @@ const configureTariffController = require('./configure-route-sheet-tariff.contro
 const createProgrammingController = require('./route-sheet-programming.controller');
 const prepareRenewalController = require('./prepare-renewal.controller');
 const getEditorController = require('./get-route-sheet-editor.controller');
+const replaceRouteSheetBusController = require('./replace-route-sheet-bus.controller');
 
 function createRouter({ auth, ...useCases }) {
   const router = express.Router();
@@ -74,6 +75,13 @@ function createRouter({ auth, ...useCases }) {
     controller.removeRestDay,
   );
 
+  if (useCases.replaceBusUseCase)
+    router.post(
+      '/:id/bus-replacements',
+      auth.authorize('COOPERATIVE_ADMIN'),
+      auth.csrfProtection,
+      replaceRouteSheetBusController(useCases.replaceBusUseCase),
+    );
   router.post(
     '/:id/publish',
     auth.authorize('COOPERATIVE_ADMIN'),

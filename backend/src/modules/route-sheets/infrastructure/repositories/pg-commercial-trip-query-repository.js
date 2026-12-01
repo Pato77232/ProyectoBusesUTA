@@ -15,6 +15,14 @@ async function readSnapshot(client, tripId) {
   if (!tripRow) return null;
   const { cooperative_id: cooperativeId, route_sheet_id: routeSheetId } = tripRow;
   const pair = [routeSheetId, cooperativeId];
+  // CRF-000049: el último reemplazo del bus rige sobre el bus e inventario publicados.
+  const replacement = (
+    await client.query(
+      `SELECT id,to_bus_id,snapshot FROM route_sheet_trip_bus_replacements
+    WHERE trip_id=$1 AND cooperative_id=$2 ORDER BY sequence DESC LIMIT 1`,
+      [tripRow.id, cooperativeId],
+    )
+  ).rows[0];
   const sheet = (
     await client.query(
       'SELECT id,cooperative_id,bus_group_id,status,tariff_frozen,tariff_frozen_revision FROM route_sheets WHERE id=$1 AND cooperative_id=$2',
@@ -40,7 +48,7 @@ async function readSnapshot(client, tripId) {
       [tripRow.required_service_id, ...pair],
     )
   ).rows[0];
-  const inventory = (
+  let inventory = (
     await client.query(
       `SELECT id,bus_id,revision,schema_version,snapshot FROM route_sheet_commercial_inventories
     WHERE id=$1 AND route_sheet_id=$2 AND cooperative_id=$3`,
@@ -73,7 +81,20 @@ async function readSnapshot(client, tripId) {
       )
     ).rows;
   }
+  if (replacement) {
+    tripRow.bus_id = replacement.to_bus_id;
+    tripRow.inventory_snapshot_id = replacement.id;
+    if (assignment) assignment.bus_id = replacement.to_bus_id;
+    inventory = {
+      id: replacement.id,
+      bus_id: replacement.to_bus_id,
+      revision: 1,
+      schema_version: 1,
+      snapshot: replacement.snapshot,
+    };
+  }
   return {
+    replacement: replacement ? { id: replacement.id, busId: replacement.to_bus_id } : null,
     trip: {
       id: tripRow.id,
       cooperativeId,
