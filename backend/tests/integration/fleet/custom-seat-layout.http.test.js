@@ -105,7 +105,15 @@ beforeEach(async () => {
 afterEach(() => jest.restoreAllMocks());
 afterAll(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
-  if (pool) await pool.end();
+  // CRF-000022: una plantilla residual hace que el down de 1794400000000 se niegue
+  // en las suites posteriores que revierten migraciones (fallo dependiente del orden).
+  if (pool) {
+    assertTestDatabase();
+    await pool.query(
+      'TRUNCATE auth_sessions, users, bus_photos, bus_seats, buses, bus_groups, cooperatives CASCADE',
+    );
+    await pool.end();
+  }
   if (root) await fs.rm(root, { recursive: true, force: true });
   if (signals)
     for (const [signal, previous] of signals)
