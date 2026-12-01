@@ -116,4 +116,14 @@ upcomingRefresh.addEventListener('click', () => upcoming.load());
 const dateInput = form.querySelector('#date');
 dateInput.value = ecuadorDate(Date.now());
 dateInput.min = dateInput.value;
+const params = new URLSearchParams(globalThis.location.search);
+for (const name of ['origin', 'destination', 'date', 'passengers']) {
+  const value = params.get(name);
+  if (value) form.elements[name].value = value;
+}
+if (params.has('origin') && params.has('destination') && params.has('date')) {
+  upcomingSection.hidden = true;
+  showUpcoming.hidden = false;
+  controller.search(Object.fromEntries(new FormData(form)));
+}
 upcoming.load();
