@@ -1,6 +1,7 @@
 const express = require('express');
 const { cookieOptions } = require('./cookies');
 const validateCredentials = require('./credentials');
+const { validateNewAccount } = validateCredentials;
 const authErrors = require('./auth-errors');
 const AuthError = require('../domain/auth-error');
 const { z } = require('zod');
@@ -40,7 +41,7 @@ function createRouter({
     res.clearCookie('access_token', cookieOptions(req));
     res.status(204).end();
   });
-  router.post('/register', csrf.protect, validateCredentials, async (req, res) => {
+  router.post('/register', csrf.protect, validateNewAccount, async (req, res) => {
     await register(req.credentials);
     res.status(201).end();
   });
@@ -69,7 +70,7 @@ function createRouter({
     authenticate,
     authorize('COOPERATIVE_ADMIN'),
     csrf.protect,
-    validateCredentials,
+    validateNewAccount,
     async (req, res) => {
       const user = await createClerk({
         ...req.credentials,

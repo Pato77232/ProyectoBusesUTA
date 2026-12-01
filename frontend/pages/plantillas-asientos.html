@@ -44,7 +44,7 @@
       </div>
     </header>
     <main id="contenido" class="container py-4" tabindex="-1">
-      <p class="eyebrow">FLOTA</p>
+      <p class="eyebrow">FLOTA · ADMINISTRADOR DE COOPERATIVA</p>
       <h1>Plantillas de asientos</h1>
       <p>
         Diseña la distribución real y guárdala para elegirla al registrar un bus
@@ -59,18 +59,36 @@
       >
         Comprobando tu sesión…
       </p>
-      <a id="layout-login" href="/pages/login.html" hidden>Iniciar sesión</a>
+      <a
+        id="layout-login"
+        class="btn btn-dark mt-2 me-2"
+        href="/pages/login.html"
+        hidden
+        >Iniciar sesión</a
+      >
+      <a
+        id="layout-clerk"
+        class="btn btn-outline-dark mt-2"
+        href="/pages/boleteria.html"
+        hidden
+        >Volver a boletería</a
+      >
       <div id="layout-content" hidden>
         <h2 class="h4">Tus diseños y bases disponibles</h2>
         <div id="layout-list" class="layout-list"></div>
-        <button id="layout-refresh" type="button" class="btn btn-outline-dark">
+        <button
+          id="layout-refresh"
+          type="button"
+          class="btn btn-outline-dark"
+          disabled
+        >
           Actualizar lista
         </button>
         <a href="/pages/registrar-bus.html" class="btn btn-outline-dark"
           >Registrar bus con una plantilla</a
         >
         <form id="layout-form">
-          <fieldset id="layout-fields">
+          <fieldset id="layout-fields" disabled>
             <legend class="h4 mt-4">Diseñar plantilla</legend>
             <label for="layout-name">Nombre</label
             ><input

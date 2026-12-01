@@ -8,6 +8,7 @@ describe('FrequencyQueryAdapter', () => {
     return {
       findById: jest.fn().mockResolvedValue({ id: frequencyId, status: 'ACTIVE' }),
       findActiveByCooperativeId: jest.fn().mockResolvedValue([{ id: frequencyId }]),
+      findActiveByBusGroupId: jest.fn().mockResolvedValue([{ id: frequencyId }]),
       findWithStops: jest.fn().mockResolvedValue({ id: frequencyId, stops: ['Parada'] }),
       ...overrides,
     };
@@ -22,6 +23,15 @@ describe('FrequencyQueryAdapter', () => {
       status: 'ACTIVE',
     });
     expect(frequencyQueries.findById).toHaveBeenCalledWith(frequencyId, cooperativeId);
+  });
+
+  test('delegación de activas por grupo conserva grupo y cooperativa', async () => {
+    const frequencyQueries = createQueries();
+    const adapter = new FrequencyQueryAdapter({ frequencyQueries });
+    await expect(adapter.findActiveByBusGroupId('group-id', cooperativeId)).resolves.toEqual([
+      { id: frequencyId },
+    ]);
+    expect(frequencyQueries.findActiveByBusGroupId).toHaveBeenCalledWith('group-id', cooperativeId);
   });
 
   test('lista solo lo que la API pública informa como activo para la cooperativa', async () => {
@@ -57,7 +67,7 @@ describe('FrequencyQueryAdapter', () => {
 
   test('falla al componer si la API pública no implementa el contrato requerido', () => {
     expect(() => new FrequencyQueryAdapter({ frequencyQueries: {} })).toThrow(
-      'frequencyQueries requiere: findActiveByCooperativeId, findById, findWithStops.',
+      'frequencyQueries requiere: findActiveByCooperativeId, findActiveByBusGroupId, findById, findWithStops.',
     );
   });
 });

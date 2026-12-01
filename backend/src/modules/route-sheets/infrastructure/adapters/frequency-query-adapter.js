@@ -3,7 +3,12 @@ const FrequencyQueryPort = require('../../domain/ports/frequency-query-port');
 class FrequencyQueryAdapter extends FrequencyQueryPort {
   constructor({ frequencyQueries }) {
     super();
-    const requiredMethods = ['findActiveByCooperativeId', 'findById', 'findWithStops'];
+    const requiredMethods = [
+      'findActiveByCooperativeId',
+      'findActiveByBusGroupId',
+      'findById',
+      'findWithStops',
+    ];
     const missingMethods = requiredMethods.filter(
       (method) => typeof frequencyQueries?.[method] !== 'function',
     );
@@ -17,6 +22,10 @@ class FrequencyQueryAdapter extends FrequencyQueryPort {
 
   async findActiveByCooperativeId(cooperativeId) {
     return this.frequencyQueries.findActiveByCooperativeId(cooperativeId);
+  }
+
+  async findActiveByBusGroupId(busGroupId, cooperativeId) {
+    return this.frequencyQueries.findActiveByBusGroupId(busGroupId, cooperativeId);
   }
 
   async findById(id, cooperativeId) {

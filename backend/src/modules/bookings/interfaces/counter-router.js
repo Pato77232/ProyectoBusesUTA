@@ -1,4 +1,5 @@
 const express = require('express');
+const { bookingErrorBody } = require('./booking-error-body');
 const DomainError = require('../../../shared/errors/domain-error');
 const errors = require('../application/booking-errors');
 
@@ -79,7 +80,7 @@ function createCounterRouter({ auth, getSeatAvailability, getSeatMap, counterSal
     const known = Object.values(errors).some((ErrorClass) => error instanceof ErrorClass);
     const status = ERROR_STATUS[error.code];
     if (!known || !status) return next(error);
-    res.status(status).json({ error: { code: error.code, message: error.message } });
+    res.status(status).json({ error: bookingErrorBody(error) });
   });
   return router;
 }

@@ -1,0 +1,15 @@
+{
+  "result": "passed",
+  "checks": [
+    "API multipart real: ABC1234, ABC-123, AB-123 y Unicode no ASCII devuelven 400 BUS_PLATE_INVALID y no cambian buses/asientos/fotos",
+    "Registro canónico existente OLD0123 sigue visible como OLD-0123 en listado y detalle, sin migración",
+    "Formulario: error junto a placa y aria-invalid; Enter, 1280/360 y zoom CSS 200%; sin POST y conserva campos/foto",
+    "Dato obligatorio vacío impide enviar; corregir y enviar ABC-1234 con foto real crea un solo bus y 42 asientos",
+    "API real rechaza duplicado con minúsculas/espacios por 409 sin escrituras parciales ni modificación del registro existente"
+  ],
+  "limits": [
+    "Chrome/Node de orquestación 26.4.0; servidor Node 24.21.0",
+    "Zoom CSS, sin certificación de zoom nativo, lector de pantalla u otros navegadores",
+    "Duplicado entre cooperativas y limpieza de archivos se verifican también en la matriz HTTP backend"
+  ]
+}

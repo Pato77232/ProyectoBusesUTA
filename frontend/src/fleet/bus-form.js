@@ -1,3 +1,4 @@
+import { isBusPlate, BUS_PLATE_MESSAGE } from './bus-plate.js';
 // FLEET-05: estas comprobaciones orientan; la validación que decide está en el backend.
 export const MAX_BUS_PHOTOS = 10;
 export const MAX_BUS_PHOTO_BYTES = 5_000_000;
@@ -5,7 +6,6 @@ export const MAX_BUS_PHOTOS_TOTAL_BYTES = 50_000_000;
 
 const BYTES_PER_KB = 1_000;
 const BYTES_PER_MB = 1_000_000;
-const PLATE_PATTERN = /^[A-Z]{3}-?[0-9]{4}$/;
 const UNIT_NUMBER_PATTERN = /^[0-9]+$/;
 const PHOTO_TYPES = new Map([
   ['.jpg', 'image/jpeg'],
@@ -17,14 +17,6 @@ function isBlank(value) {
   return typeof value !== 'string' || value.trim().length === 0;
 }
 
-function isPlate(value) {
-  return PLATE_PATTERN.test(
-    String(value ?? '')
-      .trim()
-      .toUpperCase(),
-  );
-}
-
 function isUnitNumber(value) {
   const text = String(value ?? '').trim();
   return UNIT_NUMBER_PATTERN.test(text) && Number.isSafeInteger(Number(text)) && Number(text) > 0;
@@ -32,8 +24,7 @@ function isUnitNumber(value) {
 
 export function validateBusFields(values) {
   const errors = {};
-  if (!isPlate(values.plate))
-    errors.plate = 'Escribe tres letras y cuatro dígitos, por ejemplo TBM-2213.';
+  if (!isBusPlate(values.plate)) errors.plate = BUS_PLATE_MESSAGE;
   if (isBlank(values.vin)) errors.vin = 'Escribe el número de chasis.';
   if (!isUnitNumber(values.unitNumber))
     errors.unitNumber = 'Escribe un número de unidad entero mayor que cero.';

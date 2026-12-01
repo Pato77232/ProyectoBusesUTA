@@ -8,7 +8,8 @@ const {runMigration,testPool}=require('../helpers/database');
 const {assertTestDatabase}=require('../../scripts/test-database');
 const PASSWORD='contraseña ficticia cooperativas';
 const env={JWT_SECRET:'test-only-cooperatives-secret-not-for-production-12345'};
-const payload={name:'Cooperativa de prueba',ruc:'0012345678901'};
+// VALID-01 (CRF-000011): RUC con dígito verificador válido; las altas por la API ya lo exigen.
+const payload={name:'Cooperativa de prueba',ruc:'1791000013001'};
 // TENANTS-02: el alta exige la cuenta del administrador principal.
 const adminAccount={email:'principal@example.ec',password:'contraseña del administrador principal'};
 let pool,hash,server,url,baselineCooperatives;
@@ -34,7 +35,7 @@ class Browser {
 beforeAll(async()=>{runMigration();pool=testPool();hash=await(await createHasher()).hash(PASSWORD);});
 beforeEach(async()=>{
  assertTestDatabase();await pool.query('TRUNCATE auth_sessions, users, cooperatives CASCADE');
- baselineCooperatives=(await pool.query('INSERT INTO cooperatives(name,ruc) VALUES($1,$2) RETURNING *',['Cooperativa inicial','0099999999999'])).rows;
+ baselineCooperatives=(await pool.query('INSERT INTO cooperatives(name,ruc) VALUES($1,$2) RETURNING *',['Cooperativa inicial','1791000021001'])).rows;
  for(const role of ['SYSTEM_ADMIN','CUSTOMER','COOPERATIVE_ADMIN','CLERK']){
   const cooperativeId=['COOPERATIVE_ADMIN','CLERK'].includes(role)?baselineCooperatives[0].id:null;
   await pool.query('INSERT INTO users(email,password_hash,role,cooperative_id) VALUES($1,$2,$3,$4)',[`${role.toLowerCase()}@example.ec`,hash,role,cooperativeId]);
@@ -98,7 +99,7 @@ test('SYSTEM_ADMIN lista cooperativas ordenadas sin datos de contacto',async()=>
  expect(response.headers.get('cache-control')).toBe('no-store');
  expect(await response.json()).toEqual({cooperatives:[
   {id:inserted.id,name:'Alfa',ruc:'0011111111111'},
-  {id:baselineCooperatives[0].id,name:'Cooperativa inicial',ruc:'0099999999999'},
+  {id:baselineCooperatives[0].id,name:'Cooperativa inicial',ruc:'1791000021001'},
  ]});
 });
 test.each(['CUSTOMER','COOPERATIVE_ADMIN','CLERK'])('%s no consulta el catálogo global',async(role)=>{
@@ -148,4 +149,27 @@ test('RUC duplicado y solicitudes simultáneas producen una sola fila',async()=>
  expect((await pool.query('SELECT * FROM cooperatives')).rows).toHaveLength(baselineCooperatives.length+1);
  expect((await pool.query('SELECT * FROM cooperatives WHERE id=$1',[baselineCooperatives[0].id])).rows).toEqual(baselineCooperatives);
  expect((await pool.query('SELECT * FROM cooperatives WHERE ruc=$1',[payload.ruc])).rows).toHaveLength(1);
+});
+// VALID-01 (CRF-000011): el servidor repite las reglas de la interfaz e indica el campo.
+test.each([
+ [{cooperative:{...payload,ruc:'1791000014001'},admin:adminAccount},'cooperative.ruc','RUC inválido: revisa los 13 dígitos y el dígito verificador.'],
+ [{cooperative:{...payload,ruc:'0012345678901'},admin:adminAccount},'cooperative.ruc','RUC inválido: revisa los 13 dígitos y el dígito verificador.'],
+ [{cooperative:{...payload,phone:'0812345678'},admin:adminAccount},'cooperative.phone','Teléfono inválido: usa un celular 09XXXXXXXX o un fijo 0[2-7]XXXXXXX.'],
+ [{cooperative:{...payload,email:'contacto@'},admin:adminAccount},'cooperative.email','Correo de contacto inválido.'],
+ [{cooperative:{...payload,name:''},admin:adminAccount},'cooperative.name','Ingresa el nombre de la cooperativa.'],
+ [{cooperative:payload,admin:{...adminAccount,email:'principal'}},'admin.email','Correo del administrador inválido.'],
+ [{cooperative:payload,admin:{...adminAccount,password:'corta'}},'admin.password','La contraseña debe tener entre 15 y 128 caracteres.'],
+])('rechaza %j indicando %s sin escribir',async(body,field,message)=>{
+ const browser=new Browser();await browser.signIn();
+ const res=await browser.register(body);
+ expect(res.status).toBe(400);
+ expect((await res.json()).error).toEqual({code:field.startsWith('admin.')?'ADMIN_VALIDATION_ERROR':'VALIDATION_ERROR',message,field});
+ expect((await pool.query('SELECT * FROM cooperatives')).rows).toEqual(baselineCooperatives);
+ expect((await pool.query('SELECT id FROM users WHERE email=$1',[adminAccount.email])).rows).toHaveLength(0);
+});
+test('guarda el teléfono fijo solo con dígitos',async()=>{
+ const browser=new Browser();await browser.signIn();
+ const res=await browser.create({...payload,phone:'(03) 242-1234'});
+ expect(res.status).toBe(201);
+ expect((await res.json()).cooperative.phone).toBe('032421234');
 });

@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-30",
+  "timezone": "America/Guayaquil",
+  "branch": "feature/CRF-000052-editor-panel-administrador",
+  "base": "cd134508ea6271f9b4bc9153b0c9de8ba58a6127",
+  "runtime": "Node 24.21.0, Docker",
+  "database": "PostgreSQL 16.13, tmpfs exclusivo, busesuta_test",
+  "checks": {
+    "frontendLint": {
+      "command": "npm run lint (frontend)",
+      "exitCode": 0
+    },
+    "frontendTests": {
+      "command": "npm test (frontend)",
+      "passed": 530,
+      "failed": 0,
+      "newGuardTests": 14
+    },
+    "backendLint": {
+      "command": "npm run lint (backend)",
+      "exitCode": 0
+    },
+    "backendFormat": {
+      "command": "npm run format:check (backend)",
+      "exitCode": 0
+    },
+    "backendTests": {
+      "command": "npm test (backend)",
+      "exitCode": 0,
+      "unit": {
+        "passed": 2314,
+        "suites": 135
+      },
+      "integration": {
+        "passed": 788,
+        "suites": 79,
+        "newHttpMatrix": 1
+      }
+    },
+    "changedFilesFormat": {
+      "command": "prettier --check (fuentes, pantallas, pruebas nuevas, spec y evidencia C-09)",
+      "exitCode": 0
+    },
+    "diffCheck": {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  },
+  "chrome": {
+    "command": "BROWSER_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node frontend/tests/seat-layout-roles-smoke.cjs",
+    "report": "browser-report.json",
+    "orchestrator": "Node 26.4.0 (host)",
+    "server": "Node 24.21.0",
+    "simulated": [
+      "conexión de auth/me",
+      "403 de escritura de plantilla"
+    ],
+    "limits": [
+      "No cobro visual completo",
+      "Zoom CSS, no zoom nativo",
+      "Sin lector de pantalla u otros navegadores",
+      "Tabla y mapa de caja con desplazamiento horizontal interno"
+    ],
+    "exitCode": 0,
+    "result": "passed"
+  },
+  "commitsCreated": true,
+  "deployed": false,
+  "humanReview": "pending",
+  "visualInspection": {
+    "reviewed": [
+      "administrador-360.png",
+      "oficinista-sin-editor.png",
+      "boleteria-360.png"
+    ],
+    "notes": [
+      "Editor administrativo y rechazo del oficinista legibles en móvil",
+      "Tabla y mapa de caja con desplazamiento horizontal interno; asiento extremo alcanzable por teclado"
+    ]
+  },
+  "publication": {
+    "authorized": true,
+    "branch": "feature/CRF-000052-editor-panel-administrador",
+    "verification": "Comparar SHA local y remoto después del push; resultado comunicado al entregar."
+  }
+}

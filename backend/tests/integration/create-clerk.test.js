@@ -173,3 +173,19 @@ test('la FK rechaza una cooperativa inexistente sin crear CLERK', async () => {
   ).rejects.toMatchObject({ code: 'COOPERATIVE_NOT_FOUND' });
   expect(await users(body.email)).toHaveLength(0);
 });
+
+// VALID-01 (CRF-000011): el alta de oficinista indica el campo inválido.
+test.each([
+  ['email', { ...body, email: 'oficinista' }, 'Introduce un correo electrónico válido.'],
+  [
+    'password',
+    { ...body, password: 'corta' },
+    'La contraseña debe tener entre 15 y 128 caracteres.',
+  ],
+])('rechaza un %s inválido indicando el campo', async (field, invalid, message) => {
+  const browser = await signIn();
+  const res = await browser.request(clerkPath, 'POST', invalid);
+  expect(res.status).toBe(400);
+  expect((await res.json()).error).toEqual({ code: 'VALIDATION_ERROR', message, field });
+  expect(await users(body.email)).toHaveLength(0);
+});

@@ -60,6 +60,19 @@
             <h2 id="frequency-title">Recorrido y autorización</h2>
             <p>Los campos de esta sección son obligatorios.</p>
             <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="bus_group_id">Grupo de buses</label>
+                <select
+                  class="form-select"
+                  id="bus_group_id"
+                  name="bus_group_id"
+                  required
+                  aria-describedby="bus_group_id-error"
+                >
+                  <option value="">Selecciona un grupo</option>
+                </select>
+                <p class="field-error" id="bus_group_id-error" hidden></p>
+              </div>
               <div class="col-sm-6">
                 <label class="form-label" for="origin">Origen</label
                 ><input
