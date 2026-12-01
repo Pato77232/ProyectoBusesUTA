@@ -60,6 +60,7 @@ COPY src/styles/counter.css /usr/share/nginx/html/src/styles/counter.css
 COPY pages/boleteria.html /usr/share/nginx/html/pages/boleteria.html
 COPY src/styles/tickets.css /usr/share/nginx/html/src/styles/tickets.css
 
+COPY pages/tipos-asiento.html /usr/share/nginx/html/pages/tipos-asiento.html
 # FRONT-02: páginas existentes que la imagen no servía.
 COPY pages/acreditaciones.html /usr/share/nginx/html/pages/acreditaciones.html
 COPY src/styles/benefits.css /usr/share/nginx/html/src/styles/benefits.css
@@ -67,3 +68,7 @@ COPY pages/historial-reservas.html /usr/share/nginx/html/pages/historial-reserva
 COPY pages/buses.html /usr/share/nginx/html/pages/buses.html
 COPY pages/grupos-buses.html /usr/share/nginx/html/pages/grupos-buses.html
 COPY pages/mi-cuenta.html /usr/share/nginx/html/pages/mi-cuenta.html
+
+# CRF-000051: editor y estilos de plantillas privadas.
+COPY pages/plantillas-asientos.html /usr/share/nginx/html/pages/plantillas-asientos.html
+COPY src/styles/seat-layouts.css /usr/share/nginx/html/src/styles/seat-layouts.css

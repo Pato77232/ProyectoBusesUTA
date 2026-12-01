@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#202020" />
+    <title>Plantillas de asientos · transViaje</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="/assets/vendor/bootstrap-5.3.8/bootstrap.min.css"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+    />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+    <link rel="stylesheet" href="/src/styles/seat-layouts.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div
+        class="container d-flex flex-wrap align-items-center justify-content-between gap-3"
+      >
+        <a class="brand" href="/" aria-label="transViaje, inicio">
+          <span class="brand-logo-frame" aria-hidden="true">
+            <img
+              class="brand-logo"
+              src="/assets/brand/logo-transviaje.png"
+              alt=""
+              width="1600"
+              height="1446"
+            />
+          </span>
+        </a>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <a
+            class="btn btn-outline-dark"
+            href="/pages/operaciones-cooperativa.html"
+            >Volver a operaciones</a
+          >
+          <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="contenido" class="container py-4" tabindex="-1">
+      <p class="eyebrow">FLOTA · ADMINISTRADOR DE COOPERATIVA</p>
+      <h1>Plantillas de asientos</h1>
+      <p>
+        Diseña la distribución real y guárdala para elegirla al registrar un bus
+        nuevo. Los buses ya registrados conservan su distribución.
+      </p>
+      <p
+        id="layout-status"
+        class="form-status"
+        role="status"
+        aria-live="polite"
+        tabindex="-1"
+      >
+        Comprobando tu sesión…
+      </p>
+      <a
+        id="layout-login"
+        class="btn btn-dark mt-2 me-2"
+        href="/pages/login.html"
+        hidden
+        >Iniciar sesión</a
+      >
+      <a
+        id="layout-clerk"
+        class="btn btn-outline-dark mt-2"
+        href="/pages/boleteria.html"
+        hidden
+        >Volver a boletería</a
+      >
+      <div id="layout-content" hidden>
+        <h2 class="h4">Tus diseños y bases disponibles</h2>
+        <div id="layout-list" class="layout-list"></div>
+        <button
+          id="layout-refresh"
+          type="button"
+          class="btn btn-outline-dark"
+          disabled
+        >
+          Actualizar lista
+        </button>
+        <a href="/pages/registrar-bus.html" class="btn btn-outline-dark"
+          >Registrar bus con una plantilla</a
+        >
+        <form id="layout-form">
+          <fieldset id="layout-fields" disabled>
+            <legend class="h4 mt-4">Diseñar plantilla</legend>
+            <label for="layout-name">Nombre</label
+            ><input
+              id="layout-name"
+              class="form-control"
+              required
+              maxlength="100"
+              autocomplete="off"
+            />
+            <div class="layout-toolbar">
+              <label
+                >Filas por piso<input
+                  id="layout-rows"
+                  class="form-control"
+                  type="number"
+                  min="1"
+                  max="30"
+                  value="8"
+              /></label>
+              <label
+                >Pisos<select id="layout-floors" class="form-select">
+                  <option value="1">Un piso</option>
+                  <option value="2">Dos pisos</option>
+                </select></label
+              >
+              <button
+                id="layout-new"
+                type="button"
+                class="btn btn-outline-dark"
+              >
+                Crear cuadrícula nueva
+              </button>
+            </div>
+            <p id="layout-version">Plantilla nueva</p>
+            <div id="layout-editor"></div>
+            <button id="layout-save" class="btn btn-dark" type="submit">
+              Guardar plantilla
+            </button>
+            <button id="layout-copy" class="btn btn-outline-dark" type="button">
+              Guardar como copia nueva
+            </button>
+          </fieldset>
+        </form>
+      </div>
+    </main>
+    <script type="module" src="/src/fleet/seat-layout-page.js"></script>
+    <script type="module" src="/src/auth/logout-page.js"></script>
+  </body>
+</html>

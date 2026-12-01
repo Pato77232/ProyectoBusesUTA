@@ -52,6 +52,10 @@ Se extiende el formato único de [architecture.md](../architecture.md) con un ca
 - Inicio de sesión y recuperación de contraseña: sus respuestas genéricas evitan revelar información y se conservan.
 - Cambios de esquema. Los datos ya guardados no se revalidan.
 
+### Integración con C-16 (CRF-000054)
+
+Desde C-16, la placa con formato inválido responde `400 BUS_PLATE_INVALID` con el mensaje «Usa tres letras, guion y cuatro dígitos, por ejemplo ABC-1234.», sin `field`. Se conserva ese contrato tal cual, junto con sus pruebas. La pantalla del bus asocia `BUS_PLATE_INVALID` al campo placa y muestra el mensaje junto a él. El resto de los campos del bus sigue usando `VALIDATION_ERROR` con `field`. Conflictos resueltos al actualizar la rama con `develop` (PR #166).
+
 ## 5. Criterios de aceptación (CRF-000011)
 
 - [ ] Un correo o teléfono con formato inválido se rechaza en la interfaz y en el servidor.

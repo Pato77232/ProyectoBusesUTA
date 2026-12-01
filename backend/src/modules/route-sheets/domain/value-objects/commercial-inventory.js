@@ -1,3 +1,4 @@
+const { descriptor } = require('./seat-type-descriptor');
 const {
   CommercialTripValidationError,
   CommercialTripConflictError,
@@ -21,6 +22,10 @@ function commercialInventory(source, busId) {
       'El bus no tiene un inventario comercial verificable.',
     );
   if (!source || source.busId !== busId || !Array.isArray(source.seats)) sourceInvalid();
+  const extended =
+    source.seatTypesVersion === 1 ||
+    source.seats.some((seat) => seat?.seatType !== null && seat?.seatType !== undefined);
+  if (source.seatTypesVersion !== undefined && source.seatTypesVersion !== 1) sourceInvalid();
   const ids = new Set(),
     keys = new Set(),
     labels = new Set();
@@ -58,6 +63,7 @@ function commercialInventory(source, busId) {
       column: seat.column,
       category: seat.category,
       offered: seat.offered,
+      ...(extended && { seatType: descriptor(seat.seatType, seat.category) }),
     });
   }).filter((seat) => seat.offered);
   if (!seats.length)
@@ -65,6 +71,11 @@ function commercialInventory(source, busId) {
       'COMMERCIAL_INVENTORY_EMPTY',
       'El bus no tiene asientos ofrecidos para publicar.',
     );
-  return Object.freeze({ schemaVersion: 1, busId, seats: Object.freeze(seats) });
+  return Object.freeze({
+    schemaVersion: 1,
+    ...(extended && { seatTypesVersion: 1 }),
+    busId,
+    seats: Object.freeze(seats),
+  });
 }
 module.exports = { commercialInventory, tripUuid };

@@ -14,6 +14,7 @@ const FIELDS = [
   'seatLayoutVersion',
   'disabledSeatKeys',
   'vipSeatKeys',
+  'seatTypeAssignments',
   'accessibleSeatKeys',
 ];
 const PLATE_PATTERN = /^[A-Z]{3}-?[0-9]{4}$/;
@@ -68,7 +69,11 @@ function createBusRegistrationData(input) {
     Number.isSafeInteger(input.seatLayoutVersion) && input.seatLayoutVersion > 0,
     'seatLayoutId',
   );
+  requireValid(!(input.seatTypeAssignments !== undefined && input.vipSeatKeys !== undefined));
   return Object.freeze({
+    ...(input.seatTypeAssignments !== undefined && {
+      seatTypeAssignments: require('./seat-type').assignments(input.seatTypeAssignments),
+    }),
     plate: canonicalPlate(input.plate),
     vin: requiredText(input.vin, 'vin').toUpperCase(),
     unitNumber: unitNumber(input.unitNumber),

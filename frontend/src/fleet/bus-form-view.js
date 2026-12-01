@@ -1,3 +1,4 @@
+import { renderLayoutGrid } from './layout-grid.js';
 // FLEET-05: presenta el formulario. Los datos llegan por parámetro; bus-controller.js los pide a la API.
 import {
   buildBusData,
@@ -6,6 +7,8 @@ import {
   validateBusFields,
   validatePhotos,
 } from './bus-form.js';
+
+import { mountSeatEditor } from './bus-seat-editor.js';
 
 const FIELD_NAMES = [
   'plate',
@@ -19,7 +22,10 @@ const FIELD_NAMES = [
 const PHOTOS_FIELD = 'photos';
 const DISABLED_SEATS = { name: 'disabledSeatKeys', deckClass: 'seat-deck' };
 const VIP_SEATS = { name: 'vipSeatKeys', deckClass: 'vip-deck' };
-const ACCESSIBLE_SPACES = { name: 'accessibleSeatKeys', deckClass: 'accessible-deck' };
+const ACCESSIBLE_SPACES = {
+  name: 'accessibleSeatKeys',
+  deckClass: 'accessible-deck',
+};
 
 function addOptions(select, items, describe) {
   for (const item of items) select.add(new Option(describe(item), item.id));
@@ -82,7 +88,7 @@ function selectedSeats(form, name) {
   return [...form.querySelectorAll(`input[name="${name}"]:checked`)].map((input) => input.value);
 }
 
-export function mountBusForm(form, { busGroups, seatLayouts, onValid }) {
+export function mountBusForm(form, { busGroups, seatLayouts, seatTypes = [], onValid }) {
   const fields = form.querySelector('#bus-fields');
   const status = form.querySelector('#bus-form-status');
   const seatSection = form.querySelector('#seat-section');
@@ -90,7 +96,14 @@ export function mountBusForm(form, { busGroups, seatLayouts, onValid }) {
   const vipDecks = form.querySelector('#vip-decks');
   const accessibleDecks = form.querySelector('#accessible-decks');
   const seatNotice = form.querySelector('#seat-notice');
+  const typeAssignments = form.querySelector('#type-assignments');
+  let editor;
+  const legacyControls = form.querySelector('#legacy-seat-controls');
+  if (legacyControls && seatTypes.length) legacyControls.hidden = true;
   const photoList = form.querySelector('#photo-list');
+  const preview = document.createElement('div');
+  preview.id = 'bus-layout-preview';
+  seatSection.prepend(preview);
   const findLayout = (id) => seatLayouts.find((layout) => layout.id === id);
 
   if (busGroups.length === 0) {
@@ -115,15 +128,26 @@ export function mountBusForm(form, { busGroups, seatLayouts, onValid }) {
   status.hidden = true;
 
   form.elements.seatLayoutId.addEventListener('change', (event) => {
+    const changedType = editor?.hasChanges();
     const hadSelection =
+      changedType ||
       selectedSeats(form, DISABLED_SEATS.name).length +
         selectedSeats(form, VIP_SEATS.name).length +
         selectedSeats(form, ACCESSIBLE_SPACES.name).length >
-      0;
+        0;
     const layout = findLayout(event.target.value);
+    if (
+      layout?.decks.every((deck) => Number.isInteger(deck.rows) && Number.isInteger(deck.columns))
+    )
+      renderLayoutGrid(preview, layout);
+    else preview.replaceChildren();
     renderSeats(seatDecks, layout, DISABLED_SEATS);
     renderSeats(vipDecks, layout, VIP_SEATS);
     renderSeats(accessibleDecks, layout, ACCESSIBLE_SPACES);
+    if (seatTypes.length && typeAssignments) {
+      typeAssignments.replaceChildren();
+      editor = layout ? mountSeatEditor(typeAssignments, { layout, seatTypes }) : undefined;
+    }
     seatSection.hidden = !layout;
     seatNotice.hidden = !hadSelection;
   });
@@ -150,23 +174,39 @@ export function mountBusForm(form, { busGroups, seatLayouts, onValid }) {
     }
     status.hidden = true;
     const layout = findLayout(values.seatLayoutId);
-    const accessible = selectedSeats(form, ACCESSIBLE_SPACES.name);
+    let batch;
+    try {
+      batch = editor?.data();
+    } catch (error) {
+      showStatus(status, error.message, 'error');
+      status.focus();
+      return;
+    }
+    const accessible = batch?.accessibleSeatKeys || selectedSeats(form, ACCESSIBLE_SPACES.name);
     if (selectedSeats(form, VIP_SEATS.name).some((key) => accessible.includes(key))) {
       showStatus(status, 'Una posición accesible no puede ser VIP. Revisa las marcas.', 'error');
       status.focus();
       return;
     }
-    onValid(
-      buildBusData(
-        values,
-        layout,
-        selectedSeats(form, DISABLED_SEATS.name),
-        selectedSeats(form, VIP_SEATS.name),
-        accessible,
-      ),
-      files,
+    const data = buildBusData(
+      values,
+      layout,
+      batch?.disabledSeatKeys || selectedSeats(form, DISABLED_SEATS.name),
+      selectedSeats(form, VIP_SEATS.name),
+      accessible,
     );
+    if (batch) {
+      delete data.vipSeatKeys;
+      data.seatTypeAssignments = batch.seatTypeAssignments;
+    }
+    onValid(data, files);
   });
+  return {
+    replaceSeatTypes(nextTypes) {
+      editor?.replaceSeatTypes(nextTypes);
+      seatTypes = nextTypes;
+    },
+  };
 }
 
 export function showFormStatus(form, text, tone) {
@@ -183,6 +223,7 @@ export function createBusFormView(form) {
   const loginLink = form.querySelector('#login-link');
   const newBus = form.querySelector('#new-bus');
   let locked = false;
+  let mounted;
 
   function lock(text, tone) {
     locked = true;
@@ -191,7 +232,10 @@ export function createBusFormView(form) {
   }
 
   return {
-    mount: (options) => mountBusForm(form, options),
+    mount: (options) => {
+      mounted = mountBusForm(form, options);
+    },
+    replaceSeatTypes: (types) => mounted?.replaceSeatTypes(types),
     status: (text, tone) => showFormStatus(form, text, tone),
     // VALID-01: marca un campo indicado por el servidor; false si no es un campo del formulario.
     fieldError(name, message) {

@@ -50,6 +50,12 @@ export function combineSeatMap(map, availability) {
     throw invalidMap();
   return availability.map((seat) => {
     const entry = layout.get(seat.seatId);
+    if (
+      entry &&
+      seat.seatType &&
+      seat.seatType.pricingCategory !== entry.category
+    )
+      throw invalidMap();
     return entry
       ? {
           ...seat,

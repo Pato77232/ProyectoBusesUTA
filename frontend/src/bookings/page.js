@@ -1,3 +1,4 @@
+import { displayType } from "../fleet/seat-types.js";
 import { createBenefitsApi } from "./benefits-api.js";
 import { createBenefitBuyer } from "./benefits-controller.js";
 import { createBookingAccess } from "./access.js";
@@ -245,6 +246,17 @@ function seatButton(seat) {
     node("span", seat.category === "ACCESSIBLE" ? name : String(seat.label)),
     node("small", status),
   );
+  const type = displayType(seat);
+  if (type) {
+    const swatch = node("span", undefined, "seat-type-swatch");
+    swatch.style.backgroundColor = type.color;
+    swatch.setAttribute("aria-hidden", "true");
+    button.append(swatch, node("small", type.name));
+    button.setAttribute(
+      "aria-label",
+      button.getAttribute("aria-label") + ", tipo " + type.name,
+    );
+  }
   return button;
 }
 function renderSeats() {
@@ -350,7 +362,8 @@ function renderPassengers() {
         input.pattern = "[0-9]{10}";
         input.maxLength = 10;
         input.inputMode = "numeric";
-        if (input.value) input.setCustomValidity(cedulaProblem(input.value) ?? "");
+        if (input.value)
+          input.setCustomValidity(cedulaProblem(input.value) ?? "");
       }
       wrapper.append(caption, input);
       if (field === "fullName") fieldset.append(wrapper);
@@ -397,6 +410,8 @@ function renderSummary(target, summary) {
           money(passenger.quote.totalPriceCents),
       ),
     );
+    if (passenger.seatType)
+      item.append(node("small", "Tipo: " + passenger.seatType.name));
     if (passenger.contact)
       item.append(
         node(

@@ -1,0 +1,295 @@
+
+> busesuta-backend@0.2.1 test
+> npm run test:unit && npm run test:integration
+
+
+> busesuta-backend@0.2.1 test:unit
+> jest tests/unit
+
+PASS tests/unit/route-sheets/domain/plan-route-sheet-renewal.test.js
+PASS tests/unit/route-sheets/domain/validate-route-pattern.test.js
+PASS tests/unit/payments/payment-proof-review.use-cases.test.js
+PASS tests/unit/payments/bookings-payment-query-adapter.test.js
+PASS tests/unit/route-sheets/domain/validate-bus-agenda.test.js
+PASS tests/unit/payments/upload-payment-proof.use-case.test.js
+PASS tests/unit/bookings/benefit-request-review.test.js
+PASS tests/unit/route-sheets/application/publish-frozen-tariff.test.js
+PASS tests/unit/route-sheets/domain/calculate-confirmed-cycle-window.test.js
+PASS tests/unit/bookings/get-booking-summary.test.js
+PASS tests/unit/route-sheets/application/save-route-sheet-programming.test.js
+PASS tests/unit/tickets/google-wallet.test.js
+PASS tests/unit/server.test.js
+PASS tests/unit/bookings/benefit-requests.test.js
+PASS tests/unit/bookings/find-for-payment.test.js
+PASS tests/unit/bookings/get-seat-availability.test.js
+PASS tests/unit/payments/payment-proof.routes.test.js
+PASS tests/unit/bookings/create-booking.test.js
+PASS tests/unit/route-sheets/application/programming-api.test.js
+PASS tests/unit/tickets/issue-owner-tickets.test.js
+PASS tests/unit/fleet/seat-layout-bases.test.js
+PASS tests/unit/smtp-mailer.test.js
+PASS tests/unit/route-sheets/domain/commercial-trips.test.js
+PASS tests/unit/frequencies/frequency.test.js
+PASS tests/unit/bookings/expiration-scheduler.test.js
+PASS tests/unit/bookings/booking-summary.test.js
+PASS tests/unit/bookings/booking-lifecycle.test.js
+PASS tests/unit/route-sheets/application/modification-audit.test.js
+PASS tests/unit/bookings/real-availability.test.js
+PASS tests/unit/fleet/bus-upload.test.js
+PASS tests/unit/payments/booking-receipt-notifier-factory.test.js
+PASS tests/unit/fleet/bus-seat-configuration.test.js
+PASS tests/unit/bookings/booking-ticket-queries.test.js
+PASS tests/unit/route-sheets/application/trip-queries.test.js
+PASS tests/unit/payments/payment-proof.test.js
+PASS tests/unit/fleet/bus-registration.test.js
+PASS tests/unit/migration-catalog.test.js
+PASS tests/unit/bookings/passenger-quote.test.js
+PASS tests/unit/route-sheets/application/inactive-bus.test.js
+PASS tests/unit/route-sheets/domain/draft-tariff.test.js
+PASS tests/unit/bookings/create-booking-idempotency.test.js
+PASS tests/unit/bookings/booking-ticket-owner-queries.test.js
+PASS tests/unit/route-sheets/application/fleet-bus-membership.test.js
+PASS tests/unit/bookings/seat-map.test.js
+PASS tests/unit/payments/list-authorized-payment-proofs.test.js
+PASS tests/unit/payments/bookings-payment-proof-notifier.test.js
+PASS tests/unit/bookings/pending-booking.test.js
+PASS tests/unit/auth/login.test.js
+PASS tests/unit/payments/server-review-composition.test.js
+PASS tests/unit/bookings/passenger-manifest.test.js
+PASS tests/unit/bookings/route-sheet-purchase-catalog.test.js
+PASS tests/unit/bookings/passenger-details.test.js
+PASS tests/unit/route-sheets/domain/route-sheet-errors.test.js
+PASS tests/unit/route-sheets/application/publish-route-sheet.use-case.test.js
+PASS tests/unit/route-sheets/application/configure-route-sheet-tariff.use-case.test.js
+PASS tests/unit/auth/guest-email-access.test.js
+PASS tests/unit/frequencies/create-frequency.use-case.test.js
+PASS tests/unit/fleet/persist-bus-with-photos.test.js
+PASS tests/unit/bookings/seat-availability.test.js
+PASS tests/unit/route-sheets/application/generate-automatic-cycles.use-case.test.js
+PASS tests/unit/diagnose-migrations.test.js
+PASS tests/unit/payments/payment-proof.controller.test.js
+PASS tests/unit/tickets/view-owner-tickets.test.js
+PASS tests/unit/bookings/pg-booking-sale-confirmer.test.js
+PASS tests/unit/bookings/counter-sales.test.js
+PASS tests/unit/auth/bootstrap-admin.test.js
+PASS tests/unit/bookings/commercial-passenger-quote.test.js
+PASS tests/unit/route-sheets/application/editor-query.test.js
+PASS tests/unit/fleet/bus-queries.use-cases.test.js
+PASS tests/unit/search/list-upcoming.test.js
+PASS tests/unit/bookings/benefit-reviews.test.js
+PASS tests/unit/route-sheets/occupancy-queries.test.js
+PASS tests/unit/payments/booking-receipt-compatibility.test.js
+PASS tests/unit/fleet/list-bus-seats.test.js
+PASS tests/unit/frequencies/list-frequencies.use-case.test.js
+PASS tests/unit/bookings/booking-creation-request.test.js
+PASS tests/unit/fleet/pg-bus-queries.test.js
+PASS tests/unit/tenants/create-cooperative.test.js
+PASS tests/unit/shared/error-handler.test.js
+{"level":50,"time":1795999969340,"pid":31,"hostname":"ce36c5a7f8cb","errorType":"Error","msg":"Error no controlado"}
+PASS tests/unit/bookings/verified-guest-buyer-identity.test.js
+PASS tests/unit/payments/simulated-booking-adapters.test.js
+PASS tests/unit/fleet/list-seat-layouts.test.js
+PASS tests/unit/payments/payment-proof-multipart.test.js
+PASS tests/unit/bookings/booking-deadline.test.js
+PASS tests/unit/route-sheets/domain/route-sheet-value-objects.test.js
+PASS tests/unit/auth/bootstrap-admin-input.test.js
+PASS tests/unit/route-sheets/application/create-route-sheet.use-case.test.js
+PASS tests/unit/bookings/booking-http-dependencies.test.js
+PASS tests/unit/route-sheets/infrastructure/frequency-query-adapter.test.js
+PASS tests/unit/fleet/create-bus-group.test.js
+PASS tests/unit/frequencies/change-frequency-status.use-case.test.js
+PASS tests/unit/fleet/create-bus.test.js
+PASS tests/unit/route-sheets/infrastructure/booking-query-adapter.test.js
+PASS tests/unit/frequencies/guarded-deactivation.test.js
+PASS tests/unit/route-sheets/prepare-renewal.test.js
+PASS tests/unit/fleet/change-bus-status.test.js
+PASS tests/unit/route-sheets/domain/entities/route-sheet.entity.test.js
+PASS tests/unit/frequencies/find-active-by-route.use-case.test.js
+PASS tests/unit/frequencies/frequency-values.test.js
+PASS tests/unit/frequencies/create-frequency-queries.test.js
+PASS tests/unit/bookings/get-booking-attempt.test.js
+PASS tests/unit/auth/password-reset-worker-config.test.js
+PASS tests/unit/fleet/pg-bus-transaction.test.js
+PASS tests/unit/search/search-trips.test.js
+PASS tests/unit/fleet/bus-photo-references.test.js
+PASS tests/unit/frequencies/get-frequency.use-case.test.js
+PASS tests/unit/bookings/passenger.test.js
+PASS tests/unit/payments/payment-proof-cache.test.js
+PASS tests/unit/payments/local-private-file-storage.test.js
+PASS tests/unit/payments/reject-payment-proof.use-case.test.js
+PASS tests/unit/bookings/occupancy-queries.test.js
+PASS tests/unit/route-sheets/renewal-records.test.js
+PASS tests/unit/auth/authenticate.test.js
+PASS tests/unit/payments/payment-proof-approval.test.js
+PASS tests/unit/bookings/guest-access.test.js
+PASS tests/unit/fleet/list-bus-groups.test.js
+PASS tests/unit/auth/create-clerk.test.js
+PASS tests/unit/fleet/bus-photo-read.test.js
+PASS tests/unit/auth/request-password-reset.test.js
+PASS tests/unit/bookings/booking-purchase-context.test.js
+PASS tests/unit/auth/csrf.test.js
+PASS tests/unit/auth/create-cooperative-admin.test.js
+PASS tests/unit/bookings/get-booking-history.use-case.test.js
+PASS tests/unit/fleet/bus-group.test.js
+PASS tests/unit/bookings/ecuadorian-identification.test.js
+PASS tests/unit/frequencies/frequency-error.test.js
+PASS tests/unit/test-database.test.js
+PASS tests/unit/tickets/random-ticket-code.test.js
+PASS tests/unit/auth/register.test.js
+PASS tests/unit/frequencies/frequency.repository.test.js
+PASS tests/unit/auth/logout.test.js
+
+Test Suites: 131 passed, 131 total
+Tests:       2257 passed, 2257 total
+Snapshots:   0 total
+Time:        19.259 s
+Ran all test suites matching tests/unit.
+
+> busesuta-backend@0.2.1 test:integration
+> cross-env NODE_ENV=test jest tests/integration --runInBand
+
+PASS tests/integration/migration-catalog.test.js (54.935 s)
+{"level":30,"time":1796000035125,"pid":66,"hostname":"ce36c5a7f8cb","port":35097,"msg":"Servidor iniciado"}
+PASS tests/integration/route-sheets/renewals.test.js (12.939 s)
+PASS tests/integration/route-sheets/route-sheet-programming.test.js (15.929 s)
+{"level":50,"time":1796000059544,"pid":66,"hostname":"ce36c5a7f8cb","errorType":"Error","msg":"Error no controlado"}
+{"level":30,"time":1796000059645,"pid":66,"hostname":"ce36c5a7f8cb","port":45517,"msg":"Servidor iniciado"}
+PASS tests/integration/bookings/booking-http.test.js
+{"level":30,"time":1796000060624,"pid":66,"hostname":"ce36c5a7f8cb","port":38549,"msg":"Servidor iniciado"}
+PASS tests/integration/bookings/benefit-requests.http.test.js
+PASS tests/integration/bookings/receipt-expiration.test.js (8.087 s)
+{"level":30,"time":1796000070753,"pid":66,"hostname":"ce36c5a7f8cb","port":40651,"msg":"Servidor iniciado"}
+{"level":50,"time":1796000079419,"pid":66,"hostname":"ce36c5a7f8cb","code":"BOOKING_LIFECYCLE_UNAVAILABLE","phase":"batch","msg":"No se pudo completar la expiración de reservas."}
+PASS tests/integration/route-sheets/commercial-trips.test.js (10.531 s)
+PASS tests/integration/payments/pg-payment-proof.repository.test.js
+{"level":30,"time":1796000082698,"pid":66,"hostname":"ce36c5a7f8cb","port":41341,"msg":"Servidor iniciado"}
+PASS tests/integration/route-sheets/route-sheet-programming.http.test.js (6.499 s)
+{"level":30,"time":1796000089396,"pid":66,"hostname":"ce36c5a7f8cb","port":38533,"msg":"Servidor iniciado"}
+PASS tests/integration/bookings/commercial-purchase.test.js (18.787 s)
+{"level":30,"time":1796000110653,"pid":66,"hostname":"ce36c5a7f8cb","port":33111,"msg":"Servidor iniciado"}
+PASS tests/integration/route-sheets/trip-queries.test.js (9.311 s)
+PASS tests/integration/bookings/payment-read.test.js
+PASS tests/integration/auth.test.js (14.407 s)
+PASS tests/integration/route-sheets/frozen-route-sheet-tariff.test.js (9.105 s)
+PASS tests/integration/bookings/booking-idempotency.test.js (5.519 s)
+{"level":30,"time":1796000152401,"pid":66,"hostname":"ce36c5a7f8cb","port":38191,"msg":"Servidor iniciado"}
+PASS tests/integration/fleet/bus.http.test.js (8.752 s)
+{"level":50,"time":1796000157902,"pid":66,"hostname":"ce36c5a7f8cb","errorType":"Error","msg":"Error no controlado"}
+PASS tests/integration/payments/booking-proof-receipt.test.js
+PASS tests/integration/route-sheets/route-sheet-modification-logs.http.test.js
+PASS tests/integration/payments/payment-proof-review.http.test.js
+{"level":30,"time":1796000163375,"pid":66,"hostname":"ce36c5a7f8cb","port":39141,"msg":"Servidor iniciado"}
+PASS tests/integration/bookings/counter-sales.http.test.js
+PASS tests/integration/payments/authorized-payment-upload.http.test.js
+{"level":30,"time":1796000169324,"pid":66,"hostname":"ce36c5a7f8cb","port":35155,"msg":"Servidor iniciado"}
+PASS tests/integration/frequencies/guarded-deactivation.test.js
+PASS tests/integration/bookings/expiration-scheduler.test.js
+{"level":30,"time":1796000171675,"pid":66,"hostname":"ce36c5a7f8cb","port":44213,"msg":"Servidor iniciado"}
+PASS tests/integration/route-sheets/route-sheet-tariff.test.js
+PASS tests/integration/frequencies/pg-frequency.repository.test.js
+PASS tests/integration/frequencies/http.test.js
+PASS tests/integration/bookings/pg-booking.repository.test.js (5.124 s)
+PASS tests/integration/fleet/bus-group.http.test.js
+PASS tests/integration/fleet/bus.repository.test.js
+{"level":30,"time":1796000187745,"pid":66,"hostname":"ce36c5a7f8cb","port":34637,"msg":"Servidor iniciado"}
+PASS tests/integration/fleet/seat-layout.http.test.js
+{"level":50,"time":1796000189232,"pid":66,"hostname":"ce36c5a7f8cb","errorType":"InvalidSeatLayoutError","msg":"Error no controlado"}
+{"level":30,"time":1796000189893,"pid":66,"hostname":"ce36c5a7f8cb","port":39385,"msg":"Servidor iniciado"}
+PASS tests/integration/route-sheets/editor-query.test.js
+{"level":30,"time":1796000191579,"pid":66,"hostname":"ce36c5a7f8cb","port":45903,"msg":"Servidor iniciado"}
+PASS tests/integration/bookings/real-availability.test.js
+PASS tests/integration/cooperative-admin.test.js (11.525 s)
+{"level":30,"time":1796000205866,"pid":66,"hostname":"ce36c5a7f8cb","port":35357,"msg":"Servidor iniciado"}
+PASS tests/integration/fleet/bus-status.http.test.js
+PASS tests/integration/payments/authorized-payment-review.http.test.js
+PASS tests/integration/tickets/google-wallet.http.test.js
+PASS tests/integration/payments/real-sale-confirmation.http.test.js
+PASS tests/integration/fleet/bus-photo-transaction.test.js
+PASS tests/integration/cooperatives.test.js
+PASS tests/integration/fleet/bus.migration.test.js (10.876 s)
+{"level":30,"time":1796000229746,"pid":66,"hostname":"ce36c5a7f8cb","port":37065,"msg":"Servidor iniciado"}
+PASS tests/integration/route-sheets/modification-audit-server.test.js
+PASS tests/integration/fleet/bus-photo-storage.test.js (19.439 s)
+PASS tests/integration/fleet/seat-queries.test.js
+PASS tests/integration/bookings/payment-proof-notifier.test.js
+PASS tests/integration/bookings/booking-ticket-queries.test.js
+PASS tests/integration/password-reset-worker.test.js
+PASS tests/integration/fleet/route-sheet-buses.test.js
+PASS tests/integration/route-sheets/route-sheet-routes.test.js
+PASS tests/integration/bookings/create-booking.test.js
+PASS tests/integration/frequencies/migration.test.js
+PASS tests/integration/tickets/ticket-http.test.js
+PASS tests/integration/create-clerk.test.js
+PASS tests/integration/payments/payment-proof-rejection.http.test.js
+{"level":30,"time":1796000263696,"pid":66,"hostname":"ce36c5a7f8cb","port":37433,"msg":"Servidor iniciado"}
+PASS tests/integration/bookings/seat-map.http.test.js
+PASS tests/integration/bookings/benefit-request-reviews-migration.test.js
+{"level":30,"time":1796000269229,"pid":66,"hostname":"ce36c5a7f8cb","port":42003,"msg":"Servidor iniciado"}
+PASS tests/integration/route-sheets/occupancy-server.test.js
+PASS tests/integration/tickets/issue-owner-tickets.test.js
+PASS tests/integration/fleet/bus-group.repository.test.js (7.761 s)
+PASS tests/integration/bootstrap-admin.test.js (5.816 s)
+PASS tests/integration/bookings/benefit-requests-migration.test.js
+PASS tests/integration/bookings/commercial-totals-migration.test.js (5.56 s)
+PASS tests/integration/bookings/guest-access.http.test.js
+PASS tests/integration/bookings/guest-booking-contact.test.js
+PASS tests/integration/fleet/bus-vip-seats.test.js (9.555 s)
+PASS tests/integration/fleet/bus-queries.test.js
+PASS tests/integration/user-cooperative-integrity.test.js (27.797 s)
+PASS tests/integration/bookings/booking-ticket-owner-queries.test.js
+PASS tests/integration/bookings/booking-sale-confirmation.test.js
+FAIL tests/integration/fleet/bus-seat-immutability.test.js (9.228 s)
+  ● la migración se revierte y reaplica sin alterar asientos
+
+    Command failed: /usr/local/bin/node /workspace/backend/scripts/migrate.js down
+    No se pudo ejecutar la migración. Verifica conexión y esquema.
+
+       5 | function runMigration(direction = 'up') {
+       6 |   assertTestDatabase();
+    >  7 |   execFileSync(process.execPath,[path.join(__dirname,'../../scripts/migrate.js'),direction],{env:process.env,stdio:'pipe'});
+         |   ^
+       8 | }
+       9 | function testPool() { return createPool(assertTestDatabase()); }
+      10 | async function clearAuth(pool) {
+
+      at execFileSync (tests/helpers/database.js:7:3)
+      at runMigration (tests/helpers/migration-target.js:13:5)
+      at Object.<anonymous> (tests/integration/fleet/bus-seat-immutability.test.js:85:5)
+
+PASS tests/integration/fleet/bus-admin-queries.repository.test.js
+PASS tests/integration/diagnose-migrations.test.js
+PASS tests/integration/auth/guest-email-access.test.js
+PASS tests/integration/bookings/occupancy-queries.test.js
+PASS tests/integration/database.test.js (11.119 s)
+PASS tests/integration/app.test.js
+
+Summary of all failing tests
+FAIL tests/integration/fleet/bus-seat-immutability.test.js (9.228 s)
+  ● la migración se revierte y reaplica sin alterar asientos
+
+    Command failed: /usr/local/bin/node /workspace/backend/scripts/migrate.js down
+    No se pudo ejecutar la migración. Verifica conexión y esquema.
+
+       5 | function runMigration(direction = 'up') {
+       6 |   assertTestDatabase();
+    >  7 |   execFileSync(process.execPath,[path.join(__dirname,'../../scripts/migrate.js'),direction],{env:process.env,stdio:'pipe'});
+         |   ^
+       8 | }
+       9 | function testPool() { return createPool(assertTestDatabase()); }
+      10 | async function clearAuth(pool) {
+
+      at execFileSync (tests/helpers/database.js:7:3)
+      at runMigration (tests/helpers/migration-target.js:13:5)
+      at Object.<anonymous> (tests/integration/fleet/bus-seat-immutability.test.js:85:5)
+
+
+Test Suites: 1 failed, 74 passed, 75 total
+Tests:       1 failed, 759 passed, 760 total
+Snapshots:   0 total
+Time:        390.588 s
+Ran all test suites matching tests/integration.
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -39,7 +39,7 @@ beforeAll(async () => {
   runMigration();
   pool = testPool();
   // Probar la transición desde el esquema previo y datos legados, no solo creación vacía.
-  await pool.query('TRUNCATE cooperatives CASCADE');
+  await pool.query('TRUNCATE bookings, cooperatives CASCADE');
   // Alcanzar el esquema previo a programación aunque se añadan migraciones posteriores.
   const target = '1793650000000-route-sheet-programming';
   const applied = (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC')).rows;

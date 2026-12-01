@@ -15,7 +15,7 @@ const STATUS = new Map([
 ]);
 // VALID-01 (CRF-000011): mismos mensajes que la interfaz para cada campo del registro.
 const FIELD_MESSAGES = Object.freeze({
-  plate: 'Escribe tres letras y cuatro dígitos, por ejemplo TBM-2213.',
+  plate: 'Usa tres letras, guion y cuatro dígitos, por ejemplo ABC-1234.',
   vin: 'Escribe el número de chasis.',
   unitNumber: 'Escribe un número de unidad entero mayor que cero.',
   bodyworkBrand: 'Escribe la marca de carrocería.',
@@ -107,8 +107,14 @@ function createBusRouter({
     },
   );
   router.use((error, req, res, next) => {
-    // VALID-01: un dato inválido de un campo responde con ese campo y su mensaje.
-    if (error instanceof errors.BusRegistrationValidationError && FIELD_MESSAGES[error.field]) {
+    // VALID-01: un dato inválido de un campo responde con ese campo y su mensaje. La placa con
+    // formato inválido conserva el contrato de C-16 (BUS_PLATE_INVALID), que la interfaz asocia
+    // al campo placa.
+    if (
+      error instanceof errors.BusRegistrationValidationError &&
+      error.code === 'VALIDATION_ERROR' &&
+      FIELD_MESSAGES[error.field]
+    ) {
       const message = FIELD_MESSAGES[error.field];
       return res.status(400).json({ error: { code: error.code, message, field: error.field } });
     }

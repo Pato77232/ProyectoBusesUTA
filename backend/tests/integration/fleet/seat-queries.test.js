@@ -39,7 +39,9 @@ beforeAll(() => {
 });
 beforeEach(async () => {
   assertTestDatabase();
-  await pool.query('TRUNCATE bus_photos, bus_seats, buses, bus_groups, cooperatives CASCADE');
+  await pool.query(
+    'TRUNCATE bookings, bus_photos, bus_seats, buses, bus_groups, cooperatives CASCADE',
+  );
   fixtures = await fleetFixtures(pool);
 });
 afterAll(async () => {

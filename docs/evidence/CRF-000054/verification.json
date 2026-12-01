@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-30",
+  "timezone": "America/Guayaquil",
+  "branch": "feature/CRF-000054-validacion-placa-bus",
+  "base": "ea34418",
+  "result": "passed",
+  "frontend": {
+    "lint": "passed",
+    "tests": 546
+  },
+  "backend": {
+    "lint": "passed",
+    "format": "passed",
+    "unit": {
+      "tests": 2338,
+      "suites": 136
+    },
+    "integration": {
+      "tests": 794,
+      "suites": 79
+    }
+  },
+  "browser": {
+    "result": "passed",
+    "report": "browser-report.json",
+    "api": "real",
+    "database": "isolated PostgreSQL 16.13"
+  },
+  "runtime": {
+    "server": "Node 24.21.0",
+    "browser_orchestration": "Node 26.4.0"
+  },
+  "pending": [
+    "Revisión humana",
+    "Validación formal de la condición CCC sobre placas de tres dígitos",
+    "Integración"
+  ],
+  "limits": [
+    "Zoom CSS al 200 %, sin prueba de zoom nativo",
+    "Sin lector de pantalla ni otros navegadores"
+  ]
+}

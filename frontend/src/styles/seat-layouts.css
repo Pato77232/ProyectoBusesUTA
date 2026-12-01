@@ -1,0 +1,64 @@
+.layout-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-block: 16px;
+}
+.layout-toolbar label {
+  max-width: 100%;
+}
+.layout-toolbar input {
+  max-width: 10rem;
+}
+.layout-deck {
+  margin-block: 24px;
+  max-width: 680px;
+}
+.layout-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  border-inline: 4px solid #646464;
+  padding: 8px;
+  border-radius: 12px;
+}
+.layout-cell {
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 2px;
+  font: inherit;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  border: 1px solid #646464;
+  border-radius: 6px;
+  background: #f8f9fa;
+  color: #202020;
+}
+.layout-cell[data-kind="SEAT"] {
+  background: #f1edff;
+  border-color: #6647f0;
+}
+.layout-cell[data-kind="AISLE"],
+.layout-cell[data-kind="EMPTY"] {
+  background: white;
+  border-style: dashed;
+}
+.layout-cell[aria-pressed="true"] {
+  outline: 3px solid #202020;
+  outline-offset: 1px;
+}
+.layout-cell:focus-visible {
+  outline: 3px solid #0066b3;
+  outline-offset: 2px;
+}
+.layout-windows {
+  color: #202020;
+  font-size: 0.9rem;
+}
+.layout-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}

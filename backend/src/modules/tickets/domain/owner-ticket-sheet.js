@@ -51,6 +51,7 @@ function ownerTicketSheet(sale, storedTickets) {
       qrPayload: qrPayload(ticket.code),
       issuedAt: issuedAt(ticket.issuedAt),
       seatId: passenger.seatId,
+      ...(Object.hasOwn(passenger, 'seatType') && { seatType: passenger.seatType }),
       passenger: Object.freeze({
         fullName: passenger.fullName,
         identificationNumber: passenger.identificationNumber,
