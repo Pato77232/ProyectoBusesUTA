@@ -19,12 +19,16 @@ el enlace únicamente a SYSTEM_ADMIN. No hay migraciones ni cambios de datos.
 
 Commits locales sobre la base remota: ef1ab90 y 86be09f.
 
-Verificación: backend 2191/2191 unitarias, Cooperativas 19/19 integraciones,
-frontend 384/384; lint backend/frontend, formato del código fuente backend y
-git diff --check aprobados. La suite backend completa de integración registró
-736/738: fallaron únicamente dos pruebas preexistentes al revertir migraciones,
-en commercial-purchase.test.js y bus-seat-immutability.test.js. No se tocaron
-esas pruebas ni migraciones. Revisión visual manual en QA e inspección
+Verificación previa al traslado desde la base 162c80b: backend 2.191/2.191
+unitarias, Cooperativas 19/19 integraciones, frontend 384/384; lint backend y
+frontend, formato backend y git diff --check aprobados. La suite backend
+completa de integración registró 736/738: fallaron dos pruebas ajenas al cambio
+al revertir migraciones, en commercial-purchase.test.js y
+bus-seat-immutability.test.js. Tras reaplicar sobre el tip remoto 5bb7777:
+pruebas unitarias CSV 7/7, integración CSV 5/5 en PostgreSQL efímero y pruebas
+de administración frontend 9/9 aprobadas; lint backend/frontend y formato
+backend aprobados. No se repitieron las suites completas. No se tocaron las
+pruebas ni migraciones que fallaron. Revisión visual manual en QA e inspección
 independiente de Pablo pendientes. Sin push, PR, merge, despliegue, revisión
 humana o integración; asistencia de Codex en código, pruebas y documentación.
 
