@@ -1071,3 +1071,7 @@ El estado «En implementación» en Control de Cambios procede del contexto faci
 ### CRF-000041 — Incremento 1, 1 de diciembre de 2026
 
 Leslie comunicó la conformidad de David para la advertencia. Implementación local en «Generar vista previa» del editor de Hojas de ruta, con recarga del contexto de Flota y mensaje informativo. Pasaron 527 pruebas de frontend. Pendiente revisión funcional, publicación y contratos de descansos y cobertura. [Detalle](specs/CRF-000041.md)
+
+### CRF-000041 — Vista previa del calendario rotativo, 1 de diciembre de 2026
+
+Leslie comunicó la conformidad de David con cinco filas totales en el ejemplo (tres frecuencias comerciales y dos descansos) y con conservar las validaciones al guardar. La vista previa local genera la cuadrícula y señala cuando no puede cubrir las frecuencias y los descansos. Pasaron 529 pruebas de frontend y una comprobación en Chrome a 1280 y 375 píxeles con API ficticia. C-02 integrada en develop 33faacf0. Pendiente conciliación de C-03 con esa base y verificación con el filtro real. [Contrato y alcance](specs/CRF-000041.md)

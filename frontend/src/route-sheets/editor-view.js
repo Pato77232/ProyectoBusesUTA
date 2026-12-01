@@ -17,7 +17,8 @@ const nice = (value) => localTime(value).replace("T", " ").slice(0, 19);
 export function createEditorView(document, actions) {
   const find = (selector) => document.querySelector(selector);
   let sequence = 0,
-    last;
+    last,
+    renderedCalendar;
   const node = (tag, text, className) => {
     const element = document.createElement(tag);
     if (text !== undefined) element.textContent = text;
@@ -559,6 +560,33 @@ export function createEditorView(document, actions) {
       root.append(card);
     });
   }
+  function renderCalendar(calendar) {
+    find("#program-calendar").hidden = !calendar;
+    const content = find("#program-calendar-content");
+    content.replaceChildren();
+    if (!calendar) return;
+    if (calendar.message) {
+      content.append(node("p", calendar.message));
+      return;
+    }
+    const scroll = node("div", undefined, "table-responsive");
+    const table = node("table", undefined, "table table-bordered");
+    const heading = table.createTHead().insertRow();
+    for (const label of ["Frecuencia o descanso", ...calendar.days]) {
+      const cell = node("th", label);
+      cell.scope = "col";
+      heading.append(cell);
+    }
+    const body = table.createTBody();
+    for (const { label, buses } of calendar.rows) {
+      const row = body.insertRow();
+      const cell = node("th", label);
+      cell.scope = "row";
+      row.append(cell, ...buses.map((unit) => node("td", `Unidad ${unit}`)));
+    }
+    scroll.append(table);
+    content.append(scroll);
+  }
   function renderReview(state, root = find("#review-content")) {
     root.replaceChildren();
     const review = state.review;
@@ -737,6 +765,10 @@ export function createEditorView(document, actions) {
     const fleetWarning = find("#program-fleet-warning p");
     fleetWarning.hidden = !state.fleetWarning;
     fleetWarning.textContent = state.fleetWarning;
+    if (renderedCalendar !== state.calendar) {
+      renderCalendar(state.calendar);
+      renderedCalendar = state.calendar;
+    }
     find("#editor-content").setAttribute("aria-busy", String(state.busy));
     const disabled =
       !state.context ||

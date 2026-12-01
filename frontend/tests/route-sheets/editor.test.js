@@ -101,6 +101,11 @@ test("generar vista previa consulta Flota y avisa solo si faltan buses activos",
       assert.equal(f.last.review.kind, "programming");
     }
     if (activeCount === 3) {
+      assert.equal(f.last.calendar.days.length, 3);
+      assert.deepEqual(
+        f.last.calendar.rows.map(({ label }) => label),
+        ["Ambato → Quito · 07:00", "Descanso 1 · día completo", "Descanso 2 · día completo"],
+      );
       await f.controller.confirm();
       assert.equal(f.last.mode, "success");
       assert.equal(f.puts().length, 1);

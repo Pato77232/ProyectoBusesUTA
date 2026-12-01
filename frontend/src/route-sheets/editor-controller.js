@@ -1,5 +1,6 @@
 import { isUuid } from "./contracts.js";
 import { createLifecycleActions } from "./lifecycle-actions.js";
+import { buildRotationCalendar } from "./rotation-calendar.js";
 import {
   readEditor,
   programModel,
@@ -34,6 +35,7 @@ export function createEditorController({
     uncertain: null,
     destination: null,
     fleetWarning: "",
+    calendar: null,
   };
   let actor;
   const root = `/api/v1/route-sheets/${sheetId}`;
@@ -48,6 +50,7 @@ export function createEditorController({
     state.review = null;
     state.destination = null;
     state.fleetWarning = "";
+    state.calendar = null;
   }
   async function verify() {
     const { user } = await client.request("/api/v1/auth/me");
@@ -111,6 +114,7 @@ export function createEditorController({
   function install(context) {
     state.destination = null;
     state.fleetWarning = "";
+    state.calendar = null;
     state.context = context;
     state.models = {
       programming: programModel(context),
@@ -169,6 +173,7 @@ export function createEditorController({
     if (!editable()) return;
     try {
       change(state.models[kind]);
+      if (kind === "programming") state.calendar = null;
       state.dirty[kind] = true;
       state.mode = "editing";
       state.message =
@@ -259,6 +264,7 @@ export function createEditorController({
     if (!editable() || !state.dirty.programming) return;
     state.busy = true;
     state.fleetWarning = "";
+    state.calendar = null;
     show("loading", "Consultando los buses activos del grupo…");
     try {
       const fresh = await fetchContext();
@@ -276,14 +282,20 @@ export function createEditorController({
         return;
       }
       state.context = { ...state.context, buses: fresh.buses };
-      const missing =
-        RECOMMENDED_ACTIVE_BUSES -
-        fresh.buses.filter((bus) => bus.status === "ACTIVE").length;
+      const buses = fresh.buses.filter((bus) => bus.status === "ACTIVE");
+      const missing = RECOMMENDED_ACTIVE_BUSES - buses.length;
       if (missing > 0)
         state.fleetWarning =
           missing === 1
             ? "Falta 1 bus activo para llegar a 4."
             : `Faltan ${missing} buses activos para llegar a 4.`;
+      const { requiredServices, cycleStartDate } = state.models.programming;
+      const selected = new Set(requiredServices.map(({ frequencyId }) => frequencyId));
+      const frequencies = fresh.frequencies.filter(({ id, status }) => selected.has(id) && status === "ACTIVE");
+      state.calendar =
+        frequencies.length === selected.size
+          ? buildRotationCalendar({ buses, frequencies, cycleStartDate })
+          : { message: "Revisa las frecuencias seleccionadas. El calendario solo admite frecuencias activas." };
     } catch (error) {
       if (!accessError(error))
         show("error", "No se pudieron consultar los buses del grupo. Vuelve a generar.");
@@ -298,6 +310,7 @@ export function createEditorController({
     if (state.busy) return;
     state.review = null;
     state.fleetWarning = "";
+    state.calendar = null;
     show("editing", "Guardado cancelado. Tus cambios locales siguen aquí.");
   }
   function reload() {
