@@ -55,6 +55,59 @@ function setup() {
   f.puts = () => f.calls.filter((r) => r.options?.method === "PUT");
   return f;
 }
+test("generar vista previa consulta Flota y avisa solo si faltan buses activos", async () => {
+  for (const activeCount of [0, 1, 2, 3, 4, 5]) {
+    const f = setup();
+    await f.controller.load();
+    assert.equal(f.last.fleetWarning, "");
+    f.controller.edit("programming", () => {});
+    const originalBus = f.raw.buses[0];
+    f.raw.buses = [
+      ...Array.from({ length: activeCount }, (_, index) => ({
+        ...originalBus,
+        id:
+          index === 0
+            ? originalBus.id
+            : `0000010${index}-0000-4000-8000-000000000001`,
+        status: "ACTIVE",
+      })),
+      {
+        ...originalBus,
+        id:
+          activeCount === 0
+            ? originalBus.id
+            : "00000109-0000-4000-8000-000000000001",
+        status: "INACTIVE",
+      },
+    ];
+
+    await f.controller.generate();
+    assert.equal(
+      f.last.fleetWarning,
+      [
+        "Faltan 4 buses activos para llegar a 4.",
+        "Faltan 3 buses activos para llegar a 4.",
+        "Faltan 2 buses activos para llegar a 4.",
+        "Falta 1 bus activo para llegar a 4.",
+        "",
+        "",
+      ][activeCount],
+    );
+    assert.equal(f.puts().length, 0);
+    if (activeCount === 0) {
+      assert.equal(f.last.mode, "invalid");
+      assert.match(f.last.message, /unidad 1 está inactiva/i);
+    } else {
+      assert.equal(f.last.review.kind, "programming");
+    }
+    if (activeCount === 3) {
+      await f.controller.confirm();
+      assert.equal(f.last.mode, "success");
+      assert.equal(f.puts().length, 1);
+      assert.equal(f.last.fleetWarning, "");
+    }
+  }
+});
 test("fechas locales conservan medianoche y fracciones sin depender de la zona del equipo", () => {
   for (const value of [
     "2030-01-02T00:00",

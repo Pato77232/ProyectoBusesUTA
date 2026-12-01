@@ -26,14 +26,14 @@ controller = createEditorController({
   sheetId,
   view,
 });
-for (const [form, kind] of [
-  ["#program-form", "programming"],
-  ["#tariff-form", "tariff"],
-])
-  document.querySelector(form).addEventListener("submit", (event) => {
-    event.preventDefault();
-    controller.review(kind);
-  });
+document.querySelector("#program-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  controller.generate();
+});
+document.querySelector("#tariff-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  controller.review("tariff");
+});
 globalThis.addEventListener("beforeunload", (event) => {
   if (controller.hasUnsaved()) {
     event.preventDefault();

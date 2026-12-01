@@ -734,6 +734,9 @@ export function createEditorView(document, actions) {
     last = state;
     find("#editor-status-panel").dataset.mode = state.mode;
     find("#editor-status").textContent = state.message;
+    const fleetWarning = find("#program-fleet-warning p");
+    fleetWarning.hidden = !state.fleetWarning;
+    fleetWarning.textContent = state.fleetWarning;
     find("#editor-content").setAttribute("aria-busy", String(state.busy));
     const disabled =
       !state.context ||

@@ -12,6 +12,8 @@ import {
   removeRequired,
   addActivity,
 } from "./editor-model.js";
+const RECOMMENDED_ACTIVE_BUSES = 4;
+
 export function createEditorController({
   client,
   sheetId,
@@ -31,6 +33,7 @@ export function createEditorController({
     review: null,
     uncertain: null,
     destination: null,
+    fleetWarning: "",
   };
   let actor;
   const root = `/api/v1/route-sheets/${sheetId}`;
@@ -44,6 +47,7 @@ export function createEditorController({
     state.models = null;
     state.review = null;
     state.destination = null;
+    state.fleetWarning = "";
   }
   async function verify() {
     const { user } = await client.request("/api/v1/auth/me");
@@ -106,6 +110,7 @@ export function createEditorController({
   }
   function install(context) {
     state.destination = null;
+    state.fleetWarning = "";
     state.context = context;
     state.models = {
       programming: programModel(context),
@@ -250,9 +255,49 @@ export function createEditorController({
       show("invalid", error.message);
     }
   }
+  async function generate() {
+    if (!editable() || !state.dirty.programming) return;
+    state.busy = true;
+    state.fleetWarning = "";
+    show("loading", "Consultando los buses activos del grupo…");
+    try {
+      const fresh = await fetchContext();
+      if (!fresh) return;
+      if (
+        fresh.sheet.status !== "DRAFT" ||
+        fresh.sheet.busGroupId !== state.context.sheet.busGroupId ||
+        fresh.programming.revision !== state.context.programming.revision
+      ) {
+        state.conflict = true;
+        show(
+          "conflict",
+          "La hoja cambió. Recarga la versión guardada antes de generar la vista previa.",
+        );
+        return;
+      }
+      state.context = { ...state.context, buses: fresh.buses };
+      const missing =
+        RECOMMENDED_ACTIVE_BUSES -
+        fresh.buses.filter((bus) => bus.status === "ACTIVE").length;
+      if (missing > 0)
+        state.fleetWarning =
+          missing === 1
+            ? "Falta 1 bus activo para llegar a 4."
+            : `Faltan ${missing} buses activos para llegar a 4.`;
+    } catch (error) {
+      if (!accessError(error))
+        show("error", "No se pudieron consultar los buses del grupo. Vuelve a generar.");
+      return;
+    } finally {
+      state.busy = false;
+      view.touch(state);
+    }
+    review("programming");
+  }
   function cancel() {
     if (state.busy) return;
     state.review = null;
+    state.fleetWarning = "";
     show("editing", "Guardado cancelado. Tus cambios locales siguen aquí.");
   }
   function reload() {
@@ -281,6 +326,7 @@ export function createEditorController({
       state.dirty.tariff = false;
     }
     state.review = null;
+    state.fleetWarning = "";
     state.uncertain = null;
   }
   async function confirm() {
@@ -471,6 +517,7 @@ export function createEditorController({
     activity,
     block,
     review,
+    generate,
     cancel,
     confirm,
     reconcile,
