@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## Edwin — A-05 · CRF-000049, sustitución del bus averiado (hotfix), 1 de diciembre de 2026
+
+| Spec / responsable | Estado y evidencia | Próximo paso |
+| --- | --- | --- |
+| [CRF-000049](specs/CRF-000049.md) / Edwin (reasignada por David desde Leslie) | Rama `hotfix/CRF-000049-sustituir-bus-averiado` desde `main` `12b5f05`. D1–D4 aprobadas por Edwin. `POST /api/v1/route-sheets/:id/bus-replacements`, migración `1794500000000-route-sheet-bus-replacements` y formulario en la hoja publicada. Backend: lint y formato sin errores; 2.251 unitarias y 756 de integración. Frontend: 484 pruebas. Prueba de humo con Docker y Edge correcta; evidencia en `docs/evidence/CRF-000049/`. Sin commit, push ni PR. | Evidencia «antes» (409 en `main`), commits, PR a `main` con revisión humana, tag `v0.2.3` sobre el merge e integración de `main` en `develop`. |
+
 ## OPS-WEB-01 — acceso a operaciones de cooperativa, 4 de noviembre de 2026
 
 En `feature/AUTH-WEB-01-cierre-sesion-cambio-cuenta`, sobre commit
