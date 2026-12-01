@@ -212,7 +212,14 @@
         </section>
         <section class="admin-card" aria-labelledby="catalog-title">
           <h2 id="catalog-title">Cooperativas registradas</h2>
-          <p>Elige una para añadir otro administrador.</p>
+          <p>Elige una para asignar su administrador principal.</p>
+          <a
+            id="admin-export"
+            class="btn btn-outline-dark mb-3"
+            href="/api/v1/cooperatives/export.csv"
+            hidden
+            >Exportar listado CSV</a
+          >
           <button
             id="admin-refresh"
             class="btn btn-outline-dark mb-3"

@@ -61,5 +61,13 @@ class PgCooperativeRepository extends CooperativeRepository {
     );
     return rows;
   }
+
+  async listForExport() {
+    const { rows } = await this.pool.query(
+      `SELECT name, ruc, email, phone, address, created_at
+      FROM cooperatives ORDER BY name, id`,
+    );
+    return rows;
+  }
 }
 module.exports = PgCooperativeRepository;
