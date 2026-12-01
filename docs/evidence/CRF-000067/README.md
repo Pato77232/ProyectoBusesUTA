@@ -146,3 +146,33 @@ No se registraron resultados ni decisiones en el portal, no se aprobó la PR,
 no se hicieron commits, push, merge ni despliegues. No se cambió la implementación,
 ninguna prueba existente ni migración. La base temporal y el servidor de QA se
 retiraron al concluir; la evidencia conservada contiene solo datos ficticios.
+
+## Actualización posterior a la revisión de David — 1 de diciembre de 2026
+
+### Corrección
+
+Después del `pull --ff-only` de la rama remota (commit `64652e8`), se corrigió el serializador en el commit local `261c307`. Si una celda comienza con `=`, `+`, `-` o `@`, o con espacios/controles seguidos de uno de esos caracteres, se antepone un apóstrofo antes de entrecomillar y escapar la celda. El formato de seis columnas, BOM, CRLF, nombre de descarga y autorización no cambió.
+
+Se añadieron pruebas nuevas sin modificar las existentes:
+
+- Unitarias del serializador CSV: **3/3**.
+- Integraciones del endpoint CSV y permisos: **6/6**.
+- Suite unitaria backend: **2.408/2.408**.
+- Suite frontend: **579/579**.
+- ESLint backend/frontend, formato backend y `git diff --check`: **superados**.
+
+### Regresión completa
+
+La suite de integración backend, con PostgreSQL 16.13 temporal, Node `v24.15.0` y `NODE_ENV=test`, terminó con **816/822**; cinco suites fallaron:
+
+1. `user-cooperative-integrity.test.js`: dos pruebas fallaron al ejecutar `migrate.js down`.
+2. `fleet/bus-vip-seats.test.js`: timeout de 20 segundos en una prueba de reversión.
+3. `fleet/bus-photo-storage.test.js`: timeout de 20 segundos en una prueba de almacenamiento.
+4. `fleet/bus-group.repository.test.js`: fallo al ejecutar `migrate.js down`.
+5. `bookings/receipt-expiration.test.js`: fallo al ejecutar `migrate.js down`.
+
+Son áreas ajenas a Cooperativas. No se modificaron esas pruebas ni migraciones y no se comprobó si fallan en una base de desarrollo; la suite global **no está aprobada**. El fallo previo en `pg-booking.repository.test.js` no apareció en esta ejecución, pero eso no elimina los seis fallos actuales.
+
+La protección se verificó en el contenido CSV devuelto por el endpoint; no se volvió a abrir el archivo en Excel, por lo que la interpretación visual y el criterio de apertura siguen pendientes. El reporte anterior, basado en `69c5a66`, se conserva como antecedente de la revisión previa a esta corrección.
+
+El commit `261c307` es local. No se hizo push, fusión, despliegue ni actualización del portal; PR #173 todavía no contiene esta corrección.

@@ -8,15 +8,11 @@
 
 ## Shirley — CRF-000067, exportación CSV de cooperativas — 1 de diciembre de 2026
 
-**Verificación posterior solicitada por David/CCC:** commit `69c5a66`, PR #173
-dirigida a develop. Backend 2.407 unitarias superadas, integración 820/821;
-frontend 579/579; CSV/permisos específicos 12/12. Lint y formato aprobados.
-Arranque real local y descarga en Chrome comprobados; apertura en Excel bloqueada.
-El fallo de reversión de Reservas pasa aislado en rama y base `301e63e`, sin causa
-determinada en la suite completa. Se detectó texto de fórmula sin neutralizar en
-CSV. Propuesta de revisión: Requiere correcciones, sin decisión registrada en el
-portal ni aprobación humana o integración. [Evidencia y campos del CCC](evidence/CRF-000067/README.md).
-Los resultados y límites que siguen corresponden a verificaciones anteriores.
+**Actualización después de la revisión de David — 1 de diciembre de 2026:** se trajo el commit remoto `64652e8` mediante avance rápido. La protección de fórmulas del CSV quedó en el commit local `261c307` (`fix(cooperativas): neutraliza fórmulas al exportar CSV`); todavía no está publicado en GitHub. El serializador antepone un apóstrofo cuando una celda comienza con `=`, `+`, `-` o `@`, incluso después de espacios o controles. No se cambió el contrato de acceso ni el esquema.
+
+Backend: 2.408/2.408 pruebas unitarias; CSV específico: 3/3 unitarias y 6/6 integraciones. Frontend: 579/579; lint y formato backend, lint frontend y `git diff --check` aprobados. La suite completa de integración backend obtuvo 816/822: fallaron seis pruebas en cinco suites de Usuarios, Flota y Reservas (cuatro fallos al revertir migraciones y dos timeouts de 20 s). No se modificaron esas pruebas ni migraciones; no se ha comprobado si fallan en la base de desarrollo. El fallo previo en `pg-booking.repository.test.js` no apareció en esta ejecución, pero la regresión global sigue sin aprobarse.
+
+La comprobación de apertura en Excel sigue pendiente; las pruebas verifican la respuesta CSV y sus bytes, no el comportamiento visual de la hoja de cálculo. La PR #173 no recibió estos cambios porque no se hizo push; quedan pendientes la publicación, la verificación independiente y la revisión humana.
 
 A-03 aprobada en el portal e identificada en GitHub Issue #158. La implementación
 está en la rama feature/CRF-000067-exportar-cooperativas-csv, basada ahora en
