@@ -1063,3 +1063,11 @@ Pablo autorizó resolver conflictos, crear un commit de integración y publicar 
 ### C-26 / PR #167 — resolución del 30 de noviembre de 2026
 
 Pablo autorizó resolver conflictos, crear un commit y publicar la rama. Incorporado develop `cd13450` sobre C-26 `d4082f1`; conservados los registros de C-07/C-26 y los accesos de inventario, plantillas, grupos, registro y tipos del panel. Sin cambios en lógica del filtro o backend. Frontend lint y 526 pruebas aprobadas; Chrome C-26 contra API real aprobado. Backend idéntico a `df08570`, cuya evidencia anterior se conserva sin presentarla como nueva ejecución. [Reporte de resolución](evidence/CRF-000056/pr167-resolucion-2026-11-30.md). PR #167 pendiente de revisión humana e integración; push a verificar por SHA remoto al entregar.
+
+## CRF-000041 — C-03 · Borrador del 30 de noviembre de 2026
+
+El estado «En implementación» en Control de Cambios procede del contexto facilitado por Leslie. La rama remota de C-03 apuntaba al mismo commit que `develop` (`ea344181`) al consultar GitHub. Se preparó el [borrador técnico](specs/CRF-000041.md) en la rama local de C-03. La aprobación del borrador y las pruebas funcionales quedan pendientes.
+
+### CRF-000041 — Incremento 1, 1 de diciembre de 2026
+
+Leslie comunicó la conformidad de David para la advertencia. Implementación local en «Generar vista previa» del editor de Hojas de ruta, con recarga del contexto de Flota y mensaje informativo. Pasaron 527 pruebas de frontend. Pendiente revisión funcional, publicación y contratos de descansos y cobertura. [Detalle](specs/CRF-000041.md)
