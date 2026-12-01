@@ -4,7 +4,7 @@
 - **Solicitud de cambio:** CRF-000068 (A-06), issue [#160](https://github.com/Pato77232/ProyectoBusesUTA/issues/160). Tipo ITIL: Emergencia (simulacro).
 - **Solicitante y responsable del defecto:** Edwin. **Responsable del hotfix:** Shirley. **Prueba y revisa:** Leslie, según el cruce de la guía de implementación.
 - **Condiciones del CCC (David):** ejecutarlo como simulacro en el entorno de pruebas, sin tocar producción, y publicar el hotfix con el tag `v0.2.2`.
-- **Estado del defecto:** **propuesto**. No se introduce hasta que David apruebe esta definición en el expediente de CRF-000068, según [errores-inducidos.md](../errores-inducidos.md).
+- **Estado del defecto:** **introducido** el 30/11/2026 en el commit `77d5dd4` (`77d5dd4b3436b9f1c2626c847778bc124d0b7f1d`), solo en esta rama aislada de pruebas. Autorizado por David (CCC), que eligió la opción A (simulacro con revert desde la rama del simulacro); Edwin comunicó la aprobación el 30/11/2026 y queda pendiente su registro textual en el expediente de CRF-000068. Ver [errores-inducidos.md](../errores-inducidos.md).
 - **Rama del simulacro:** `feature/CRF-000068-simulacro-busqueda`, creada desde `main` (`12b5f05`). El defecto nunca entra en `main`.
 
 ## 1. Propósito académico
@@ -68,7 +68,7 @@ Comprobado el 29 de noviembre de 2026 aplicando el cambio sin commitearlo y revi
 1. Rama `hotfix/CRF-000068-…` desde la punta de la rama del simulacro **con** el defecto (no desde `main`, que no lo contiene).
 2. `git revert <hash del commit DI-SEARCH-01>`: el commit revertido queda identificado (criterio 3).
 3. Verificar: la prueba de la §6 vuelve a 8 de 8, la búsqueda muestra el viaje y se completa una compra en línea en QA (criterios 1 y 2).
-4. Publicar el tag `v0.2.2` sobre el commit del hotfix, según la condición del CCC.
+4. Tag `v0.2.2`: pendiente de que el CCC confirme si se publica sobre el commit del revert en esta rama de QA o si se retira la condición, porque `main` no cambia.
 5. Registrar en el expediente las evidencias de antes y después.
 
 ## 8. Registro
@@ -76,6 +76,6 @@ Comprobado el 29 de noviembre de 2026 aplicando el cambio sin commitearlo y revi
 | Fecha | Estado | Evidencia |
 |---|---|---|
 | 29/11/2026 | Propuesto | Esta spec; reproducción comprobada sin commit |
-| — | Autorizado | Aprobación de David en el expediente de CRF-000068 |
-| — | Introducido | Hash del commit DI-SEARCH-01 |
+| 30/11/2026 | Autorizado | David (CCC) eligió la opción A, comunicada por Edwin; pendiente de registro textual en el expediente |
+| 30/11/2026 | Introducido | `77d5dd4b3436b9f1c2626c847778bc124d0b7f1d` · `trip-queries`: 2 fallidas y 6 superadas con el defecto; 8 de 8 con el cambio revertido (sin commit) |
 | — | Corregido | Hash del revert, tag `v0.2.2` |
