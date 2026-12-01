@@ -1099,3 +1099,16 @@ Se incorporó develop `5bb77778` después de la corrección `0c6a7378`. Se conse
 Verificación: lint backend/frontend y formato backend aprobados; 583 pruebas frontend, 109 integraciones dirigidas en ocho suites de Flota y recorrido Chrome con stack real aprobados. Migración nueva, actualización histórica y rollback protegido verificados. No se usaron bases interactivas ni se añadieron dependencias. Recursos QA retirados.
 
 La suite general conserva fallos de la base: 2441 unitarias aprobadas/una fallida y 570 integraciones aprobadas/254 fallidas. En una copia de develop sin cambios se reprodujeron el fallo de composición y 255 integraciones fallidas. Comparación final por nombre de prueba: ningún fallo nuevo. No se declara CI global verde ni cierre de la solicitud; detalles y comparación en [verification.json](evidence/CRF-000053/verification.json).
+
+
+## C-20 / CRF-000055 — actualización local del 1 de diciembre de 2026
+
+| Tarea / responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|
+| [CRF-000055](specs/CRF-000055.md), issue #142 / Pablo | Implementación local completa en `feature/CRF-000055-datos-demostracion`, base `origin/develop` `33faacf`. Cinco commits y push autorizados posteriormente por Pablo; publicación a confirmar contra el SHA remoto al entregar. | Paquete ficticio de ocho buses activos (4/2/2), tres grupos, dos plantillas propias sin baño e imagen rotulada; CLI offline y carga programática por APIs, repetición/verificación/reanudación sin sobrescritura. [Evidencias](evidence/CRF-000055/README.md). Carga de demostración reservada para CRF-57; revisión humana y condición formal del CCC pendientes. |
+
+Verificación nueva: 21 unitarias propias y 90 integraciones de Flota aprobadas; nueve escenarios también aprobados en copia QA del backend publicado de CRF-53 (`863b983`), sin integrar su rama. Publicación real de una hoja con cuatro buses y servicios de prueba, con tarifa y programación/traslados válidos. Chrome: inventario de ocho activos, filtros 4/2/2 y detalle con imagen/asientos, 360/1280 px. Lint/formato backend aprobados.
+
+La ejecución `npm test` conserva tres fallos unitarios anteriores (2435 aprobadas), reproducidos en la copia sin modificar de `33faacf`; no alcanza integración general. Las cinco suites dirigidas se ejecutaron separadamente. No se declara CI global verde ni se reutilizan cifras de otras tareas como una ejecución actual. No se cambiaron reglas de producción, dependencias, esquema, endpoints o bases interactivas. La condición de confirmar si el docente pide datos de prueba o regla permanente está documentada como pendiente; el cambio implementa solo datos demo.
+
+Publicación de C-20: la rama remota homónima se creó sobre `54a58c1`, con CRF-53 integrada. Se avanzó directamente la base local conservando los cambios de C-20 y el registro de C-15. Se comprueban nuevamente lint/formato, nueve integraciones de C-20 en modo catálogos y Chrome; cifras originales de 90 integraciones/2435 unitarias conservadas con su base inicial, sin afirmar una nueva ejecución general.

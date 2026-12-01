@@ -1,0 +1,223 @@
+{
+  "date": "2026-12-01",
+  "timezone": "America/Guayaquil",
+  "branch": "feature/CRF-000055-datos-demostracion",
+  "base": "33faacf0e44f073f25d24de4c835acbafb34de22",
+  "scope": "Datos ficticios, preparación y carga programática ensayada solo en QA; despliegue de demostración corresponde a C-57.",
+  "manifestSha256": "7c66453819e3ef53e6e5afd592226678dac6673c8a7deeabb7b1f818c1e61e0e",
+  "dataset": {
+    "groups": 3,
+    "baseBusesPerGroup": 2,
+    "additionalLongRouteBuses": 2,
+    "activeBusesByGroup": [
+      4,
+      2,
+      2
+    ],
+    "buses": 8,
+    "seats": 272,
+    "vipSeats": 8,
+    "images": 8,
+    "customLayouts": 2
+  },
+  "newUnitTests": {
+    "failed": 0,
+    "passed": 21,
+    "total": 21
+  },
+  "fleetIntegration": {
+    "failed": 0,
+    "passed": 90,
+    "total": 90
+  },
+  "catalogCompatibility": {
+    "source": "863b983",
+    "method": "Copia QA del backend publicado de CRF-53 con archivos nuevos de C-20; no merge ni modificación de la rama.",
+    "mode": "required",
+    "tests": {
+      "failed": 0,
+      "passed": 9,
+      "total": 9
+    }
+  },
+  "globalUnit": {
+    "failed": 3,
+    "passed": 2435,
+    "total": 2438
+  },
+  "globalIntegration": "No ejecutada completa: npm test termina tras fallos unitarios. Se ejecutaron cinco suites de integración de Flota por separado.",
+  "baseFailureReproduction": {
+    "source": "33faacf",
+    "tests": {
+      "failed": 3,
+      "passed": 20,
+      "total": 23
+    },
+    "newFailures": [],
+    "existingFailures": [
+      "tests/unit/migration-catalog.test.js :: catálogo explícito conserva la cadena de develop, Pagos, protección, renovación y totales",
+      "tests/unit/migration-catalog.test.js :: la actualización desde develop conserva sus 34 migraciones como prefijo exacto",
+      "tests/unit/server.test.js :: server startup › composes Route Sheets with the public Fleet and frequency queries before listening"
+    ]
+  },
+  "lint": true,
+  "format": true,
+  "browser": {
+    "ok": true,
+    "checks": [
+      "Inventario real de ocho unidades; todas activas.",
+      "Filtros de grupos verificados con 4/2/2 unidades.",
+      "Detalle con ilustración ficticia y asientos persistidos."
+    ],
+    "viewports": [
+      1280,
+      360
+    ],
+    "fleet": {
+      "id": "CRF-000055",
+      "groups": [
+        {
+          "key": "long",
+          "id": "34d80e60-d46f-46ba-8f19-64fa620941c4",
+          "name": "DEMO C55 · Rutas largas",
+          "base": 2,
+          "additional": 2,
+          "activeDemoBuses": 4,
+          "totalVisibleBuses": 4,
+          "busIds": [
+            "4e6447c2-6aff-4115-9025-608706ccf5e2",
+            "8448303d-a534-4725-9062-f83e79a0fe6c",
+            "52e5422c-3157-43ec-a769-f67b7947caa1",
+            "9dd297fa-63b2-4510-972f-632574b0703a"
+          ]
+        },
+        {
+          "key": "cantonal",
+          "id": "244cede0-366d-4cf5-b986-cb081e56680e",
+          "name": "DEMO C55 · Cantonales",
+          "base": 2,
+          "additional": 0,
+          "activeDemoBuses": 2,
+          "totalVisibleBuses": 2,
+          "busIds": [
+            "8db329e9-13d3-4c88-90a2-1a13cba41930",
+            "33b4280f-bde3-4224-98a5-4629165a4967"
+          ]
+        },
+        {
+          "key": "urban",
+          "id": "a7022b3b-31f8-49dc-b61b-b36d4f38af16",
+          "name": "DEMO C55 · Urbanos y rurales",
+          "base": 2,
+          "additional": 0,
+          "activeDemoBuses": 2,
+          "totalVisibleBuses": 2,
+          "busIds": [
+            "9e2c765c-05dc-46fc-a270-dbcbd6c2d452",
+            "41e5820b-0505-4b7a-b75f-2b6156f0de39"
+          ]
+        }
+      ],
+      "totalDemoBuses": 8,
+      "verified": true,
+      "created": {
+        "layouts": 2,
+        "groups": 3,
+        "buses": 8
+      },
+      "catalogMode": "legacy"
+    },
+    "limits": "Inventario existente; no se acredita una nueva interfaz ni la carga del entorno de demostración."
+  },
+  "backendRuntime": "Node 24.21.0",
+  "database": "PostgreSQL 16.13 efímero, bases dedicadas *_test",
+  "cccCondition": "Pendiente confirmación formal de datos demo frente a regla permanente.",
+  "productionCodeChanged": false,
+  "qaResourcesRemoved": true,
+  "commitsCreatedAtInitialVerification": false,
+  "pushedAtInitialVerification": false,
+  "publicationAuthorization": {
+    "commits": 5,
+    "push": true,
+    "branch": "feature/CRF-000055-datos-demostracion",
+    "base": "54a58c1",
+    "reason": "La rama remota ya contiene CRF-53 integrada; avance directo conservando trabajo local."
+  },
+  "publicationVerification": {
+    "base": "54a58c1afdb0ec450fa33c1c7b0843b7567a841d",
+    "lint": true,
+    "format": true,
+    "integration": {
+      "passed": 9,
+      "failed": 0
+    },
+    "browser": {
+      "ok": true,
+      "checks": [
+        "Inventario real de ocho unidades; todas activas.",
+        "Filtros de grupos verificados con 4/2/2 unidades.",
+        "Detalle con ilustración ficticia y asientos persistidos."
+      ],
+      "viewports": [
+        1280,
+        360
+      ],
+      "fleet": {
+        "id": "CRF-000055",
+        "groups": [
+          {
+            "key": "long",
+            "id": "a1913ec3-a599-458a-b21f-231c5bcd5c40",
+            "name": "DEMO C55 · Rutas largas",
+            "base": 2,
+            "additional": 2,
+            "activeDemoBuses": 4,
+            "totalVisibleBuses": 4,
+            "busIds": [
+              "661f2e20-d5b2-4178-b08f-7967fafba332",
+              "d4bef3f5-3a51-462e-a23a-215be5a4fa97",
+              "01aa06c5-caa2-4ea8-a81e-e826d5e3717d",
+              "7a2a878a-2830-4202-b97b-8a4d48e37416"
+            ]
+          },
+          {
+            "key": "cantonal",
+            "id": "4853395a-2f49-4312-b9c4-71c99681565f",
+            "name": "DEMO C55 · Cantonales",
+            "base": 2,
+            "additional": 0,
+            "activeDemoBuses": 2,
+            "totalVisibleBuses": 2,
+            "busIds": [
+              "8f223eef-eb08-47ee-a21f-2d7840ba0053",
+              "c268cc35-a135-4a53-8837-e5e291ad6263"
+            ]
+          },
+          {
+            "key": "urban",
+            "id": "162c36df-1318-4117-81bf-b0296cf1dc70",
+            "name": "DEMO C55 · Urbanos y rurales",
+            "base": 2,
+            "additional": 0,
+            "activeDemoBuses": 2,
+            "totalVisibleBuses": 2,
+            "busIds": [
+              "ebc894b2-a7af-4bc2-8512-e0da17e86135",
+              "2c0c0afa-6432-4bf8-b4dc-877c1595bb3b"
+            ]
+          }
+        ],
+        "totalDemoBuses": 8,
+        "verified": true,
+        "created": {
+          "layouts": 2,
+          "groups": 3,
+          "buses": 8
+        },
+        "catalogMode": "required"
+      },
+      "limits": "Inventario existente; no se acredita una nueva interfaz ni la carga del entorno de demostración."
+    },
+    "fullSuiteRepeated": false
+  }
+}
