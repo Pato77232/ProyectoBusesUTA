@@ -1,0 +1,79 @@
+{
+  "date": "2026-11-30",
+  "timezone": "America/Guayaquil",
+  "base": "94d5efd9090f82078bf5ff442d29cc84f20aa83e",
+  "branch": "feature/CRF-000056-listado-y-filtros-de-flota",
+  "runtime": "Node 24.21.0 (Docker)",
+  "database": "PostgreSQL 16.13, exclusiva, efímera, busesuta_test",
+  "checks": {
+    "frontend_lint": {
+      "command": "npm run lint (frontend)",
+      "exitCode": 0
+    },
+    "frontend_tests": {
+      "command": "npm test (frontend)",
+      "passed": 505,
+      "failed": 0
+    },
+    "backend_lint": {
+      "command": "npm run lint (backend)",
+      "exitCode": 0
+    },
+    "backend_format": {
+      "command": "npm run format:check (backend)",
+      "exitCode": 0
+    },
+    "backend_tests": {
+      "command": "npm test (backend)",
+      "exitCode": 0,
+      "unit": {
+        "passed": 2276,
+        "suites": 132
+      },
+      "integration": {
+        "passed": 763,
+        "suites": 75
+      }
+    },
+    "chrome": {
+      "command": "BROWSER_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node frontend/tests/fleet/bus-inventory-filter-browser.cjs",
+      "exitCode": 0,
+      "report": "browser-report.json",
+      "serverRuntime": "Node 24.21.0",
+      "orchestratorRuntime": "Node 26.4.0 (host)",
+      "simulated": [
+        "desaparición de unidades del grupo en respuesta de refresco",
+        "503 en lectura de inventario"
+      ]
+    },
+    "diffCheck": {
+      "command": "git diff --check",
+      "exitCode": 0
+    },
+    "changedFilesFormat": {
+      "command": "prettier --check (pantallas, fuentes C-26, pruebas nuevas, spec y evidencia)",
+      "exitCode": 0
+    }
+  },
+  "humanReview": "pending",
+  "commitsCreated": true,
+  "merged": false,
+  "visualInspection": {
+    "reviewed": [
+      "filtro-1280.png",
+      "filtro-360.png",
+      "filtro-zoom-200.png",
+      "flota-vacia.png"
+    ],
+    "outcome": "sin cortes ni desbordamiento en la pantalla modificada",
+    "limits": [
+      "zoom CSS, no certifica zoom nativo",
+      "sin prueba de lector de pantalla ni otros navegadores"
+    ]
+  },
+  "publication": {
+    "authorized": true,
+    "branch": "feature/CRF-000056-listado-y-filtros-de-flota",
+    "verification": "Comparar SHA local y remoto después del push; resultado comunicado al entregar."
+  }
+}

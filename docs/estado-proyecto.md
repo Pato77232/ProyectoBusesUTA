@@ -1051,3 +1051,15 @@ Corrección ronda 2 (30 de noviembre de 2026, Edwin): causa del fallo de regresi
 ### C-07 / PR #163 — resolución de conflictos del 30 de noviembre de 2026
 
 Pablo autorizó resolver conflictos, crear un commit de integración y publicar la rama de la PR. Base C-07 `29e47fc`, develop incorporado `93f63d0` (incluye C-12 y C-08). Conservadas alta conjunta, tipos y plantillas privadas; migración de tipos renumerada a 1794410000000 sin alterar contenido. Backend: lint/formato y 2.314 unitarias + 787 integraciones aprobadas; frontend: lint y 516 pruebas; ambos recorridos Chrome aprobados. [Resolución, evidencia y límites](evidence/CRF-000050/pr163-resolucion-2026-11-30.md). Bases interactivas y checkout original sin modificar. El commit se publica en la rama de PR #163; revisión humana, integración hacia develop y despliegue pendientes. Confirmación del push por comparación de SHA remoto al entregar.
+
+
+## C-26 / CRF-000056 — actualización local del 30 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000056](specs/CRF-000056.md), issue #148 | Pablo | Implementación local completa y verificada; revisión humana pendiente | Rama `feature/CRF-000056-listado-y-filtros-de-flota`, base `94d5efd`. Acceso Consultar flota en el panel, filtro por grupo UUID y Todos, conteo, conservación de filtro al cambiar estado y manejo de vacío/acceso. Node 24: lint frontend/backend y formato backend aprobados; 505 pruebas frontend, 2.276 unitarias y 763 integraciones backend aprobadas. Chrome real con API/PostgreSQL: teclado, 360/1280 y zoom CSS 200 %; desaparición de unidades y 503 mediante lectura simulada expresamente. [Evidencia y límites](evidence/CRF-000056/README.md). Cinco commits y push autorizados posteriormente por Pablo; publicación por comprobar contra el remoto al entregar. Sin PR, integración ni despliegue; no depende de PR #163/#164. |
+
+
+### C-26 / PR #167 — resolución del 30 de noviembre de 2026
+
+Pablo autorizó resolver conflictos, crear un commit y publicar la rama. Incorporado develop `cd13450` sobre C-26 `d4082f1`; conservados los registros de C-07/C-26 y los accesos de inventario, plantillas, grupos, registro y tipos del panel. Sin cambios en lógica del filtro o backend. Frontend lint y 526 pruebas aprobadas; Chrome C-26 contra API real aprobado. Backend idéntico a `df08570`, cuya evidencia anterior se conserva sin presentarla como nueva ejecución. [Reporte de resolución](evidence/CRF-000056/pr167-resolucion-2026-11-30.md). PR #167 pendiente de revisión humana e integración; push a verificar por SHA remoto al entregar.
