@@ -1051,3 +1051,10 @@ Corrección ronda 2 (30 de noviembre de 2026, Edwin): causa del fallo de regresi
 ### C-07 / PR #163 — resolución de conflictos del 30 de noviembre de 2026
 
 Pablo autorizó resolver conflictos, crear un commit de integración y publicar la rama de la PR. Base C-07 `29e47fc`, develop incorporado `93f63d0` (incluye C-12 y C-08). Conservadas alta conjunta, tipos y plantillas privadas; migración de tipos renumerada a 1794410000000 sin alterar contenido. Backend: lint/formato y 2.314 unitarias + 787 integraciones aprobadas; frontend: lint y 516 pruebas; ambos recorridos Chrome aprobados. [Resolución, evidencia y límites](evidence/CRF-000050/pr163-resolucion-2026-11-30.md). Bases interactivas y checkout original sin modificar. El commit se publica en la rama de PR #163; revisión humana, integración hacia develop y despliegue pendientes. Confirmación del push por comparación de SHA remoto al entregar.
+
+
+## C-09 / CRF-000052 — actualización local del 30 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000052](specs/CRF-000052.md), issue #131 | Pablo | Implementación local completa y verificada; revisión humana pendiente | Rama `feature/CRF-000052-editor-panel-administrador`, base develop `cd13450`. Se conserva el editor administrativo de C-08 y el mapa de venta; C-09 añade guard de identidad, retirada del borrador ante 401/403/cambio de cuenta y bloqueo de refresco/guardado concurrentes. Node 24: lint/frontend/backend y formato backend aprobados; 530 pruebas frontend, 2.314 unitarias y 788 integraciones backend. Chrome con API/PostgreSQL reales: creación/edición, acceso por rol/tenant, pérdida de sesión, mapa de 42 asientos con teclado, 360/1280 y zoom CSS 200 %. Fallo de conexión y 403 de escritura simulados explícitamente. [Evidencia y límites](evidence/CRF-000052/README.md). Cinco commits y publicación autorizados posteriormente por Pablo; push por comprobar contra el SHA remoto al entregar. Sin PR, integración ni despliegue de C-09. |
