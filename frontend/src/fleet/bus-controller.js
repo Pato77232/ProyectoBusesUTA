@@ -1,3 +1,4 @@
+import { BUS_PLATE_MESSAGE } from './bus-plate.js';
 // FLEET-05 T3: conecta el formulario con la API. El backend decide; aquí solo se orienta.
 const SESSION = '/api/v1/auth/me';
 const BUS_GROUPS = '/api/v1/bus-groups';
@@ -8,6 +9,7 @@ const UNCERTAIN_STATUSES = [502, 503, 504];
 const UNCERTAIN_CODES = ['NETWORK_ERROR', 'RESPONSE_INVALID'];
 
 const REJECTIONS = {
+  BUS_PLATE_INVALID: BUS_PLATE_MESSAGE,
   SEAT_TYPE_INACTIVE:
     'Un tipo elegido está inactivo. Conservamos los campos; usa Actualizar tipos sin borrar el formulario antes de volver a enviar.',
   SEAT_TYPE_NOT_FOUND:
