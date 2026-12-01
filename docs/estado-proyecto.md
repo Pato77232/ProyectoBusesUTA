@@ -6,6 +6,28 @@
 |---|---|---|---|
 | [Editor visual de plantillas](specs/CRF-000051.md), issue #130 | Pablo, asignado en GitHub | Implementación local verificada; revisión humana pendiente | Worktree independiente en `feature/CRF-000051-editor-plantillas` desde `origin/develop` `ca81f98`. Pablo confirmó cuatro asientos regulares y cinco al fondo, y asignación solo durante el alta. Backend: 2.274 unitarias y 769 integraciones; frontend: 495 pruebas; lint/formato y Chrome aprobados. [Evidencia y límites](evidence/CRF-000051/README.md). Cambios locales de #123 conservados en el checkout anterior. Cinco commits y push autorizados por Pablo; spec 10035de, aislamiento c9de2b1, backend 0f52cc9 y editor 21ef5e6; evidencia en el quinto commit documental. Revisión humana, PR, integración y despliegue pendientes. |
 
+## Shirley — CRF-000067, exportación CSV de cooperativas — 1 de diciembre de 2026
+
+A-03 aprobada en el portal e identificada en GitHub Issue #158. La implementación
+está en la rama feature/CRF-000067-exportar-cooperativas-csv, basada ahora en el
+tip remoto 5bb7777 tras el rechazo del primer push; la rama anterior se conserva
+localmente como feature/CRF-000067-exportar-cooperativas-csv-base-local.
+GET /api/v1/cooperatives/export.csv devuelve los seis campos
+aprobados en orden por nombre e ID, como CSV UTF-8 con BOM y escape de celdas;
+solo una sesión SYSTEM_ADMIN puede acceder. La pantalla de Cooperativas ofrece
+el enlace únicamente a SYSTEM_ADMIN. No hay migraciones ni cambios de datos.
+
+Commits locales sobre la base remota: ef1ab90 y 86be09f.
+
+Verificación: backend 2191/2191 unitarias, Cooperativas 19/19 integraciones,
+frontend 384/384; lint backend/frontend, formato del código fuente backend y
+git diff --check aprobados. La suite backend completa de integración registró
+736/738: fallaron únicamente dos pruebas preexistentes al revertir migraciones,
+en commercial-purchase.test.js y bus-seat-immutability.test.js. No se tocaron
+esas pruebas ni migraciones. Revisión visual manual en QA e inspección
+independiente de Pablo pendientes. Sin push, PR, merge, despliegue, revisión
+humana o integración; asistencia de Codex en código, pruebas y documentación.
+
 ## OPS-WEB-01 — acceso a operaciones de cooperativa, 4 de noviembre de 2026
 
 En `feature/AUTH-WEB-01-cierre-sesion-cambio-cuenta`, sobre commit
