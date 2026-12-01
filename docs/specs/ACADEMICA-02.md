@@ -63,13 +63,15 @@ DI-SEARCH-01 · simulacro CRF-000068. Defecto inducido autorizado en ACADEMICA-0
 
 Comprobado el 29 de noviembre de 2026 aplicando el cambio sin commitearlo y revirtiéndolo después. Las pruebas no se modifican: deben fallar con el defecto y volver a pasar con el hotfix.
 
-## 7. Hotfix esperado (Shirley)
+## 7. Hotfix implementado y verificado en QA (Shirley)
 
-1. Rama `hotfix/CRF-000068-…` desde la punta de la rama del simulacro **con** el defecto (no desde `main`, que no lo contiene).
-2. `git revert <hash del commit DI-SEARCH-01>`: el commit revertido queda identificado (criterio 3).
-3. Verificar: la prueba de la §6 vuelve a 8 de 8, la búsqueda muestra el viaje y se completa una compra en línea en QA (criterios 1 y 2).
-4. Tag `v0.2.2`: pendiente de que el CCC confirme si se publica sobre el commit del revert en esta rama de QA o si se retira la condición, porque `main` no cambia.
-5. Registrar en el expediente las evidencias de antes y después.
+1. Rama `hotfix/CRF-000068-corregir-filtro-publicados`, basada en `feature/CRF-000068-simulacro-busqueda` en `46c5370`, que contiene el defecto. `main` no se modificó.
+2. Revert del commit `77d5dd4b3436b9f1c2626c847778bc124d0b7f1d`, registrado en `5b579505c67931c40fee9d928b0c3d921c015e18`. Restaura `s.status='PUBLISHED'` en las consultas de búsqueda y próximas salidas.
+3. En QA local con PostgreSQL efímero: `trip-queries.test.js` pasa 8/8; `commercial-purchase.test.js`, 10/10; `real-sale-confirmation.http.test.js`, 4/4 y verifica por HTTP la venta del boleto/asiento al aprobar el comprobante.
+4. `npm run lint`, `npm run format:check` y las pruebas unitarias pasan (2.237). La suite completa `npm test` termina con error: `migration-catalog.test.js` falló al ejecutar el proceso de reversión y `fleet/bus-photo-storage.test.js` excedió su límite de 20 segundos. No se modificaron esas pruebas.
+5. No se hizo merge ni tag. La publicación de `v0.2.2` queda pendiente de confirmación del CCC porque `main` permanece sin cambios.
+
+Pendiente: adjuntar al expediente CRF las evidencias antes/después y registrar allí la aprobación textual. Los resultados de esta sección son logs automatizados; no se tomaron capturas de la interfaz web.
 
 ## 8. Registro
 
@@ -78,4 +80,4 @@ Comprobado el 29 de noviembre de 2026 aplicando el cambio sin commitearlo y revi
 | 29/11/2026 | Propuesto | Esta spec; reproducción comprobada sin commit |
 | 30/11/2026 | Autorizado | David (CCC) eligió la opción A, comunicada por Edwin; pendiente de registro textual en el expediente |
 | 30/11/2026 | Introducido | `77d5dd4b3436b9f1c2626c847778bc124d0b7f1d` · `trip-queries`: 2 fallidas y 6 superadas con el defecto; 8 de 8 con el cambio revertido (sin commit) |
-| — | Corregido | Hash del revert, tag `v0.2.2` |
+| 30/11/2026 | Revertido y verificado en QA | Rama `hotfix/CRF-000068-corregir-filtro-publicados`; revert `5b579505c67931c40fee9d928b0c3d921c015e18`; búsqueda 8/8, compra comercial 10/10, confirmación de venta 4/4, lint/formato y 2.237 unitarias en verde. Suite completa con dos fallos de integración; véase §7. Tag y evidencias externas pendientes. |
