@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-29",
+  "baseCommit": "a320882",
+  "status": "committed-local",
+  "backend": {
+    "runtime": "Node 24.21.0 Docker",
+    "database": "PostgreSQL 16.13 isolated tmpfs",
+    "lint": "passed",
+    "format": "passed",
+    "unit": {
+      "passed": 2205,
+      "suites": 127
+    },
+    "integration": {
+      "passed": 745,
+      "suites": 72
+    }
+  },
+  "frontend": {
+    "lint": "passed",
+    "tests": 405,
+    "browser": "Chrome real; ver browser-report.json"
+  },
+  "images": {
+    "backend": "build passed",
+    "frontend": "build passed"
+  },
+  "localRuntime": {
+    "origin": "http://127.0.0.1:8082",
+    "health": 200,
+    "seatTypesPage": 200,
+    "seatTypesWithoutSession": 401,
+    "existingCooperativesUsersBuses": "preserved"
+  },
+  "limits": [
+    "Sin zoom nativo 200% ni lector de pantalla",
+    "Sin recorrido visual completo de compra/pago",
+    "Sin revisión humana, PR, integración ni despliegue externo"
+  ],
+  "uiAdjustment": {
+    "date": "2026-11-29",
+    "scope": "Solo frontend; backend y esquema sin cambios adicionales",
+    "frontendTests": 405,
+    "selectionModelTests": 10,
+    "browser": "passed",
+    "persistedCapacity": 41,
+    "backendVerification": "Se conserva ejecución previa: 2205 unitarias y 745 integraciones; no repetida para este ajuste de UI",
+    "liveUpdate": "Solo frontend recreado; backend, DB y cuenta de prueba conservados"
+  },
+  "implementationCommits": [
+    {
+      "hash": "2ccaa81",
+      "message": "feat(flota): gestiona y asigna tipos de asiento por cooperativa"
+    },
+    {
+      "hash": "ee0bf67",
+      "message": "feat(reservas): conserva tipos de asiento en viajes y boletos"
+    },
+    {
+      "hash": "aec3a8f",
+      "message": "feat(flota): agrega la administración de tipos de asiento"
+    },
+    {
+      "hash": "eeab708",
+      "message": "feat(flota): configura grupos de asientos desde la plantilla"
+    },
+    {
+      "hash": "07add55",
+      "message": "feat(reservas): muestra tipos de asiento en la compra"
+    },
+    {
+      "hash": "b9c03d9",
+      "message": "test(flota): verifica el flujo completo de tipos de asiento"
+    }
+  ],
+  "documentationCommit": "Este commit; consultar git log",
+  "postCommitCheck": {
+    "frontendLint": "passed",
+    "frontendTests": 405,
+    "sourceChangesDuringCommitSplit": false,
+    "pushed": false,
+    "pullRequestCreated": false
+  }
+}

@@ -25,6 +25,7 @@ afterAll(async () => {
     await pool.query(`TRUNCATE auth_guest_sessions, auth_guest_verifications, auth_guest_buyers,
       booking_guest_access_tokens, booking_proof_receipt_results,
       booking_seat_allocations, bookings, booking_trip_locks CASCADE`);
+    runMigration();
     await pool.end();
   }
 });
@@ -68,23 +69,19 @@ test('fija el correo acreditado en la reserva y Pagos solo consulta la compra de
     owner_id: expect.stringMatching(/^guest:[a-f0-9-]{36}$/),
     guest_contact_email: 'invitada@example.ec',
   });
-  const rollbackOnce = () =>
-    spawnSync(
-      process.execPath,
-      [
-        '-e',
-        "const {migrate}=require(process.argv[1]);migrate(process.env.DATABASE_URL,'down').catch(error=>{process.stdout.write(error.code||'UNKNOWN');process.exitCode=1})",
-        require.resolve('../../../scripts/migrate'),
-      ],
-      { env: process.env, encoding: 'utf8' },
-    );
-  // Las migraciones posteriores (BOOK-CAJA-02, FLEET-11) no tienen datos que proteger aquí:
-  // se revierten por nombre hasta dejar esta como la última, sin contar cuántas son.
-  const latest = async () =>
-    (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC LIMIT 1')).rows[0].name;
-  while ((await latest()) !== '1794360000000-booking-guest-contact')
-    expect(rollbackOnce().status).toBe(0);
-  const rollback = rollbackOnce();
+  await require('../../helpers/migration-target').rollbackBefore(
+    pool,
+    '1794360000000-booking-guest-contact',
+  );
+  const rollback = spawnSync(
+    process.execPath,
+    [
+      '-e',
+      "const {migrate}=require(process.argv[1]);migrate(process.env.DATABASE_URL,'down').catch(error=>{process.stdout.write(error.code||'UNKNOWN');process.exitCode=1})",
+      require.resolve('../../../scripts/migrate'),
+    ],
+    { env: process.env, encoding: 'utf8' },
+  );
   expect(rollback.status).toBe(1);
   expect(rollback.stdout).toBe('P0001');
   runMigration();

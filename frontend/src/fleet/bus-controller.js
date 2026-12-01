@@ -8,6 +8,10 @@ const UNCERTAIN_STATUSES = [502, 503, 504];
 const UNCERTAIN_CODES = ['NETWORK_ERROR', 'RESPONSE_INVALID'];
 
 const REJECTIONS = {
+  SEAT_TYPE_INACTIVE:
+    'Un tipo elegido está inactivo. Conservamos los campos; usa Actualizar tipos sin borrar el formulario antes de volver a enviar.',
+  SEAT_TYPE_NOT_FOUND:
+    'Un tipo elegido ya no está disponible para tu cooperativa. Actualiza los tipos sin borrar el formulario.',
   VALIDATION_ERROR: 'Revisa los datos y las fotografías. El servidor no pudo aceptarlos.',
   SEAT_LAYOUT_NOT_FOUND: 'La plantilla elegida ya no está disponible. Recarga la página.',
   BUS_ALREADY_EXISTS:
@@ -96,7 +100,11 @@ export function createBusController({ client, view }) {
   function rejected(error) {
     if (error?.status === 401 || (error?.status === 403 && error.code !== 'CSRF_TOKEN_INVALID'))
       return accessError(error);
-    if (error?.status === 404 && error.code !== 'SEAT_LAYOUT_NOT_FOUND') return reloadGroups();
+    if (
+      error?.status === 404 &&
+      !['SEAT_TYPE_NOT_FOUND', 'SEAT_LAYOUT_NOT_FOUND'].includes(error.code)
+    )
+      return reloadGroups();
     if (UNCERTAIN_STATUSES.includes(error?.status) || UNCERTAIN_CODES.includes(error?.code))
       return view.status(UNCERTAIN, 'error');
     view.status(

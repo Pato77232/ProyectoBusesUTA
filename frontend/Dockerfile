@@ -58,6 +58,7 @@ COPY src/styles/counter.css /usr/share/nginx/html/src/styles/counter.css
 COPY pages/boleteria.html /usr/share/nginx/html/pages/boleteria.html
 COPY src/styles/tickets.css /usr/share/nginx/html/src/styles/tickets.css
 
+COPY pages/tipos-asiento.html /usr/share/nginx/html/pages/tipos-asiento.html
 # FRONT-02: páginas existentes que la imagen no servía.
 COPY pages/acreditaciones.html /usr/share/nginx/html/pages/acreditaciones.html
 COPY src/styles/benefits.css /usr/share/nginx/html/src/styles/benefits.css

@@ -59,8 +59,14 @@ async function start(env = process.env) {
   try {
     await pool.query('SELECT 1');
     const auth = await createAuthModule({ pool, env });
-    const tenants = createTenantsModule({ pool, auth });
     const fleet = createFleetModule({ pool, auth, env });
+    const tenants = createTenantsModule({
+      pool,
+      auth,
+      ...(fleet.cooperativeSeatTypeInitializer && {
+        initializeSeatTypes: fleet.cooperativeSeatTypeInitializer.initialize,
+      }),
+    });
     const occupancyQueries = createBookingOccupancyQueries({ pool });
     const frequencies = createFrequenciesModule({
       pool,

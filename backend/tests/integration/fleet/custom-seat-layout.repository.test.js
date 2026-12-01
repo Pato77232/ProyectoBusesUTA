@@ -40,6 +40,7 @@ beforeAll(async () => {
   repository = new PgSeatLayoutRepository(pool);
 });
 beforeEach(async () => {
+  await migrate(url);
   await pool.query('TRUNCATE cooperatives CASCADE');
   const { rows } = await pool.query(
     "INSERT INTO cooperatives(name,ruc) VALUES('QA A','0011111111111'),('QA B','0022222222222') RETURNING id",
@@ -92,15 +93,29 @@ test('la FK impide versiones cruzadas y una escritura inválida se revierte por 
   await expect(repository.save(invalid, first, 0)).rejects.toBeDefined();
   expect((await pool.query('SELECT id FROM seat_layouts')).rows).toEqual([{ id: one.id }]);
 });
+// La reversión bajo prueba es la de plantillas, aunque existan migraciones posteriores.
+async function prepareLayoutDown() {
+  const target = '1794400000000-custom-seat-layouts';
+  let latest;
+  do {
+    latest = (
+      await pool.query('SELECT name FROM pgmigrations ORDER BY run_on DESC,id DESC LIMIT 1')
+    ).rows[0].name;
+    if (latest !== target) await migrate(url, 'down');
+  } while (latest !== target);
+  expect(latest).toBe(target);
+}
 test('down rechaza perder diseños guardados y conserva datos e historial', async () => {
   const one = customSeatLayout(definition(), randomUUID(), 1);
   await repository.save(one, first, 0);
+  await prepareLayoutDown();
   const before = (await pool.query('SELECT name FROM pgmigrations ORDER BY id')).rows;
   await expect(migrate(url, 'down')).rejects.toMatchObject({ code: 'P0001' });
   expect(await repository.find(one.id, first)).toEqual(one);
   expect((await pool.query('SELECT name FROM pgmigrations ORDER BY id')).rows).toEqual(before);
 });
 test('down vacío y reaplicación preservan las cooperativas y las migraciones previas', async () => {
+  await prepareLayoutDown();
   const before = (await pool.query('SELECT * FROM cooperatives ORDER BY id')).rows;
   await migrate(url, 'down');
   expect((await pool.query("SELECT to_regclass('seat_layouts') AS name")).rows[0].name).toBeNull();

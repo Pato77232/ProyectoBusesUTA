@@ -1034,6 +1034,11 @@ Actualización posterior BOOK-08: Leslie autoriza commit y push de B/C en featur
 Actualización D: pantalla local de acreditación implementada, sin commit/push/PR. [Evidencia de pantalla](evidence/BOOK-08/2026-11-04-pantalla-acreditacion.md): lint frontend y 333 pruebas aprobadas; Chrome/PostgreSQL aislado aprobó solicitud desde compra, bandeja CLERK, revisión por teclado, privacidad, reflujo y resumen posterior. El intento de repetir integraciones backend en otra base temporal fue interrumpido por el entorno sin resultado, por lo que no se presenta como aprobado; D no modifica backend y conserva la evidencia B/C. Pendientes: revisión humana e integración.
 
 
+## C-07 / CRF-000050 — actualización local del 29 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000050](specs/CRF-000050.md), issue #129 | Pablo | Implementación verificada; develop integrado en la rama de trabajo; revisión humana pendiente | Siete commits publicados. Resolución de conflictos con develop ca81f98: backend 2.278 unitarias + 772 integraciones y una regresión adicional de actualización; frontend 504 pruebas; lint/formato/build y Chrome aprobados. Migración de tipos renumerada a 1794390000000. Base interactiva anterior conservada sin actualizar. [Evidencia de integración y límites](evidence/CRF-000050/merge-develop-2026-11-29.md). PR, revisión y despliegue externos pendientes. |
 ## C-12 / CRF-000012 — prueba del 30 de noviembre de 2026
 
 | Tarea | Responsable | Estado | Evidencia y límites |
@@ -1041,3 +1046,8 @@ Actualización D: pantalla local de acreditación implementada, sin commit/push/
 | TENANTS-02, issue #134, PR #165 | Edwin; prueba solicitada por Pablo con asistencia de Codex | Cuatro criterios de aceptación aprobados; regresión técnica pendiente | Base 519c312 probada en copia QA aislada. Backend lint/formato y 2.276 unitarias; integración completa 762 aprobadas/1 fallida en reversión de asientos. Tres suites sobre base usada: 34 aprobadas/2 fallidas; base nueva: 36/36. Diagnóstico P0001 en protección de ventas/rechazos persistidos. Frontend lint y 495 pruebas, Chrome específico aprobados. [Reporte y formulario](evidence/CRF-000012/README.md). Formulario limitado a los cuatro criterios: Todas superadas. Fallo de regresión conservado en el reporte técnico. Commit/push de evidencias solicitado por Pablo; sin cambios de producción ni aprobación humana. |
 
 Corrección ronda 2 (30 de noviembre de 2026, Edwin): causa del fallo de regresión identificada y corregida en las pruebas, sin cambios de producto ni de migraciones. Suite completa sobre base de pruebas nueva: backend 2276 unitarias y 763/763 de integración, frontend 495, lint y formato limpios. Detalle en [TENANTS-02 §8](specs/TENANTS-02.md). Pendiente: decisión del CCC sobre main/develop y revisión de Pablo/David.
+
+
+### C-07 / PR #163 — resolución de conflictos del 30 de noviembre de 2026
+
+Pablo autorizó resolver conflictos, crear un commit de integración y publicar la rama de la PR. Base C-07 `29e47fc`, develop incorporado `93f63d0` (incluye C-12 y C-08). Conservadas alta conjunta, tipos y plantillas privadas; migración de tipos renumerada a 1794410000000 sin alterar contenido. Backend: lint/formato y 2.314 unitarias + 787 integraciones aprobadas; frontend: lint y 516 pruebas; ambos recorridos Chrome aprobados. [Resolución, evidencia y límites](evidence/CRF-000050/pr163-resolucion-2026-11-30.md). Bases interactivas y checkout original sin modificar. El commit se publica en la rama de PR #163; revisión humana, integración hacia develop y despliegue pendientes. Confirmación del push por comparación de SHA remoto al entregar.

@@ -22,6 +22,10 @@ const PgSeatLayoutRepository = require('./infrastructure/pg-seat-layout.reposito
 const manageSeatLayouts = require('./application/manage-seat-layouts');
 const changeBusStatus = require('./application/change-bus-status.use-case');
 
+const { PgSeatTypeRepository, initialize } = require('./infrastructure/pg-seat-type.repository');
+const seatTypeManagement = require('./application/seat-type-management');
+const createSeatTypeRouter = require('./interfaces/seat-type-router');
+
 function createFleetModule({ pool, auth, env = process.env }) {
   if (env.NODE_ENV === 'production' && !env.BUS_PHOTO_STORAGE_DIR)
     throw new Error('Configura BUS_PHOTO_STORAGE_DIR para Fleet.');
@@ -48,6 +52,11 @@ function createFleetModule({ pool, auth, env = process.env }) {
     logger,
   });
   return {
+    cooperativeSeatTypeInitializer: { initialize },
+    seatTypeRouter: createSeatTypeRouter({
+      auth,
+      management: seatTypeManagement({ repository: new PgSeatTypeRepository(pool) }),
+    }),
     busRouter: createBusRouter({
       auth,
       createBus: createBus({ catalog, persist, newId: randomUUID, layoutRepository }),

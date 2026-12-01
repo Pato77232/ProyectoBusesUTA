@@ -47,7 +47,13 @@ function createTripQueries({
       throw new CommercialTripSourceError();
     if (bus.busGroupId !== data.sheet.busGroupId) return null;
     const result = evaluate(data, now(), segment);
-    return result && purchase ? Object.freeze({ ...result, seats: data.seats }) : result;
+    return result
+      ? Object.freeze({
+          ...result,
+          ...(purchase || data.seatTypesVersion === 1 ? { seats: data.seats } : {}),
+          ...(data.seatTypesVersion === 1 ? { seatTypesVersion: 1 } : {}),
+        })
+      : result;
   }
   function segmentQuery(input, purchase = false) {
     if (
@@ -77,6 +83,7 @@ function createTripQueries({
     findBookableById: (tripId) => query(tripId),
     findBookableForSegment: (input) => segmentQuery(input),
     findPurchaseContext: (input) => segmentQuery(input, true),
+    findSeatDisplayForSegment: (input) => segmentQuery(input, true),
   });
 }
 module.exports = createTripQueries;

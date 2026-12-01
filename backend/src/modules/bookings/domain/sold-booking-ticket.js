@@ -1,3 +1,4 @@
+const { descriptor } = require('./seat-type-descriptor');
 const ErrorType = require('./booking-ticket-error');
 function nonEmpty(value) {
   return typeof value === 'string' && value.trim().length > 0;
@@ -69,6 +70,9 @@ function passengersFor(summary, allocations, scope) {
       );
       return Object.freeze({
         seatId: passenger.seatId,
+        ...(summary.seatTypesVersion === 1 && {
+          seatType: descriptor(passenger.seatType, passenger.seatCategory),
+        }),
         fullName: passenger.fullName,
         identificationNumber: passenger.identificationNumber,
         totalPriceCents: passenger.quote.totalPriceCents,
@@ -88,6 +92,7 @@ function soldBookingTicket(row, target) {
   assert(
     summary &&
       summary.schemaVersion === 2 &&
+      (summary.seatTypesVersion === undefined || summary.seatTypesVersion === 1) &&
       summary.currency === 'USD' &&
       summary.tripId === row.tripId &&
       summary.cooperativeId === row.cooperativeId &&
