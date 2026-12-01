@@ -1065,6 +1065,11 @@ Pablo autorizó resolver conflictos, crear un commit de integración y publicar 
 Pablo autorizó resolver conflictos, crear un commit y publicar la rama. Incorporado develop `cd13450` sobre C-26 `d4082f1`; conservados los registros de C-07/C-26 y los accesos de inventario, plantillas, grupos, registro y tipos del panel. Sin cambios en lógica del filtro o backend. Frontend lint y 526 pruebas aprobadas; Chrome C-26 contra API real aprobado. Backend idéntico a `df08570`, cuya evidencia anterior se conserva sin presentarla como nueva ejecución. [Reporte de resolución](evidence/CRF-000056/pr167-resolucion-2026-11-30.md). PR #167 pendiente de revisión humana e integración; push a verificar por SHA remoto al entregar.
 
 
+## C-16 / CRF-000054 — actualización local del 30 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000054](specs/CRF-000054.md), issue #138 | Pablo | Implementación local completa y verificada; revisión humana pendiente | Rama `feature/CRF-000054-validacion-placa-bus`, base develop `ea34418`. Alta exige ABC-1234; no completa ceros; conserva normalización interna y unicidad. Frontend lint y 546 pruebas; backend lint/formato, 2.338 unitarias y 794 integraciones aprobadas. Chrome con API/PostgreSQL reales: validación, conservación de campos/foto, teclado, 360/1280 y zoom CSS 200 %, alta y duplicado. [Evidencia y límites](evidence/CRF-000054/README.md). Condición CCC sobre tres dígitos documentada como decisión de implementación delegada, pendiente de revisión formal. Cinco commits y push autorizados posteriormente por Pablo; publicación a verificar contra SHA remoto al entregar. Sin PR, integración ni despliegue de CRF54. |
 ## C-09 / CRF-000052 — actualización local del 30 de noviembre de 2026
 
 | Tarea | Responsable | Estado | Evidencia y límites |

@@ -1,3 +1,4 @@
+const { assertBusPlateFormat } = require('../domain/bus-plate');
 const { createBusRegistrationData } = require('../domain/bus-registration');
 const { SeatLayoutError } = require('../domain/custom-seat-layout');
 const { createBusSeatConfiguration } = require('../domain/bus-seat-configuration');
@@ -8,6 +9,7 @@ function createBus({ catalog, persist, newId, layoutRepository }) {
     if (actor?.role !== 'COOPERATIVE_ADMIN' || !actor?.cooperative_id) {
       throw new BusRegistrationForbiddenError();
     }
+    assertBusPlateFormat(input?.plate);
     const data = createBusRegistrationData(input);
     const layouts = await catalog.list();
     let layout = layouts.find(

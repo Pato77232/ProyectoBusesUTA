@@ -207,3 +207,20 @@ test('si la sesión cambia de cooperativa antes de enviar, no envía', async () 
   assert.equal(calls.filter((call) => call.key === 'POST /api/v1/buses').length, 0);
   assert.match(last(events, 'blocked')[1], /La sesión cambió/);
 });
+
+test('C-16 explica el rechazo de placa del servidor sin confirmar el alta ni borrar el formulario', async () => {
+  const { controller, events } = fixture({
+    'POST /api/v1/buses': () => Promise.reject(failure(400, 'BUS_PLATE_INVALID')),
+  });
+  await controller.start();
+  await controller.submit(DATA, PHOTOS);
+  assert.deepEqual(last(events, 'status'), [
+    'status',
+    'Usa tres letras, guion y cuatro dígitos, por ejemplo ABC-1234.',
+    'error',
+  ]);
+  assert.equal(
+    events.some(([name]) => name === 'registered'),
+    false,
+  );
+});
