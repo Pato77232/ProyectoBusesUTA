@@ -1,5 +1,12 @@
 # Estado compartido del proyecto
 
+## CRF-000063 / C-28 — implementación local, 1 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Jerarquía visual de resultados de búsqueda](specs/CRF-000063.md), issue #150 | Shirley, asignada por el CCC | Implementación local en feature/CRF-000063-jerarquia-resultados, creada desde develop 301e63e. Frontend 581/581; ESLint del código de búsqueda aprobado; Prettier aprobado para los archivos JavaScript; smoke real en Chrome a 1280 y 360 px, teclado/foco, enlaces, próximas salidas y texto al 200% aprobados; sin desbordamiento. | Revisión humana pendiente; luego Shirley abre PR hacia develop. No se hizo commit, push ni integración. Prettier no pudo analizar app.css completo por una regla sin cerrar preexistente en la base, .seat-batch-toolbar [data-tone="error"]; se conserva fuera del alcance. Asistencia de Codex. |
+
+
 ## CRF-000051 / C-08 — preparación del 29 de noviembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
