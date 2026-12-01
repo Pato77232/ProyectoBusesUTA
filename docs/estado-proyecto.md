@@ -1070,3 +1070,13 @@ Pablo autorizó resolver conflictos, crear un commit y publicar la rama. Incorpo
 | Tarea | Responsable | Estado | Evidencia y límites |
 |---|---|---|---|
 | [CRF-000054](specs/CRF-000054.md), issue #138 | Pablo | Implementación local completa y verificada; revisión humana pendiente | Rama `feature/CRF-000054-validacion-placa-bus`, base develop `ea34418`. Alta exige ABC-1234; no completa ceros; conserva normalización interna y unicidad. Frontend lint y 546 pruebas; backend lint/formato, 2.338 unitarias y 794 integraciones aprobadas. Chrome con API/PostgreSQL reales: validación, conservación de campos/foto, teclado, 360/1280 y zoom CSS 200 %, alta y duplicado. [Evidencia y límites](evidence/CRF-000054/README.md). Condición CCC sobre tres dígitos documentada como decisión de implementación delegada, pendiente de revisión formal. Cinco commits y push autorizados posteriormente por Pablo; publicación a verificar contra SHA remoto al entregar. Sin PR, integración ni despliegue de CRF54. |
+## C-09 / CRF-000052 — actualización local del 30 de noviembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000052](specs/CRF-000052.md), issue #131 | Pablo | Implementación local completa y verificada; revisión humana pendiente | Rama `feature/CRF-000052-editor-panel-administrador`, base develop `cd13450`. Se conserva el editor administrativo de C-08 y el mapa de venta; C-09 añade guard de identidad, retirada del borrador ante 401/403/cambio de cuenta y bloqueo de refresco/guardado concurrentes. Node 24: lint/frontend/backend y formato backend aprobados; 530 pruebas frontend, 2.314 unitarias y 788 integraciones backend. Chrome con API/PostgreSQL reales: creación/edición, acceso por rol/tenant, pérdida de sesión, mapa de 42 asientos con teclado, 360/1280 y zoom CSS 200 %. Fallo de conexión y 403 de escritura simulados explícitamente. [Evidencia y límites](evidence/CRF-000052/README.md). Cinco commits y publicación autorizados posteriormente por Pablo; push por comprobar contra el SHA remoto al entregar. Sin PR, integración ni despliegue de C-09. |
+
+
+### C-09 / PR #169 — resolución con develop del 30 de noviembre de 2026
+
+Incorporado develop `ea34418` sobre C-09 `e04cbfd` por solicitud de Pablo. Único conflicto: unión de entradas C-09/C-26 en este registro; ambas conservadas. Frontend lint y 540 pruebas aprobadas en Node 24.21.0. Backend y editor/guard idénticos a la versión ya probada; evidencia anterior conservada, sin nuevas ejecuciones backend/Chrome. [Reporte](evidence/CRF-000052/pr169-resolucion-2026-11-30.md). Commit y publicación de resolución en la rama de PR #169; revisión humana e integración hacia develop pendientes.
