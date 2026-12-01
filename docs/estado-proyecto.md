@@ -8,6 +8,16 @@
 
 ## Shirley — CRF-000067, exportación CSV de cooperativas — 1 de diciembre de 2026
 
+**Verificación posterior solicitada por David/CCC:** commit `69c5a66`, PR #173
+dirigida a develop. Backend 2.407 unitarias superadas, integración 820/821;
+frontend 579/579; CSV/permisos específicos 12/12. Lint y formato aprobados.
+Arranque real local y descarga en Chrome comprobados; apertura en Excel bloqueada.
+El fallo de reversión de Reservas pasa aislado en rama y base `301e63e`, sin causa
+determinada en la suite completa. Se detectó texto de fórmula sin neutralizar en
+CSV. Propuesta de revisión: Requiere correcciones, sin decisión registrada en el
+portal ni aprobación humana o integración. [Evidencia y campos del CCC](evidence/CRF-000067/README.md).
+Los resultados y límites que siguen corresponden a verificaciones anteriores.
+
 A-03 aprobada en el portal e identificada en GitHub Issue #158. La implementación
 está en la rama feature/CRF-000067-exportar-cooperativas-csv, basada ahora en
 origin/develop 301e63e. La copia anterior basada en 5bb7777 se conserva como
