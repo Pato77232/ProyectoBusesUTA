@@ -56,3 +56,67 @@ test('migraciones reversibles y reaplicación sin duplicados en PostgreSQL', asy
   expect(migrated.rows.map((row) => row.name)).toEqual(migrationNames);
   expect(new Set(migrated.rows.map((row) => row.name)).size).toBe(migrationNames.length);
 });
+
+test('la migración de frecuencias exige un grupo por cooperativa aunque haya varias frecuencias', async () => {
+  const migrationIndex = migrationNames.findIndex((name) =>
+    name.endsWith('-link-frequencies-to-bus-groups'),
+  );
+  expect(migrationIndex).toBeGreaterThanOrEqual(0);
+  for (const name of migrationNames.slice(migrationIndex).reverse()) {
+    const current = await pool.query('SELECT name FROM pgmigrations ORDER BY name DESC LIMIT 1');
+    expect(current.rows[0].name).toBe(name);
+    runMigration('down');
+  }
+
+  const cooperativeId = randomUUID();
+  const groupId = randomUUID();
+  await pool.query('INSERT INTO cooperatives (id, name, ruc) VALUES ($1, $2, $3)', [
+    cooperativeId,
+    'Cooperativa QA de frecuencias',
+    '1790016919001',
+  ]);
+  await pool.query(
+    `INSERT INTO frequencies (cooperative_id, origin, destination, departure_time, ant_resolution_number)
+     VALUES ($1, 'Ambato', 'Quito', '08:00', 'QA-1'),
+            ($1, 'Ambato', 'Quito', '09:00', 'QA-2')`,
+    [cooperativeId],
+  );
+  async function expectAmbiguous() {
+    const result = execFileSync(
+      process.execPath,
+      [
+        '-e',
+        `require(process.argv[1]).migrate(process.env.DATABASE_URL)
+          .catch((error) => process.stdout.write(error.code + ': ' + error.message))`,
+        path.join(__dirname, '../../scripts/migrate.js'),
+      ],
+      { env: { ...process.env, DATABASE_URL: databaseUrl }, encoding: 'utf8', stdio: 'pipe' },
+    );
+    expect(result).toMatch(/^P0001: .*debe existir exactamente un grupo de buses/);
+    const { rows } = await pool.query('SELECT name FROM pgmigrations ORDER BY name');
+    expect(rows.map(({ name }) => name)).toEqual(migrationNames.slice(0, migrationIndex));
+    const column = await pool.query(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_schema='public' AND table_name='frequencies' AND column_name='bus_group_id'`,
+    );
+    expect(column.rows).toHaveLength(0);
+  }
+  await expectAmbiguous();
+  await pool.query(
+    `INSERT INTO bus_groups (id, cooperative_id, name, category)
+     VALUES ($1, $2, 'Grupo QA', 'CANTONAL'), ($3, $2, 'Otro grupo QA', 'CANTONAL')`,
+    [groupId, cooperativeId, randomUUID()],
+  );
+  await expectAmbiguous();
+  await pool.query('DELETE FROM bus_groups WHERE cooperative_id=$1 AND id<>$2', [
+    cooperativeId,
+    groupId,
+  ]);
+
+  runMigration();
+  const { rows } = await pool.query(
+    'SELECT bus_group_id FROM frequencies WHERE cooperative_id=$1 ORDER BY departure_time',
+    [cooperativeId],
+  );
+  expect(rows).toEqual([{ bus_group_id: groupId }, { bus_group_id: groupId }]);
+});

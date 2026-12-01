@@ -11,7 +11,7 @@ exports.up = (pgm) => {
       FROM frequencies f
       LEFT JOIN bus_groups bg ON bg.cooperative_id = f.cooperative_id
       GROUP BY f.cooperative_id
-      HAVING COUNT(bg.id) <> 1
+      HAVING COUNT(DISTINCT bg.id) <> 1
       LIMIT 1;
       IF invalid_cooperative IS NOT NULL THEN
         RAISE EXCEPTION 'No se puede asociar frecuencias históricas de la cooperativa %: debe existir exactamente un grupo de buses.', invalid_cooperative;
