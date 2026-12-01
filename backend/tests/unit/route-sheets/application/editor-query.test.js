@@ -18,6 +18,7 @@ beforeEach(() => {
     destination: 'Quito',
     departureTime: '07:00',
     antResolutionNumber: 'ANT-QA',
+    busGroupId,
     status: 'ACTIVE',
     stops: [],
   };
@@ -43,7 +44,7 @@ beforeEach(() => {
       })),
     },
     frequencyQueryPort: {
-      findActiveByCooperativeId: jest.fn(async () => [frequency]),
+      findActiveByBusGroupId: jest.fn(async () => [frequency]),
       findWithStops: jest.fn(async () => frequency),
     },
   };
@@ -63,7 +64,7 @@ test('obtiene catálogos públicos después del snapshot y no expone VIN ni foto
 test('incluye frecuencia inactiva referenciada sin inventar que esté activa', async () => {
   snapshot.programming.programming = { requiredServices: [{ frequencyId }] };
   frequency.status = 'INACTIVE';
-  dependencies.frequencyQueryPort.findActiveByCooperativeId.mockResolvedValue([]);
+  dependencies.frequencyQueryPort.findActiveByBusGroupId.mockResolvedValue([]);
   expect((await factory(dependencies)({ routeSheetId, cooperativeId })).frequencies[0].status).toBe(
     'INACTIVE',
   );
@@ -71,6 +72,14 @@ test('incluye frecuencia inactiva referenciada sin inventar que esté activa', a
 test('provider ajeno o sin identidad válida falla cerrado', async () => {
   dependencies.busQueryPort.findByBusGroupId.mockResolvedValue([
     { id: randomUUID(), cooperativeId: randomUUID(), busGroupId, plate: 'TBM-0901', unitNumber: 1 },
+  ]);
+  await expect(factory(dependencies)({ routeSheetId, cooperativeId })).rejects.toMatchObject({
+    code: 'ROUTE_PROGRAMMING_SOURCE_UNAVAILABLE',
+  });
+});
+test('rechaza una frecuencia activa de otro grupo', async () => {
+  dependencies.frequencyQueryPort.findActiveByBusGroupId.mockResolvedValue([
+    { ...frequency, busGroupId: randomUUID() },
   ]);
   await expect(factory(dependencies)({ routeSheetId, cooperativeId })).rejects.toMatchObject({
     code: 'ROUTE_PROGRAMMING_SOURCE_UNAVAILABLE',

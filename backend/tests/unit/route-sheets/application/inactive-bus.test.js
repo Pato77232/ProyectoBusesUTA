@@ -129,7 +129,7 @@ describe('editor de la hoja', () => {
         })),
       },
       frequencyQueryPort: {
-        findActiveByCooperativeId: jest.fn(async () => []),
+        findActiveByBusGroupId: jest.fn(async () => []),
         findWithStops: jest.fn(),
       },
     });

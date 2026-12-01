@@ -1,7 +1,7 @@
 const { createFrequency } = require('../domain/frequency');
-const { FrequencyError } = require('../domain/frequency-error');
+const { FrequencyError, BusGroupNotFoundError } = require('../domain/frequency-error');
 
-function createFrequencyUseCase({ repository }) {
+function createFrequencyUseCase({ repository, busGroupQueries }) {
   return async (input, actor) => {
     if (!actor || actor.role !== 'COOPERATIVE_ADMIN') {
       const error = new FrequencyError('FORBIDDEN');
@@ -14,6 +14,11 @@ function createFrequencyUseCase({ repository }) {
       throw error;
     }
     const frequencyData = createFrequency(input);
+    const busGroup = await busGroupQueries.findById(
+      frequencyData.bus_group_id,
+      actor.cooperative_id,
+    );
+    if (!busGroup) throw new BusGroupNotFoundError();
     return repository.create(actor.cooperative_id, frequencyData);
   };
 }

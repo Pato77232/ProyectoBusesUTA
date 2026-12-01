@@ -30,7 +30,10 @@ function getRouteSheetEditor({
     )
       throw new ProgrammingSourceError();
     const buses = await busQueryPort.findByBusGroupId(sheet.busGroupId, context.cooperativeId);
-    const active = await frequencyQueryPort.findActiveByCooperativeId(context.cooperativeId);
+    const active = await frequencyQueryPort.findActiveByBusGroupId(
+      sheet.busGroupId,
+      context.cooperativeId,
+    );
     if (
       !Array.isArray(buses) ||
       !Array.isArray(active) ||
@@ -44,7 +47,12 @@ function getRouteSheetEditor({
           !Number.isSafeInteger(bus.unitNumber) ||
           bus.unitNumber < 1,
       ) ||
-      active.some((frequency) => !frequency || frequency.cooperativeId !== context.cooperativeId)
+      active.some(
+        (frequency) =>
+          !frequency ||
+          frequency.cooperativeId !== context.cooperativeId ||
+          frequency.busGroupId !== sheet.busGroupId,
+      )
     )
       throw new ProgrammingSourceError();
     buses.forEach((bus) => sourceId(bus.id));
@@ -70,6 +78,7 @@ function getRouteSheetEditor({
         !detail ||
         detail.id !== id ||
         detail.cooperativeId !== context.cooperativeId ||
+        detail.busGroupId !== sheet.busGroupId ||
         !Array.isArray(detail.stops) ||
         !['ACTIVE', 'INACTIVE'].includes(detail.status) ||
         !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(detail.departureTime) ||

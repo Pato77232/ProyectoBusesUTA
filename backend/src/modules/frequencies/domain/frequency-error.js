@@ -42,6 +42,14 @@ class FrequencyNotFoundError extends FrequencyError {
   }
 }
 
+/** El grupo no existe o no pertenece a la cooperativa que administra la frecuencia. */
+class BusGroupNotFoundError extends FrequencyError {
+  constructor() {
+    super('BUS_GROUP_NOT_FOUND');
+    this.name = 'BusGroupNotFoundError';
+  }
+}
+
 /** Datos de entrada inválidos. */
 class FrequencyValidationError extends FrequencyError {
   constructor() {
@@ -57,4 +65,5 @@ module.exports = {
   FrequencySegmentPricesMismatchError,
   FrequencyAlreadyExistsError,
   FrequencyNotFoundError,
+  BusGroupNotFoundError,
 };
