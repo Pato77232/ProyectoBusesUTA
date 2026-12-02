@@ -1,3 +1,72 @@
+/* C-28: jerarquía visual solo para los resultados de búsqueda. */
+.trip-search-card {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.trip-search-route {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  overflow-wrap: anywhere;
+}
+.trip-search-schedule {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-block: 16px;
+  border-block: 1px solid var(--color-border);
+}
+.trip-search-point {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.trip-search-label,
+.trip-search-fare-label {
+  color: var(--color-text);
+  font-weight: 650;
+}
+.trip-search-time {
+  color: var(--color-heading);
+  font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.trip-search-fare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.trip-search-price {
+  color: var(--color-heading);
+  font-size: 1.5rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.trip-search-supporting {
+  display: grid;
+  gap: 4px;
+}
+.trip-search-operator,
+.trip-search-duration,
+.trip-search-fare-note {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.trip-search-card .btn-primary {
+  justify-self: start;
+}
+
+@media (max-width: 575.98px) {
+  .trip-search-schedule {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
 /* FRONT-01 T1: tokens y decisiones en frontend/DESIGN.md. */
 @font-face {
   font-family: 'Plus Jakarta Sans';
@@ -646,6 +715,10 @@ p {
   display: grid;
   gap: 20px;
 }
+/* CRF-000022: como en la boletería, el piso no ensancha la página en móvil; se desplaza por dentro. */
+.booking-page .booking-seat-map > * {
+  min-width: 0;
+}
 .booking-page .booking-deck-title {
   margin: 0 0 8px;
   font-size: 0.9375rem;
@@ -665,6 +738,17 @@ p {
 .booking-page .booking-seat[data-category='VIP'] {
   border-width: 2px;
   border-color: var(--color-text);
+}
+/* CRF-000022: franja con el color de la categoría; el nombre va siempre en el asiento. */
+.booking-page .booking-seat[data-seat-type] {
+  border-top: 6px solid var(--seat-type-color, var(--color-text));
+}
+.booking-page .seat-category-legend {
+  margin-top: 8px;
+}
+.booking-page .seat-category-item {
+  display: inline-flex;
+  align-items: center;
 }
 .booking-page .booking-seat {
   min-height: 74px;
