@@ -24,6 +24,10 @@ export function createBookingsApi(fetchImpl) {
     session() {
       return send("/api/v1/auth/me");
     },
+    // CRF-000023: datos de la cuenta para «Usar mis datos».
+    profile() {
+      return send("/api/v1/auth/profile");
+    },
     availability(context) {
       const query = new URLSearchParams(context);
       return send("/api/v1/bookings/availability?" + query);

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#202020" />
+    <title>Mi perfil · transViaje</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="/assets/vendor/bootstrap-5.3.8/bootstrap.min.css"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+    />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div
+        class="container d-flex align-items-center justify-content-between gap-3"
+      >
+        <a class="brand" href="/" aria-label="transViaje, inicio">
+          <span class="brand-logo-frame" aria-hidden="true">
+            <img
+              class="brand-logo"
+              src="/assets/brand/logo-transviaje.png"
+              alt=""
+              width="1600"
+              height="1446"
+            />
+          </span>
+        </a>
+        <a class="btn btn-outline-dark" href="/pages/mi-cuenta.html"
+          >Mi cuenta</a
+        >
+      </div>
+    </header>
+    <main id="contenido" class="container py-4 profile-page" tabindex="-1">
+      <p class="eyebrow">MI CUENTA</p>
+      <h1>Mis datos</h1>
+      <p id="profile-email" class="text-secondary"></p>
+      <p
+        id="profile-status"
+        class="form-status"
+        role="status"
+        aria-live="polite"
+        data-tone="info"
+        tabindex="-1"
+      >
+        Cargando tus datos…
+      </p>
+      <a id="profile-login" href="/pages/login.html" hidden
+        >Ir al inicio de sesión</a
+      >
+      <form id="profile-form" novalidate hidden>
+        <fieldset class="booking-panel mb-4">
+          <legend class="h4">1. Datos personales</legend>
+          <p class="form-text mt-0">
+            Obligatorios. Con ellos llenas un pasajero con «Usar mis datos» al
+            comprar.
+          </p>
+          <div class="booking-field-grid">
+            <div class="booking-field">
+              <label for="profile-fullName">Nombre completo</label>
+              <input
+                id="profile-fullName"
+                class="form-control"
+                type="text"
+                autocomplete="name"
+                maxlength="120"
+                required
+              />
+            </div>
+            <div class="booking-field">
+              <label for="profile-identificationNumber">Cédula</label>
+              <input
+                id="profile-identificationNumber"
+                class="form-control"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                autocomplete="off"
+                aria-describedby="profile-identification-help"
+                required
+              />
+              <p id="profile-identification-help" class="form-text">
+                Identifica tu cuenta: una vez guardada no se puede cambiar.
+              </p>
+            </div>
+            <div class="booking-field">
+              <label for="profile-birthDate">Fecha de nacimiento</label>
+              <input
+                id="profile-birthDate"
+                class="form-control"
+                type="date"
+                autocomplete="bday"
+                aria-describedby="profile-birth-help"
+                required
+              />
+              <p id="profile-birth-help" class="form-text">
+                Debes tener 18 años o más.
+              </p>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset id="profile-billing" class="booking-panel mb-4">
+          <legend class="h4">2. Datos de facturación</legend>
+          <p class="form-text mt-0">
+            Opcionales. Se guardan para tus próximas compras: completa todos o
+            deja todos vacíos.
+          </p>
+          <button
+            id="profile-billing-copy"
+            class="btn btn-outline-dark btn-sm mb-3"
+            type="button"
+          >
+            Usar mis datos personales
+          </button>
+          <div class="booking-field-grid">
+            <div class="booking-field">
+              <label for="profile-billing-identification">Cédula o RUC</label>
+              <input
+                id="profile-billing-identification"
+                class="form-control"
+                type="text"
+                inputmode="numeric"
+                maxlength="13"
+                autocomplete="off"
+              />
+            </div>
+            <div class="booking-field">
+              <label for="profile-billing-name">Nombre o razón social</label>
+              <input
+                id="profile-billing-name"
+                class="form-control"
+                type="text"
+                autocomplete="organization"
+                maxlength="150"
+              />
+            </div>
+            <div class="booking-field">
+              <label for="profile-billing-address">Dirección</label>
+              <input
+                id="profile-billing-address"
+                class="form-control"
+                type="text"
+                autocomplete="street-address"
+                maxlength="200"
+              />
+            </div>
+            <div class="booking-field">
+              <label for="profile-billing-phone">Teléfono</label>
+              <input
+                id="profile-billing-phone"
+                class="form-control"
+                type="tel"
+                autocomplete="tel"
+                maxlength="20"
+              />
+            </div>
+            <div class="booking-field">
+              <label for="profile-billing-email">Correo de facturación</label>
+              <input
+                id="profile-billing-email"
+                class="form-control"
+                type="email"
+                autocomplete="email"
+                maxlength="254"
+              />
+            </div>
+          </div>
+        </fieldset>
+        <div class="d-flex flex-wrap gap-2">
+          <button id="profile-save" class="btn btn-dark" type="submit">
+            Guardar mis datos
+          </button>
+          <a id="profile-continue" class="btn btn-outline-dark" hidden
+            >Continuar</a
+          >
+        </div>
+      </form>
+      <noscript><p>Activa JavaScript para ver tus datos.</p></noscript>
+    </main>
+    <script type="module" src="/src/auth/profile-page.js"></script>
+  </body>
+</html>

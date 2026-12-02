@@ -125,7 +125,7 @@ beforeEach(async () => {
   await pool.query(
     `TRUNCATE booking_guest_access_tokens, booking_proof_receipt_results, booking_seat_allocations,
       bookings, booking_trip_locks, payment_proof_notification_outbox, payment_proofs,
-      auth_sessions, users`,
+      auth_sessions, customer_profiles, users`,
   );
   const ruc = randomUUID().replace(/\D/g, '').slice(0, 13).padStart(13, '7');
   cooperativeId = (
