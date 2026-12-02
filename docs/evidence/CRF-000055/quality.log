@@ -1,0 +1,15 @@
+
+> busesuta-backend@0.2.1 lint
+> eslint .
+
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> busesuta-backend@0.2.1 format:check
+> prettier --check "src/**/*.js" "scripts/**/*.js" "migrations/**/*.js"
+
+Checking formatting...
+All matched files use Prettier code style!
