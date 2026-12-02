@@ -99,6 +99,10 @@ function createFleetModule({ pool, auth, env = process.env }) {
     },
     seatQueries: { listByBus: listBusSeats({ repository: busRepository }) },
     busPhotoQueries: createPublicBusPhotos({ repository: busRepository, storage }),
+    // CRF-000064: lectura pública del detalle del bus para la búsqueda.
+    publicBusQueries: {
+      findPublicDetails: (owner) => busRepository.findPublicDetails(owner),
+    },
   };
 }
 

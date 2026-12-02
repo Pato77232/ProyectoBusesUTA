@@ -189,7 +189,7 @@ export function createFrequencyController({ client, view }) {
         Array.isArray(data[key]) ? [...data[key]] : data[key],
       ]),
     );
-    for (const key of ['origin_canton_code', 'destination_canton_code']) {
+    for (const key of ['origin_canton_code', 'destination_canton_code', 'stop_canton_codes']) {
       if (data[key] !== undefined) request[key] = data[key];
     }
     if (data.arrival_time !== undefined) {

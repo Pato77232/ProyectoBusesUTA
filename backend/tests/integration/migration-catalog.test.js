@@ -501,6 +501,14 @@ async function expectBookingIdType(pool, expected) {
   expect(rows.every((row) => row.data_type === expected)).toBe(true);
 }
 function comparableRows(table, rows, data) {
+  if (table === 'frequency_stops')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      if ('canton_code' in value && value.place === 'Latacunga')
+        expect(value.canton_code).toBe('0501');
+      delete value.canton_code;
+      return { row: JSON.stringify(value) };
+    });
   // CRF-000041: el horario nuevo queda pendiente explícitamente en datos históricos.
   if (table === 'frequencies')
     return rows.map(({ row }) => {

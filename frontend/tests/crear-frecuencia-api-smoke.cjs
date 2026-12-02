@@ -41,10 +41,40 @@ async function fill(browser, hour = '00:00', stops = false) {
       canton.dispatchEvent(new Event('change'));
     }
   `);
-  if (stops)
-    await browser.evaluate(
-      `(() => {document.querySelector('#has-stops').click();const stop=document.querySelector('#stop-list input:not([type=time])');stop.value='Latacunga';stop.dispatchEvent(new Event('input',{bubbles:true}));for(const [input,time] of Array.from(document.querySelectorAll('#stop-list input[type=time]')).map((node,index)=>[node,['08:00','08:15'][index]])){input.value=time;input.dispatchEvent(new Event('input',{bubbles:true}));}})()`,
-    );
+  if (stops) {
+    const failure = await browser.evaluate(`(() => { try {
+      document.querySelector('#has-stops').click();
+      document.querySelector('#add-stop').click();
+      for (const [id, provinceCode, cantonCode, query] of [
+        ['stop-1', '05', '0501', 'lata'],
+        ['stop-2', '06', '0601', 'rio'],
+      ]) {
+        const province = document.getElementById(id + '-province');
+        const canton = document.getElementById(id + '-canton');
+        province.value = provinceCode;
+        province.dispatchEvent(new Event('change'));
+        const search = canton.previousElementSibling;
+        search.value = query;
+        search.dispatchEvent(new Event('input'));
+        canton.value = cantonCode;
+        canton.dispatchEvent(new Event('change'));
+        if (canton.value !== cantonCode) throw new Error('La parada no se pudo seleccionar');
+      }
+      document.querySelector('[aria-label="Subir parada 2"]').click();
+      const row = document.querySelector('#stop-list li');
+      if (row.querySelector('select[id$="-canton"]').value !== '0601')
+        throw new Error('La parada no conservó su selección al moverla');
+      row.querySelector('[aria-label="Quitar parada 1"]').click();
+      const canton = document.querySelector('#stop-list li select[id$="-canton"]');
+      if (canton.value !== '0501') throw new Error('La parada restante perdió su selección');
+      document.querySelectorAll('#stop-list input[type=time]').forEach((input, index) => {
+        input.value = ['08:00', '08:15'][index];
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      return null;
+    } catch (error) { return error.message; } })()`);
+    assert.equal(failure, null);
+  }
   await browser.evaluate(
     `document.querySelectorAll('#price-list input').forEach((node,index)=>{node.value=String(index+2);node.dispatchEvent(new Event('input',{bubbles:true}));})`,
   );
@@ -191,7 +221,11 @@ async function main() {
     await open();
     await ready(browser);
     assert.equal(await browser.evaluate(`document.querySelector('#stop-fields').hidden`), true);
-    await browser.evaluate(`(() => {document.querySelector('#has-stops').click(); const stop=document.querySelector('#stop-1');stop.value='Latacunga';stop.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#has-stops').click();})()`);
+    await browser.evaluate(`document.querySelector('#has-stops').click()`);
+    assert.equal(await browser.evaluate(`document.querySelector('#stop-fields').hidden`), false);
+    assert.equal(await browser.evaluate(`!!document.querySelector('#stop-1-canton')`), true);
+    await browser.evaluate(`document.querySelector('#has-stops').click()`);
+    assert.equal(await browser.evaluate(`document.querySelector('#stop-fields').hidden`), true);
     assert.equal(await browser.evaluate(`document.querySelectorAll('#stop-list li').length`), 0);
     await fill(browser);
     await browser.evaluate(`document.querySelector('#bus_group_id').value='';`);
@@ -246,6 +280,7 @@ async function main() {
       await api(browser, '/api/v1/frequencies')
     ).data.frequencies.find((row) => row.departure_time === '07:00');
     assert.deepEqual(withStops.stops, ['Latacunga']);
+    assert.deepEqual(withStops.stop_canton_codes, ['0501']);
     assert.equal(withStops.schedule.arrivalTime, '10:00');
     assert.deepEqual(withStops.schedule.points[1], { position: 1, arrivalMinutes: 480, departureMinutes: 495 });
     assert.deepEqual(withStops.segment_prices, [2, 3]);
