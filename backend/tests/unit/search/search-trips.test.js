@@ -19,11 +19,14 @@ const trip = {
 test('enriquece por API pública y proyecta solo información pública', async () => {
   const tripSearch = { find: jest.fn().mockResolvedValue({ trips: [trip], truncated: false }) };
   const cooperativeQueries = {
-    findByIds: jest
-      .fn()
-      .mockResolvedValue([
-        { id: cooperativeId, name: 'Cooperativa QA', email: 'private@example.ec' },
-      ]),
+    findByIds: jest.fn().mockResolvedValue([
+      {
+        id: cooperativeId,
+        name: 'Cooperativa QA',
+        status: 'ACTIVE',
+        email: 'private@example.ec',
+      },
+    ]),
   };
   const result = await searchTrips({ tripSearch, cooperativeQueries })(query);
   expect(result.trips[0]).toMatchObject({
@@ -34,6 +37,25 @@ test('enriquece por API pública y proyecta solo información pública', async (
   expect(JSON.stringify(result)).not.toContain('secret');
   expect(JSON.stringify(result)).not.toContain('private@example.ec');
   expect(cooperativeQueries.findByIds).toHaveBeenCalledWith([cooperativeId]);
+});
+test('oculta viajes de cooperativas inactivas y conserva los de cooperativas activas', async () => {
+  const inactiveId = randomUUID();
+  const tripSearch = {
+    find: jest.fn().mockResolvedValue({
+      trips: [trip, { ...trip, tripId: randomUUID(), cooperativeId: inactiveId }],
+      truncated: false,
+    }),
+  };
+  const cooperativeQueries = {
+    findByIds: jest.fn().mockResolvedValue([
+      { id: cooperativeId, name: 'Activa', status: 'ACTIVE' },
+      { id: inactiveId, name: 'Inactiva', status: 'INACTIVE' },
+    ]),
+  };
+  await expect(searchTrips({ tripSearch, cooperativeQueries })(query)).resolves.toMatchObject({
+    trips: [{ cooperativeId, cooperativeName: 'Activa' }],
+    truncated: false,
+  });
 });
 test.each([
   { ...query, date: '2030-02-30' },

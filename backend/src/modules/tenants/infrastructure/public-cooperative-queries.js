@@ -10,7 +10,7 @@ module.exports = ({ pool }) =>
         throw new TypeError('Identificadores de cooperativas inválidos.');
       if (!ids.length) return [];
       const { rows } = await pool.query(
-        'SELECT id,name FROM cooperatives WHERE id=ANY($1::uuid[])',
+        'SELECT id,name,status FROM cooperatives WHERE id=ANY($1::uuid[])',
         [ids],
       );
       return rows;

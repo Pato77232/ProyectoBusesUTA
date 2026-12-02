@@ -93,8 +93,16 @@ async function preparedSheet(
   } else
     for (const v of data.frequencies)
       await pool.query(
-        'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
-        [v.id, data.cooperativeId, v.origin, v.destination, v.departureTime, v.antResolutionNumber],
+        'INSERT INTO frequencies(id,cooperative_id,bus_group_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6,$7)',
+        [
+          v.id,
+          data.cooperativeId,
+          data.busGroupId,
+          v.origin,
+          v.destination,
+          v.departureTime,
+          v.antResolutionNumber,
+        ],
       );
   const created = await client.request('/api/v1/route-sheets', 'POST', {
     busGroupId: data.busGroupId,
@@ -259,8 +267,8 @@ test('consultas paralelas liberan su snapshot antes de consultar otros módulos'
 test('búsqueda nocturna usa la fecha local de cada embarque y su tarifa explícita', async () => {
   const frequencyId = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA')",
-    [frequencyId, owner.cooperativeId],
+    "INSERT INTO frequencies(id,cooperative_id,bus_group_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA')",
+    [frequencyId, owner.cooperativeId, owner.busGroupId],
   );
   await pool.query(
     "INSERT INTO frequency_stops(frequency_id,position,place) VALUES($1,0,'Salcedo')",
@@ -378,6 +386,12 @@ test('búsqueda nocturna usa la fecha local de cada embarque y su tarifa explíc
       }),
     ],
   });
+  await pool.query("UPDATE cooperatives SET status='INACTIVE' WHERE id=$1", [owner.cooperativeId]);
+  expect(await search('2030-01-01', 'Ambato')).toEqual(empty);
+  await pool.query("UPDATE cooperatives SET status='ACTIVE' WHERE id=$1", [owner.cooperativeId]);
+  expect(await search('2030-01-01', 'Ambato')).toMatchObject({
+    trips: [expect.objectContaining({ tripId })],
+  });
   expect(await Promise.all(TABLES.map(count))).toEqual(before);
   await pool.query("UPDATE frequencies SET status='INACTIVE' WHERE id=$1", [frequencyId]);
   expect(await search('2030-01-02')).toEqual(empty);
@@ -386,8 +400,8 @@ test('búsqueda nocturna usa la fecha local de cada embarque y su tarifa explíc
 test('SEARCH-02: próximas salidas listan el recorrido completo por fecha y cooperativa', async () => {
   const frequencyId = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA')",
-    [frequencyId, owner.cooperativeId],
+    "INSERT INTO frequencies(id,cooperative_id,bus_group_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA')",
+    [frequencyId, owner.cooperativeId, owner.busGroupId],
   );
   await pool.query(
     "INSERT INTO frequency_stops(frequency_id,position,place) VALUES($1,0,'Salcedo')",
@@ -500,6 +514,10 @@ test('SEARCH-02: próximas salidas listan el recorrido completo por fecha y coop
   expect((await upcoming()).body.trips).toEqual([]);
   expect((await upcoming('?date=2030-02-30')).status).toBe(400);
   expect((await upcoming('?origin=Ambato')).status).toBe(400);
+  await pool.query("UPDATE cooperatives SET status='INACTIVE' WHERE id=$1", [owner.cooperativeId]);
+  expect((await upcoming('?date=2030-01-01')).body.trips).toEqual([]);
+  await pool.query("UPDATE cooperatives SET status='ACTIVE' WHERE id=$1", [owner.cooperativeId]);
+  expect((await upcoming('?date=2030-01-01')).body.trips).toHaveLength(1);
   await pool.query("UPDATE frequencies SET status='INACTIVE' WHERE id=$1", [frequencyId]);
   expect((await upcoming('?date=2030-01-01')).body.trips).toEqual([]);
 });
