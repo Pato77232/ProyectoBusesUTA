@@ -43,11 +43,12 @@ async function fill(browser, hour = '00:00', stops = false) {
   `);
   if (stops) {
     const failure = await browser.evaluate(`(() => { try {
+      document.querySelector('#has-stops').click();
+      document.querySelector('#add-stop').click();
       for (const [id, provinceCode, cantonCode, query] of [
         ['stop-1', '05', '0501', 'lata'],
         ['stop-2', '06', '0601', 'rio'],
       ]) {
-        document.querySelector('#add-stop').click();
         const province = document.getElementById(id + '-province');
         const canton = document.getElementById(id + '-canton');
         province.value = provinceCode;
@@ -219,6 +220,13 @@ async function main() {
     await login('adminA');
     await open();
     await ready(browser);
+    assert.equal(await browser.evaluate(`document.querySelector('#stop-fields').hidden`), true);
+    await browser.evaluate(`document.querySelector('#has-stops').click()`);
+    assert.equal(await browser.evaluate(`document.querySelector('#stop-fields').hidden`), false);
+    assert.equal(await browser.evaluate(`!!document.querySelector('#stop-1-canton')`), true);
+    await browser.evaluate(`document.querySelector('#has-stops').click()`);
+    assert.equal(await browser.evaluate(`document.querySelector('#stop-fields').hidden`), true);
+    assert.equal(await browser.evaluate(`document.querySelectorAll('#stop-list li').length`), 0);
     await fill(browser);
     await browser.evaluate(`document.querySelector('#bus_group_id').value='';`);
     await submit(browser);
@@ -253,6 +261,8 @@ async function main() {
     assert.equal(first.origin_canton_code, '1801');
     assert.equal(first.destination_canton_code, '1701');
     assert.equal(first.departure_time, '00:00');
+    assert.deepEqual(first.stops, []);
+    assert.equal(first.schedule.points.length, 2);
     assert.equal(first.schedule.arrivalTime, '03:00');
     assert.equal(first.cooperative_id, cooperativeIds[0]);
     assert.deepEqual(first.segment_prices, [2]);

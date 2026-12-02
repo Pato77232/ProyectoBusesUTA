@@ -21,6 +21,11 @@ let apiCalls = 0;
 async function serve(request, response) {
   try {
     const { pathname } = new URL(request.url, 'http://localhost');
+    if (pathname === '/') {
+      response.writeHead(200, { 'Content-Type': 'text/html' });
+      response.end('<!doctype html><title>Prueba del formulario</title>');
+      return;
+    }
     // Preparación autorizada: conservar el widget local de sección 1, sin API.
     if (pathname === '/qa/frequency-local.js') {
       response.writeHead(200, { 'Content-Type': 'text/javascript' });
@@ -115,12 +120,7 @@ async function initial(browser, origin) {
     await browser.evaluate(`document.querySelector('#status').value`),
     'ACTIVE',
   );
-  assert.equal(
-    await browser.evaluate(
-      `document.querySelectorAll('input:not([type=hidden]),select').length`,
-    ),
-    6,
-  );
+  assert.equal(await browser.evaluate(`document.querySelector('#has-stops').checked`), false);
   assert.equal(
     await browser.evaluate(
       `Array.from(document.querySelectorAll('input,select')).every(node=>document.querySelector('label[for="'+node.id+'"]'))`,
@@ -158,6 +158,15 @@ async function errors(browser, origin) {
 }
 async function direct(browser, origin) {
   await load(browser, origin);
+  assert.equal(await browser.evaluate(`document.querySelector('#stop-fields').hidden`), true);
+  await click(browser, '#has-stops');
+  assert.equal(await browser.evaluate(`document.querySelector('#stop-fields').hidden`), false);
+  assert.equal(await browser.evaluate(`document.querySelectorAll('#stop-list li').length`), 1);
+  await set(browser, 'stop-1', 'Latacunga');
+  await click(browser, '#has-stops');
+  assert.equal(await browser.evaluate(`document.querySelector('#stop-fields').hidden`), true);
+  assert.equal(await browser.evaluate(`document.querySelectorAll('#stop-list li').length`), 0);
+  assert.equal(await browser.evaluate(`document.querySelectorAll('#price-list input').length`), 1);
   for (const [id, value] of Object.entries({
     origin: 'Ambato',
     destination: 'Quito',
@@ -189,9 +198,7 @@ async function stops(browser, origin) {
   await load(browser, origin);
   await set(browser, 'origin', 'Ambato');
   await set(browser, 'destination', 'Quito');
-  await browser.evaluate(`document.querySelector('#add-stop').focus()`);
-  await key(browser, 'Enter');
-  assert.equal(await browser.evaluate('document.activeElement.id'), 'stop-1');
+  await click(browser, '#has-stops');
   await set(browser, 'stop-1', 'Latacunga');
   await click(browser, '#add-stop');
   await set(browser, 'stop-2', 'Machachi');
@@ -226,7 +233,7 @@ async function duplicateAndText(browser, origin) {
   await load(browser, origin);
   await set(browser, 'origin', 'Ambato');
   await set(browser, 'destination', 'Quito');
-  await click(browser, '#add-stop');
+  await click(browser, '#has-stops');
   await set(browser, 'stop-1', ' AMBATO ');
   await click(browser, 'button[type=submit]');
   assert.equal(

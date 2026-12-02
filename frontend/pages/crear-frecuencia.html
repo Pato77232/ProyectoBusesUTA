@@ -149,15 +149,22 @@
           </section>
           <section class="form-card" aria-labelledby="stops-title">
             <h2 id="stops-title">Paradas intermedias</h2>
-            <p id="stops-hint">
-              Puedes buscar cada parada por provincia y cantón. Ordénalas según
-              el recorrido. Si no agregas paradas, la frecuencia es directa.
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="has-stops"
+                aria-controls="stop-fields" aria-describedby="stops-mode-hint" />
+              <label class="form-check-label" for="has-stops">Tiene paradas intermedias</label>
+            </div>
+            <p id="stops-mode-hint" class="field-hint">
+              Al desmarcar la casilla se eliminan las paradas y se vuelve al tramo directo.
             </p>
-            <ol id="stop-list" class="frequency-stop-list"></ol>
-            <button type="button" id="add-stop" class="btn btn-outline-dark">
-              Añadir parada
-            </button>
-            <p id="stop-status" role="status" class="field-hint"></p>
+            <div id="stop-fields" hidden>
+              <p id="stops-hint">Busca cada parada por provincia y cantón. Ordena las paradas según el recorrido.</p>
+              <ol id="stop-list" class="frequency-stop-list"></ol>
+              <button type="button" id="add-stop" class="btn btn-outline-dark">
+                Añadir parada
+              </button>
+              <p id="stop-status" role="status" class="field-hint"></p>
+            </div>
           </section>
           <section class="form-card" aria-labelledby="prices-title">
             <h2 id="prices-title">
