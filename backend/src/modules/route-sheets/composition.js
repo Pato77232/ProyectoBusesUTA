@@ -14,6 +14,8 @@ const assertLegacyFactory = require('./application/use-cases/assert-legacy-progr
 const legacyProgrammingPool = require('./infrastructure/legacy-programming-pool');
 const createTripQueries = require('./application/create-trip-queries');
 const PgTripQueryRepository = require('./infrastructure/repositories/pg-commercial-trip-query-repository');
+const replaceBusFactory = require('./application/use-cases/replace-route-sheet-bus.use-case');
+const PgBusReplacementRepository = require('./infrastructure/repositories/pg-route-sheet-bus-replacement-repository');
 
 const createRouteSheetUseCaseFactory = require('./application/use-cases/create-route-sheet.use-case');
 const getRouteSheetByDateAndGroupUseCaseFactory = require('./application/use-cases/get-route-sheet-by-date-and-group.use-case');
@@ -178,6 +180,11 @@ function createRouteSheetsModule({
       generateAutomaticCyclesUseCase,
       getRouteSheetModificationLogsUseCase,
       getRouteSheetPurchaseWindowUseCase,
+      replaceBusUseCase: replaceBusFactory({
+        replacementRepository: new PgBusReplacementRepository(pool, { occupancyQueries }),
+        busQueryPort,
+        seatQueryPort: seatQueries,
+      }),
     }),
   };
 }
