@@ -6,6 +6,8 @@ const HEADERS = [
   'Dirección',
   'Fecha de registro',
 ];
+const CSV_DELIMITER = ';';
+const TEXT_COLUMN_INDICES = new Set([1, 3]);
 
 function formatValue(value) {
   if (value === null || value === undefined) return '';
@@ -13,9 +15,11 @@ function formatValue(value) {
   return String(value);
 }
 
-function escapeField(value) {
+function escapeField(value, preserveAsText = false) {
   const text = formatValue(value);
-  const safeText = /^[\s\uFEFF]*[=+\-@]/u.test(text) ? "'" + text : text;
+  const requiresTextMarker = preserveAsText && text.length > 0;
+  const requiresFormulaMarker = /^[\s\uFEFF]*[=+\-@]/u.test(text);
+  const safeText = requiresTextMarker || requiresFormulaMarker ? "'" + text : text;
   return '"' + safeText.replace(/"/gu, '""') + '"';
 }
 
@@ -31,7 +35,15 @@ function createCooperativesCsv(cooperatives) {
       cooperative.created_at,
     ]),
   ];
-  return `\uFEFF${rows.map((row) => row.map(escapeField).join(',')).join('\r\n')}\r\n`;
+  return `\uFEFF${rows
+    .map((row, rowIndex) =>
+      row
+        .map((value, columnIndex) =>
+          escapeField(value, rowIndex > 0 && TEXT_COLUMN_INDICES.has(columnIndex)),
+        )
+        .join(CSV_DELIMITER),
+    )
+    .join('\r\n')}\r\n`;
 }
 
 module.exports = createCooperativesCsv;

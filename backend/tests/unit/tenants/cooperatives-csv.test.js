@@ -13,8 +13,8 @@ test('genera encabezados UTF-8 y filas CSV con caracteres especiales escapados',
   ]);
 
   expect(csv).toBe(
-    '\uFEFF"Nombre","RUC","Correo electrónico","Teléfono","Dirección","Fecha de registro"\r\n' +
-      '"Águila, ""Express""","0012345678901","contacto@example.ec","","Calle 1,\r\nAmbato","2026-11-30T12:00:00.000Z"\r\n',
+    '\uFEFF"Nombre";"RUC";"Correo electrónico";"Teléfono";"Dirección";"Fecha de registro"\r\n' +
+      '"Águila, ""Express""";"\'0012345678901";"contacto@example.ec";"";"Calle 1,\r\nAmbato";"2026-11-30T12:00:00.000Z"\r\n',
   );
 });
 
@@ -38,6 +38,6 @@ test('neutraliza prefijos que una hoja de cálculo puede interpretar como fórmu
 });
 test('un catálogo vacío conserva el encabezado y el terminador de fila', () => {
   expect(createCooperativesCsv([])).toBe(
-    '\uFEFF"Nombre","RUC","Correo electrónico","Teléfono","Dirección","Fecha de registro"\r\n',
+    '\uFEFF"Nombre";"RUC";"Correo electrónico";"Teléfono";"Dirección";"Fecha de registro"\r\n',
   );
 });

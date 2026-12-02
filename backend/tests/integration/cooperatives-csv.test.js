@@ -124,8 +124,8 @@ test('SYSTEM_ADMIN descarga CSV con los seis campos y celdas especiales escapada
 
   const csv = Buffer.from(await response.arrayBuffer()).toString('utf8');
   expect(csv).toBe(
-    '\uFEFF"Nombre","RUC","Correo electrónico","Teléfono","Dirección","Fecha de registro"\r\n' +
-      '"Águila, ""Express""","0011111111111","contacto@example.ec","0999999999","Calle 1,\r\nAmbato","' +
+    '\uFEFF"Nombre";"RUC";"Correo electrónico";"Teléfono";"Dirección";"Fecha de registro"\r\n' +
+      '"Águila, ""Express""";"\'0011111111111";"contacto@example.ec";"\'0999999999";"Calle 1,\r\nAmbato";"' +
       exportedCooperative.created_at.toISOString() +
       '"\r\n',
   );
