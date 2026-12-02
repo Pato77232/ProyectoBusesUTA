@@ -13,8 +13,8 @@ test('catálogo explícito conserva la cadena de develop, Pagos, protección, re
   // CRF-000053: conserva la cadena y agrega frecuencias (develop) y catálogos.
   // C-17 (develop) agrega lugares y cantones; CRF-000059, el estado; CRF-000060, el perfil;
   // CRF-000049 (hotfix de main), los reemplazos de bus; CRF-000023, el perfil del cliente;
-  // CRF-000066, el logo anterior de la cooperativa.
-  expect(activeNames).toHaveLength(52);
+  // CRF-000046, las paradas por cantón; CRF-000066, el logo anterior de la cooperativa.
+  expect(activeNames).toHaveLength(53);
   expect(activeNames[42]).toBe('1794420000000-link-frequencies-to-bus-groups');
   expect(activeNames[43]).toBe('1794430000000-bus-catalogs');
   expect(activeNames[44]).toBe('1794430000000-daily-route-rotation');
@@ -23,7 +23,8 @@ test('catálogo explícito conserva la cadena de develop, Pagos, protección, re
   expect(activeNames[47]).toBe('1794450000000-cooperative-status');
   expect(activeNames[48]).toBe('1794460000000-cooperative-profile');
   expect(activeNames[50]).toBe('1794520000000-customer-profiles');
-  expect(activeNames[51]).toBe('1794530000000-cooperative-previous-logos');
+  expect(activeNames[51]).toBe('1794530000000-link-frequency-stops-to-cantons');
+  expect(activeNames[52]).toBe('1794540000000-cooperative-previous-logos');
   expect(activeNames[40]).toBe('1794400000000-custom-seat-layouts');
   expect(activeNames[16]).toBe('1793730000000-commercial-trips');
   expect(activeNames[17]).toBe('1793740000000-allow-vip-bus-seats');
@@ -144,6 +145,7 @@ test('la actualización desde develop conserva sus 34 migraciones como prefijo e
     '1794460000000-cooperative-profile',
     '1794500000000-route-sheet-bus-replacements',
     '1794520000000-customer-profiles',
-    '1794530000000-cooperative-previous-logos',
+    '1794530000000-link-frequency-stops-to-cantons',
+    '1794540000000-cooperative-previous-logos',
   ]);
 });
