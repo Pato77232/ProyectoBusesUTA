@@ -1,6 +1,7 @@
 const PgBusRepository = require('../../../src/modules/fleet/infrastructure/pg-bus.repository');
 const { assertTestDatabase } = require('../../../scripts/test-database');
 const { runMigration, testPool } = require('../../helpers/database');
+const { rollbackThrough } = require('../../helpers/migration-target');
 const { busRequest, fleetFixtures } = require('../../helpers/fleet-bus');
 
 const TARGET = '1793440000000-register-buses';
@@ -27,10 +28,7 @@ test('revierte por nombre objetivo, conserva cooperativas/grupos y reaplica sin 
   const applied = (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC')).rows;
   expect(applied.map((entry) => entry.name)).toContain(TARGET);
   try {
-    for (const { name } of applied) {
-      runMigration('down');
-      if (name === TARGET) break;
-    }
+    await rollbackThrough(pool, TARGET);
     const gone = (
       await pool.query(
         "SELECT to_regclass('buses') AS buses, to_regclass('bus_seats') AS seats, to_regclass('bus_photos') AS photos",
@@ -218,6 +216,7 @@ test('no hay claves foráneas hacia tablas de reservas/viajes nuevas', async () 
     WHERE c.contype='f' AND c.conrelid IN ('buses'::regclass,'bus_seats'::regclass,'bus_photos'::regclass)`)
   ).rows;
   expect(new Set(references.map((entry) => entry.target))).toEqual(
-    new Set(['cooperatives', 'bus_groups', 'buses']),
+    // CRF-000053: referencia al catálogo propio de Fleet; ninguna a Reservas/viajes.
+    new Set(['cooperatives', 'bus_groups', 'buses', 'bus_catalog_entries']),
   );
 });

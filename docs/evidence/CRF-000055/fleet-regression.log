@@ -1,0 +1,24 @@
+
+> busesuta-backend@0.2.1 test:integration
+> cross-env NODE_ENV=test jest tests/integration --runInBand --runTestsByPath tests/integration/fleet/demo-fleet.test.js tests/integration/fleet/bus.http.test.js tests/integration/fleet/bus-group.http.test.js tests/integration/fleet/custom-seat-layout.http.test.js tests/integration/fleet/bus.repository.test.js
+
+{"level":30,"time":1796165152629,"pid":27,"hostname":"9438c4ace43f","port":44127,"msg":"Servidor iniciado"}
+{"level":50,"time":1796165155048,"pid":27,"hostname":"9438c4ace43f","errorType":"Error","msg":"Error no controlado"}
+PASS tests/integration/fleet/bus.http.test.js (6.765 s)
+{"level":30,"time":1796165156390,"pid":27,"hostname":"9438c4ace43f","port":42353,"msg":"Servidor iniciado"}
+PASS tests/integration/fleet/demo-fleet.test.js
+{"level":30,"time":1796165159863,"pid":27,"hostname":"9438c4ace43f","port":46631,"msg":"Servidor iniciado"}
+PASS tests/integration/fleet/custom-seat-layout.http.test.js
+PASS tests/integration/fleet/bus-group.http.test.js
+PASS tests/integration/fleet/bus.repository.test.js
+
+Test Suites: 5 passed, 5 total
+Tests:       90 passed, 90 total
+Snapshots:   0 total
+Time:        13.451 s
+Ran all test suites within paths "tests/integration", "tests/integration/fleet/demo-fleet.test.js", "tests/integration/fleet/bus.http.test.js", "tests/integration/fleet/bus-group.http.test.js", "tests/integration/fleet/custom-seat-layout.http.test.js", "tests/integration/fleet/bus.repository.test.js".
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

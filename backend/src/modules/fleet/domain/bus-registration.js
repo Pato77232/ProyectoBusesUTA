@@ -4,6 +4,8 @@ const {
 } = require('./bus-registration-error');
 
 const FIELDS = [
+  'chassisOptionId',
+  'chassisOption',
   'plate',
   'vin',
   'unitNumber',
@@ -74,6 +76,10 @@ function createBusRegistrationData(input) {
     ...(input.seatTypeAssignments !== undefined && {
       seatTypeAssignments: require('./seat-type').assignments(input.seatTypeAssignments),
     }),
+    ...(input.chassisOptionId !== undefined && {
+      chassisOptionId: require('./bus-catalog').id(input.chassisOptionId),
+    }),
+    ...(input.chassisOption !== undefined && { chassisOption: requiredText(input.chassisOption) }),
     plate: canonicalPlate(input.plate),
     vin: requiredText(input.vin, 'vin').toUpperCase(),
     unitNumber: unitNumber(input.unitNumber),

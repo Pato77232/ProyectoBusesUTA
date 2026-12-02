@@ -54,7 +54,9 @@ test('emite token solo al enviar y persiste únicamente su hash con vigencia de 
   const mailer = { send: jest.fn().mockResolvedValue({ status: 'ACCEPTED' }) };
   await request();
   expect((await actions())[0].token_hash).toBeNull();
+  const beforeIssue = (await pool.query('SELECT clock_timestamp() AS now')).rows[0].now;
   expect(await sender(mailer).processNext()).toBe(true);
+  const afterIssue = (await pool.query('SELECT clock_timestamp() AS now')).rows[0].now;
   const message = mailer.send.mock.calls[0][0];
   const token = message.text.match(/#token=([A-Za-z0-9_-]+)/)[1];
   expect(message.to).toBe('client@example.ec');
@@ -63,8 +65,11 @@ test('emite token solo al enviar y persiste únicamente su hash con vigencia de 
   expect(action.state).toBe('ACCEPTED');
   expect(action.attempts).toBe(1);
   expect(action.token_hash).toBe(createHash('sha256').update(token).digest('hex'));
-  expect(action.token_expires_at.getTime() - Date.now()).toBeGreaterThan(19 * 60000);
-  expect(action.token_expires_at.getTime() - Date.now()).toBeLessThanOrEqual(20 * 60000);
+  const lifetimeMs = config.tokenMinutes * 60000;
+  expect(action.token_expires_at.getTime()).toBeGreaterThanOrEqual(
+    beforeIssue.getTime() + lifetimeMs,
+  );
+  expect(action.token_expires_at.getTime()).toBeLessThanOrEqual(afterIssue.getTime() + lifetimeMs);
   expect(JSON.stringify(action)).not.toContain(token);
   expect(await sender(mailer).processNext()).toBe(false);
 });

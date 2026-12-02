@@ -10,7 +10,14 @@ const entry = (name) => ({ name, isFile: () => true });
 const files = () => activeNames.map((name) => entry(name + '.js'));
 
 test('catálogo explícito conserva la cadena de develop, Pagos, protección, renovación y totales', () => {
-  expect(activeNames).toHaveLength(44);
+  // CRF-000053/C-17 (develop) y CRF-000059: catálogos, rotación, cantones y estado.
+  expect(activeNames).toHaveLength(48);
+  expect(activeNames[42]).toBe('1794420000000-link-frequencies-to-bus-groups');
+  expect(activeNames[43]).toBe('1794430000000-bus-catalogs');
+  expect(activeNames[44]).toBe('1794430000000-daily-route-rotation');
+  expect(activeNames[45]).toBe('1794440000000-create-places');
+  expect(activeNames[46]).toBe('1794440000001-link-frequency-cantons');
+  expect(activeNames[47]).toBe('1794450000000-cooperative-status');
   expect(activeNames[40]).toBe('1794400000000-custom-seat-layouts');
   expect(activeNames[16]).toBe('1793730000000-commercial-trips');
   expect(activeNames[17]).toBe('1793740000000-allow-vip-bus-seats');
@@ -38,7 +45,6 @@ test('catálogo explícito conserva la cadena de develop, Pagos, protección, re
   expect(activeNames[39]).toBe('1794380000000-bus-operational-status');
   expect(activeNames[41]).toBe('1794410000000-cooperative-seat-types');
   expect(activeNames[42]).toBe('1794420000000-link-frequencies-to-bus-groups');
-  expect(activeNames[43]).toBe('1794430000000-cooperative-status');
   expect(() => validateHistory(activeNames.slice(0, 22))).not.toThrow();
   expect(new Set(activeNames).size).toBe(activeNames.length);
   expect([...activeNames].sort()).toEqual(activeNames);
@@ -124,6 +130,10 @@ test('la actualización desde develop conserva sus 34 migraciones como prefijo e
     '1794400000000-custom-seat-layouts',
     '1794410000000-cooperative-seat-types',
     '1794420000000-link-frequencies-to-bus-groups',
-    '1794430000000-cooperative-status',
+    '1794430000000-bus-catalogs',
+    '1794430000000-daily-route-rotation',
+    '1794440000000-create-places',
+    '1794440000001-link-frequency-cantons',
+    '1794450000000-cooperative-status',
   ]);
 });

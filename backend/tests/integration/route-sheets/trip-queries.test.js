@@ -93,15 +93,15 @@ async function preparedSheet(
   } else
     for (const v of data.frequencies)
       await pool.query(
-        'INSERT INTO frequencies(id,cooperative_id,bus_group_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6,$7)',
+        'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
         [
           v.id,
           data.cooperativeId,
-          data.busGroupId,
           v.origin,
           v.destination,
           v.departureTime,
           v.antResolutionNumber,
+          data.busGroupId,
         ],
       );
   const created = await client.request('/api/v1/route-sheets', 'POST', {
@@ -267,7 +267,7 @@ test('consultas paralelas liberan su snapshot antes de consultar otros módulos'
 test('búsqueda nocturna usa la fecha local de cada embarque y su tarifa explícita', async () => {
   const frequencyId = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,bus_group_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA')",
+    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA',$3)",
     [frequencyId, owner.cooperativeId, owner.busGroupId],
   );
   await pool.query(
@@ -400,7 +400,7 @@ test('búsqueda nocturna usa la fecha local de cada embarque y su tarifa explíc
 test('SEARCH-02: próximas salidas listan el recorrido completo por fecha y cooperativa', async () => {
   const frequencyId = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,bus_group_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA')",
+    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA',$3)",
     [frequencyId, owner.cooperativeId, owner.busGroupId],
   );
   await pool.query(

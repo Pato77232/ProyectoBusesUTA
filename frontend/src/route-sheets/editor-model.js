@@ -215,6 +215,9 @@ export function programModel(context) {
   return {
     cycleStartDate: source.cycleStartDate,
     cycleLengthDays: String(source.cycleLengthDays),
+    ...(source.rotationCalendar && {
+      rotationCalendar: globalThis.structuredClone(source.rotationCalendar),
+    }),
     requiredServices: source.requiredServices.map((s) => ({
       id: s.id,
       frequencyId: s.frequencyId,
@@ -354,6 +357,24 @@ export function assertActiveAgendaBuses(model, context) {
 }
 
 export function programmingBody(model, context) {
+  if (model.rotationCalendar) {
+    const rows = model.rotationCalendar.rows;
+    const count = model.agendas.length;
+    if (
+      rows.length !== count ||
+      rows.some(
+        (row) =>
+          row.busIds.length !== count || new Set(row.busIds).size !== count,
+      ) ||
+      Array.from(
+        { length: count },
+        (_, day) => new Set(rows.map((row) => row.busIds[day])).size,
+      ).some((size) => size !== count)
+    )
+      fail(
+        "Revisa los intercambios: cada bus debe ocupar una posición al día y pasar una sola vez por cada fila durante el ciclo.",
+      );
+  }
   if (model.cycleStartDate !== context.sheet.routeDate)
     fail("El inicio debe coincidir con la fecha de la hoja.");
   const requiredServices = model.requiredServices.map((s) => ({
@@ -449,6 +470,9 @@ export function programmingBody(model, context) {
       cycleLengthDays: whole(model.cycleLengthDays, 1),
       requiredServices,
       agendas,
+      ...(model.rotationCalendar && {
+        rotationCalendar: globalThis.structuredClone(model.rotationCalendar),
+      }),
     },
   };
 }

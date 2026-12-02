@@ -120,3 +120,22 @@ test('rechaza un grupo inexistente o ajeno antes de guardar la frecuencia', asyn
   ).rejects.toBeInstanceOf(BusGroupNotFoundError);
   expect(repository.create).not.toHaveBeenCalled();
 });
+
+test('resuelve los nombres oficiales y conserva las referencias al crear la frecuencia', async () => {
+  const repository = {
+    findCantons: jest.fn().mockResolvedValue(new Map([['1801', 'Ambato'], ['1701', 'Quito']])),
+    create: jest.fn(),
+  };
+  const busGroupQueries = { findById: jest.fn().mockResolvedValue({ id: valid.bus_group_id }) };
+  const useCase = createFrequencyUseCase({ repository, busGroupQueries });
+  const codes = { origin_canton_code: '1801', destination_canton_code: '1701' };
+  const actor = { role: 'COOPERATIVE_ADMIN', cooperative_id: 'coop-1' };
+
+  await useCase({ ...valid, ...codes, origin: 'Texto distinto' }, actor);
+
+  expect(repository.create).toHaveBeenCalledWith('coop-1', { ...createFrequency(valid), ...codes });
+  await expect(
+    useCase({ ...valid, ...codes, origin_canton_code: 'desconocido' }, actor),
+  ).rejects.toBeInstanceOf(FrequencyValidationError);
+  expect(repository.create).toHaveBeenCalledTimes(1);
+});

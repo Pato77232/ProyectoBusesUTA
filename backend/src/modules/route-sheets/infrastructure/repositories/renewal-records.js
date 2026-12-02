@@ -11,6 +11,7 @@ function canonicalProgramming(programming, tariff) {
       programming: {
         cycleStartDate: programming.cycleStartDate,
         cycleLengthDays: programming.cycleLengthDays,
+        ...(programming.rotationCalendar && { rotationCalendar: programming.rotationCalendar }),
         requiredServices: programming.requiredServices,
         agendas: programming.agendas.map((a) => ({
           busId: a.busId,

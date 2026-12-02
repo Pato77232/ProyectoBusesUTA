@@ -1,0 +1,87 @@
+FAIL tests/unit/server.test.js
+  ● server startup › composes Route Sheets with the public Fleet and frequency queries before listening
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+    @@ -1,9 +1,10 @@
+      Object {
+        "auth": Object {
+          "router": Object {},
+        },
+    +   "busGroupQueries": Object {},
+        "commitmentQueries": Object {
+          "forTransaction": [Function mockConstructor],
+        },
+        "pool": Object {
+          "end": [Function mockConstructor],,
+
+    Number of calls: 1
+
+      109 |     const occupancyQueries = createBookingOccupancyQueries.mock.results[0].value;
+      110 |     expect(createFrequencyCommitmentQueries).toHaveBeenCalledWith({ occupancyQueries });
+    > 111 |     expect(createFrequenciesModule).toHaveBeenCalledWith({
+          |                                     ^
+      112 |       pool,
+      113 |       auth,
+      114 |       commitmentQueries: createFrequencyCommitmentQueries.mock.results[0].value,
+
+      at Object.toHaveBeenCalledWith (tests/unit/server.test.js:111:37)
+
+FAIL tests/unit/migration-catalog.test.js
+  ● catálogo explícito conserva la cadena de develop, Pagos, protección, renovación y totales
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 42
+    Received length: 43
+    Received array:  ["1792100000000-infrastructure", "1792100001000-authentication", "1792280000000-create-cooperatives", "1792280001000-user-cooperative-integrity", "1792280002000-unique-cooperative-admin", "1792460000000-frequencies", "1792460001000-frequency-segment-price-precision", "1792470000000-create-bus-groups", "1792480000000-create-route-sheets", "1793123000000-payment-proofs-and-outbox", …]
+
+      11 |
+      12 | test('catálogo explícito conserva la cadena de develop, Pagos, protección, renovación y totales', () => {
+    > 13 |   expect(activeNames).toHaveLength(42);
+         |                       ^
+      14 |   expect(activeNames[40]).toBe('1794400000000-custom-seat-layouts');
+      15 |   expect(activeNames[16]).toBe('1793730000000-commercial-trips');
+      16 |   expect(activeNames[17]).toBe('1793740000000-allow-vip-bus-seats');
+
+      at Object.toHaveLength (tests/unit/migration-catalog.test.js:13:23)
+
+  ● la actualización desde develop conserva sus 34 migraciones como prefijo exacto
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+    @@ -5,6 +5,7 @@
+        "1794360000000-booking-guest-contact",
+        "1794370000000-booking-counter-cash-sales",
+        "1794380000000-bus-operational-status",
+        "1794400000000-custom-seat-layouts",
+        "1794410000000-cooperative-seat-types",
+    +   "1794420000000-link-frequencies-to-bus-groups",
+      ]
+
+      113 | test('la actualización desde develop conserva sus 34 migraciones como prefijo exacto', () => {
+      114 |   expect(() => validateHistory(activeNames.slice(0, 34))).not.toThrow();
+    > 115 |   expect(activeNames.slice(34)).toEqual([
+          |                                 ^
+      116 |     '1794320000000-booking-benefit-requests',
+      117 |     '1794330000000-booking-benefit-request-reviews',
+      118 |     '1794350000000-auth-guest-email-access',
+
+      at Object.toEqual (tests/unit/migration-catalog.test.js:115:33)
+
+Test Suites: 2 failed, 2 total
+Tests:       3 failed, 20 passed, 23 total
+Snapshots:   0 total
+Time:        1.24 s
+Ran all test suites matching tests/unit/server.test.js|tests/unit/migration-catalog.test.js.
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

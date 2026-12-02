@@ -1,6 +1,6 @@
 const { randomUUID } = require('node:crypto');
 const { runMigration, testPool } = require('../../helpers/database');
-const { rollbackBefore } = require('../../helpers/migration-target');
+const { rollbackBefore, rollbackThrough } = require('../../helpers/migration-target');
 const { assertTestDatabase } = require('../../../scripts/test-database');
 const { createFrequenciesModule } = require('../../../src/modules/frequencies');
 const { createFleetModule } = require('../../../src/modules/fleet');
@@ -44,10 +44,7 @@ beforeAll(async () => {
   const target = '1793650000000-route-sheet-programming';
   const applied = (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC')).rows;
   expect(applied.map(({ name }) => name)).toContain(target);
-  for (const { name } of applied) {
-    runMigration('down');
-    if (name === target) break;
-  }
+  await rollbackThrough(pool, target);
   expect(
     (await pool.query('SELECT name FROM pgmigrations')).rows.map(({ name }) => name),
   ).not.toContain(target);
@@ -91,7 +88,7 @@ beforeEach(async () => {
   f.context.routeSheetId = await createSheet();
   for (const frequency of f.frequencies) {
     await pool.query(
-      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
+      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
       [
         frequency.id,
         f.cooperativeId,
@@ -99,6 +96,7 @@ beforeEach(async () => {
         frequency.destination,
         frequency.departureTime,
         frequency.antResolutionNumber,
+        f.busGroupId,
       ],
     );
   }
@@ -288,8 +286,8 @@ test('vecino anterior fuera del ciclo impide declarar ubicación inicial falsa',
   next.body.programming.requiredServices[0].departureAt = '2026-11-03T14:00:00-05:00';
   next.body.programming.requiredServices[0].frequencyId = afternoonFrequency;
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,'Ambato','Latacunga','14:00','ANT-FICTICIA')",
-    [afternoonFrequency, f.cooperativeId],
+    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,'Ambato','Latacunga','14:00','ANT-FICTICIA',$3)",
+    [afternoonFrequency, f.cooperativeId, f.busGroupId],
   );
   next.body.programming.agendas[0].initialAvailability.locationKey = 'Latacunga';
   const sheet = await createSheet('2026-11-03');
@@ -366,10 +364,7 @@ test('la migración no permite down que destruya programación real', async () =
   const applied = (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC')).rows;
   expect(applied.map(({ name }) => name)).toContain(target);
   try {
-    for (const { name } of applied) {
-      if (name === target) break;
-      runMigration('down');
-    }
+    await rollbackBefore(pool, target);
     expect(
       (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC LIMIT 1')).rows[0].name,
     ).toBe(target);
@@ -539,7 +534,7 @@ test('un UUID registrado en otra cooperativa no se puede reutilizar ni revela da
   other.context.routeSheetId = sheet;
   for (const frequency of other.frequencies)
     await pool.query(
-      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
+      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
       [
         frequency.id,
         otherOwner.cooperativeId,
@@ -547,6 +542,7 @@ test('un UUID registrado en otra cooperativa no se puede reutilizar ni revela da
         frequency.destination,
         frequency.departureTime,
         frequency.antResolutionNumber,
+        otherOwner.busGroupId,
       ],
     );
   const foreignId = f.body.programming.requiredServices[0].id;

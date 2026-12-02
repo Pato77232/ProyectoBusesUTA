@@ -10,6 +10,7 @@ function toSummary(frequency) {
     departureTime: frequency.departure_time,
     antResolutionNumber: frequency.ant_resolution_number,
     status: frequency.status,
+    ...(frequency.schedule && { schedule: frequency.schedule }),
   };
 }
 
