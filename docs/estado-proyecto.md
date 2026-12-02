@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000058 / C-10 — implementación del 1 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Buscador de viajes en la página de inicio](specs/CRF-000058.md), issue #132 | Shirley, asignada en el expediente | Implementación local en `feature/CRF-000058-buscador-inicio`, desde `develop` `33faacf0`. Frontend: 581/581 pruebas, lint y Chrome escritorio/móvil aprobados. Backend: pruebas dirigidas 24/24, integración HTTP/PostgreSQL de búsqueda 8/8, lint y formato aprobados. La suite unitaria completa conserva 3 fallos en dos suites previas; la integración completa se detuvo con fallos ajenos por fixtures/migraciones desactualizados. [Evidencia y límites](evidence/CRF-000058/README.md). Sin migraciones ni dependencias. Pendientes: revisión humana, push/PR hacia `develop`, y resolver o volver a ejecutar la suite de integración tras actualizar sus fixtures de `bus_group_id`. **2 de diciembre de 2026:** revisión «Conforme» de Leslie y desviación de Reservas autorizada por David. Se fusionó `origin/develop` en la rama para resolver conflictos en `trip-queries.test.js` (mismo `bus_group_id`, se adopta el orden de develop) y en este archivo (se conservan ambas secciones). Tras la fusión: lint backend/frontend aprobados; unitarias 2.486/2.488 y frontend 593/593; integración de hojas de ruta y reservas 367/370. Los fallos restantes (`migration-catalog`, `daily-rotation`, `commercial-totals-migration` y formato de dos archivos) se reproducen en `develop` sin este cambio. |
+
 ## CRF-000041 — implementación solicitada por David, 1 de diciembre de 2026
 
 David asume el desarrollo y confirma el calendario diario básico: B >= F + 2,
@@ -31,6 +37,41 @@ anterior permanecen documentados.
 | Spec / responsable | Estado y evidencia | Próximo paso |
 | --- | --- | --- |
 | [CRF-000049](specs/CRF-000049.md) / Edwin (reasignada por David desde Leslie) | Rama `hotfix/CRF-000049-sustituir-bus-averiado` desde `main` `12b5f05`. D1–D4 aprobadas por Edwin. `POST /api/v1/route-sheets/:id/bus-replacements`, migración `1794500000000-route-sheet-bus-replacements` y formulario en la hoja publicada. Backend: lint y formato sin errores; 2.251 unitarias y 756 de integración. Frontend: 484 pruebas. Prueba de humo con Docker y Edge correcta; evidencia en `docs/evidence/CRF-000049/`. Ronda 1: commits `d69d937`, `edd3b55` y `b8925e1`, PR #176 a `main`, pruebas de Shirley superadas. Revisión 1 de David: requiere correcciones. **Ronda 2 (02/12/2026, spec §10):** evidencia «antes» en `main` v0.2.1 (409 `ROUTE_PROGRAMMING_NOT_EDITABLE`, sin sustitución); criterio 1 aclarado para v0.2.1; pruebas nuevas de concurrencia con la reserva y de rollback; nombre único `createBookingOccupancyQueries.lockActiveSeatIds` y comparación del protocolo de bloqueo. Backend: lint y formato sin errores, 2.251 unitarias y 757 de 758 de integración (la falla es el fallo previo de `main` que depende del orden, reproducido). Frontend: 484. | Pruebas de la ronda 2 y nueva revisión del CCC. Después, fusión del PR #176, tag `v0.2.3` movido al commit de fusión (requiere autorización expresa) e integración de `main` en `develop`. |
+
+## Shirley — CRF-000067, exportación CSV de cooperativas — 1 de diciembre de 2026
+
+**Correcciones de la ronda 2 — 1 de diciembre de 2026:** el serializador usa `;` para Excel con configuración regional de Ecuador y marca RUC/teléfono como texto para conservar los ceros iniciales. Se mantienen el escape de comillas/saltos de línea y la neutralización de fórmulas. Las expectativas de pruebas específicas se actualizaron. Verificación local del 2 de diciembre: lint y formato aprobados, backend unitario 2.408/2.408, integración Cooperativas/CSV 31/31 y apertura con doble clic en Excel (separador `;`) en seis columnas con ceros iniciales conservados; el apóstrofo de RUC/teléfono queda visible. Sin commit ni push; pendiente nueva ronda de pruebas en el expediente.
+
+**Actualización después de la revisión de David — 1 de diciembre de 2026:** se trajo el commit remoto `64652e8` mediante avance rápido. La protección de fórmulas del CSV quedó en el commit local `261c307` (`fix(cooperativas): neutraliza fórmulas al exportar CSV`); todavía no está publicado en GitHub. El serializador antepone un apóstrofo cuando una celda comienza con `=`, `+`, `-` o `@`, incluso después de espacios o controles. No se cambió el contrato de acceso ni el esquema.
+
+Backend: 2.408/2.408 pruebas unitarias; CSV específico: 3/3 unitarias y 6/6 integraciones. Frontend: 579/579; lint y formato backend, lint frontend y `git diff --check` aprobados. La suite completa de integración backend obtuvo 816/822: fallaron seis pruebas en cinco suites de Usuarios, Flota y Reservas (cuatro fallos al revertir migraciones y dos timeouts de 20 s). No se modificaron esas pruebas ni migraciones; no se ha comprobado si fallan en la base de desarrollo. El fallo previo en `pg-booking.repository.test.js` no apareció en esta ejecución, pero la regresión global sigue sin aprobarse.
+
+La comprobación de apertura en Excel sigue pendiente; las pruebas verifican la respuesta CSV y sus bytes, no el comportamiento visual de la hoja de cálculo. La PR #173 no recibió estos cambios porque no se hizo push; quedan pendientes la publicación, la verificación independiente y la revisión humana.
+
+A-03 aprobada en el portal e identificada en GitHub Issue #158. La implementación
+está en la rama feature/CRF-000067-exportar-cooperativas-csv, basada ahora en
+origin/develop 301e63e. La copia anterior basada en 5bb7777 se conserva como
+feature/CRF-000067-exportar-cooperativas-csv-base-5bb7777.
+GET /api/v1/cooperatives/export.csv devuelve los seis campos
+aprobados en orden por nombre e ID, como CSV UTF-8 con BOM y escape de celdas;
+solo una sesión SYSTEM_ADMIN puede acceder. La pantalla de Cooperativas ofrece
+el enlace únicamente a SYSTEM_ADMIN. No hay migraciones ni cambios de datos.
+
+Commits de implementación y pruebas sobre la base actual: 70bd1e4 y 379f29a.
+
+Verificación previa al traslado desde la base 162c80b: backend 2.191/2.191
+unitarias, Cooperativas 19/19 integraciones, frontend 384/384; lint backend y
+frontend, formato backend y git diff --check aprobados. La suite backend
+completa de integración registró 736/738: fallaron dos pruebas ajenas al cambio
+al revertir migraciones, en commercial-purchase.test.js y
+bus-seat-immutability.test.js. Tras reaplicar sobre 5bb7777: pruebas unitarias
+CSV 7/7, integración CSV 5/5 en PostgreSQL efímero y pruebas de administración
+frontend 9/9 aprobadas. Tras actualizar a develop 301e63e: unitarias CSV 7/7,
+integración CSV 5/5, administración frontend 10/10, lint backend/frontend y
+formato backend aprobados. No se repitieron las suites completas. No se tocaron
+las pruebas ni migraciones que fallaron. Revisión visual manual en QA e inspección
+independiente de Pablo pendientes. Sin push, PR, merge, despliegue, revisión
+humana o integración; asistencia de Codex en código, pruebas y documentación.
 
 ## OPS-WEB-01 — acceso a operaciones de cooperativa, 4 de noviembre de 2026
 
@@ -1141,6 +1182,18 @@ Verificación: lint backend/frontend y formato backend aprobados; 583 pruebas fr
 
 La suite general conserva fallos de la base: 2441 unitarias aprobadas/una fallida y 570 integraciones aprobadas/254 fallidas. En una copia de develop sin cambios se reprodujeron el fallo de composición y 255 integraciones fallidas. Comparación final por nombre de prueba: ningún fallo nuevo. No se declara CI global verde ni cierre de la solicitud; detalles y comparación en [verification.json](evidence/CRF-000053/verification.json).
 
+
+## C-20 / CRF-000055 — actualización local del 1 de diciembre de 2026
+
+| Tarea / responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|
+| [CRF-000055](specs/CRF-000055.md), issue #142 / Pablo | Implementación local completa en `feature/CRF-000055-datos-demostracion`, base `origin/develop` `33faacf`. Cinco commits y push autorizados posteriormente por Pablo; publicación a confirmar contra el SHA remoto al entregar. | Paquete ficticio de ocho buses activos (4/2/2), tres grupos, dos plantillas propias sin baño e imagen rotulada; CLI offline y carga programática por APIs, repetición/verificación/reanudación sin sobrescritura. [Evidencias](evidence/CRF-000055/README.md). Carga de demostración reservada para CRF-57; revisión humana y condición formal del CCC pendientes. |
+
+Verificación nueva: 21 unitarias propias y 90 integraciones de Flota aprobadas; nueve escenarios también aprobados en copia QA del backend publicado de CRF-53 (`863b983`), sin integrar su rama. Publicación real de una hoja con cuatro buses y servicios de prueba, con tarifa y programación/traslados válidos. Chrome: inventario de ocho activos, filtros 4/2/2 y detalle con imagen/asientos, 360/1280 px. Lint/formato backend aprobados.
+
+La ejecución `npm test` conserva tres fallos unitarios anteriores (2435 aprobadas), reproducidos en la copia sin modificar de `33faacf`; no alcanza integración general. Las cinco suites dirigidas se ejecutaron separadamente. No se declara CI global verde ni se reutilizan cifras de otras tareas como una ejecución actual. No se cambiaron reglas de producción, dependencias, esquema, endpoints o bases interactivas. La condición de confirmar si el docente pide datos de prueba o regla permanente está documentada como pendiente; el cambio implementa solo datos demo.
+
+Publicación de C-20: la rama remota homónima se creó sobre `54a58c1`, con CRF-53 integrada. Se avanzó directamente la base local conservando los cambios de C-20 y el registro de C-15. Se comprueban nuevamente lint/formato, nueve integraciones de C-20 en modo catálogos y Chrome; cifras originales de 90 integraciones/2435 unitarias conservadas con su base inicial, sin afirmar una nueva ejecución general.
 ## CRF-000041 / PR #174 — conciliación con develop
 
 Conservados calendario y catálogos de buses al incorporar develop `54a58c1`

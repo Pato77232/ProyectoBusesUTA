@@ -1,0 +1,37 @@
+
+> busesuta-backend@0.2.1 test:unit
+> jest tests/unit --runInBand --runTestsByPath tests/unit/fleet/demo-fleet.test.js
+
+PASS tests/unit/fleet/demo-fleet.test.js
+  ✓ prepara dos unidades base por categoría y dos adicionales activables en el mismo grupo (2 ms)
+  ✓ plantillas cantonales y urbanas tienen asientos consecutivos y no contienen baño (1 ms)
+  ✓ todos los datos producen configuraciones válidas de bus, incluyendo VIP en rutas largas (4 ms)
+  ✓ rechaza paquete inválido duplicatePlate antes de conectarse (4 ms)
+  ✓ rechaza paquete inválido duplicateVin antes de conectarse (1 ms)
+  ✓ rechaza paquete inválido duplicateUnit antes de conectarse
+  ✓ rechaza paquete inválido missingBus antes de conectarse (1 ms)
+  ✓ rechaza paquete inválido wrongCategory antes de conectarse
+  ✓ rechaza paquete inválido onlyTwoLong antes de conectarse
+  ✓ rechaza paquete inválido foreignGroup antes de conectarse
+  ✓ rechaza paquete inválido tenantField antes de conectarse
+  ✓ rechaza paquete inválido wrongPurpose antes de conectarse
+  ✓ rechaza paquete inválido unknownLayout antes de conectarse (1 ms)
+  ✓ vincula opciones activas por nombre exacto sin inventar UUID para C-15
+  ✓ catálogos requeridos missing se rechazan
+  ✓ catálogos requeridos inactive se rechazan (1 ms)
+  ✓ catálogos requeridos duplicate se rechazan
+  ✓ sin permiso explícito no realiza ninguna petición (1 ms)
+  ✓ rechaza sesión de otro tenant antes de escribir
+  ✓ CLI solo prepara y no acepta órdenes de carga ni credenciales (63 ms)
+  ✓ el estado de escritura parcial se informa sin presentar una carga completa (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       21 passed, 21 total
+Snapshots:   0 total
+Time:        0.443 s
+Ran all test suites within paths "tests/unit", "tests/unit/fleet/demo-fleet.test.js".
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

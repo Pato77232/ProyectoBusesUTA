@@ -1,0 +1,26 @@
+
+> busesuta-backend@0.2.1 test:integration
+> cross-env NODE_ENV=test jest tests/integration --runInBand --runTestsByPath tests/integration/fleet/demo-fleet.test.js
+
+{"level":30,"time":1796165151492,"pid":27,"hostname":"9438c4ace43f","port":42029,"msg":"Servidor iniciado"}
+PASS tests/integration/fleet/demo-fleet.test.js (7.692 s)
+  ✓ carga ocho unidades activas 4/2/2 con asientos, imagen y VIP; repetir no duplica ni modifica (914 ms)
+  ✓ colisión en grupo o identificador demo se rechaza antes de crear buses (105 ms)
+  ✓ una unidad inactiva no se reactiva ni se considera lista para la demostración (681 ms)
+  ✓ interrupción tras un alta conserva su evidencia y permite reanudar sin duplicados (530 ms)
+  ✓ cambio de cuenta durante la preparación impide la primera escritura (97 ms)
+  ✓ las cuatro unidades del grupo permiten publicar una hoja real con cuatro servicios (566 ms)
+  ✓ colisión con un VIN o color distinto conserva íntegra la flota existente (529 ms)
+  ✓ respuesta perdida tras confirmar un bus permite reanudar leyendo el inventario real (527 ms)
+  ✓ la verificación de una carga incompleta es de solo lectura y no declara éxito (97 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        7.781 s
+Ran all test suites within paths "tests/integration", "tests/integration/fleet/demo-fleet.test.js".
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -8,7 +8,7 @@ const unavailable = () => {
   );
 };
 module.exports =
-  ({ tripSearch, cooperativeQueries }) =>
+  ({ tripSearch, cooperativeQueries, countAvailableSeats }) =>
   async (input) => {
     let query;
     try {
@@ -19,12 +19,26 @@ module.exports =
     try {
       const result = await tripSearch.find(query);
       if (!Array.isArray(result?.trips) || typeof result.truncated !== 'boolean') unavailable();
+      let candidates = result.trips;
+      if (query.passengers !== undefined) {
+        if (typeof countAvailableSeats !== 'function') unavailable();
+        candidates = [];
+        for (const trip of result.trips) {
+          const availableSeats = await countAvailableSeats({
+            tripId: trip.tripId,
+            fromPosition: trip.fromPosition,
+            toPosition: trip.toPosition,
+          });
+          if (!Number.isSafeInteger(availableSeats) || availableSeats < 0) unavailable();
+          if (availableSeats >= query.passengers) candidates.push(trip);
+        }
+      }
       const cooperatives = await cooperativeQueries.findByIds([
-        ...new Set(result.trips.map((t) => t.cooperativeId)),
+        ...new Set(candidates.map((t) => t.cooperativeId)),
       ]);
       if (!Array.isArray(cooperatives)) unavailable();
       const names = new Map(cooperatives.map((c) => [c.id, c.name]));
-      const trips = result.trips.map((trip) => {
+      const trips = candidates.map((trip) => {
         const cooperativeName = names.get(trip.cooperativeId);
         if (
           typeof cooperativeName !== 'string' ||

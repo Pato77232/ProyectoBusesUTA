@@ -20,6 +20,7 @@ const createVerifiedGuestBuyerIdentity = require('./infrastructure/verified-gues
 const readBookingConfig = require('./infrastructure/booking-config');
 const defaultCalendarDateAt = require('./infrastructure/booking-clock');
 const getSeatAvailability = require('./application/get-seat-availability.use-case');
+const countAvailableSeatsUseCase = require('./application/count-available-seats');
 const getBookingSummary = require('./application/get-booking-summary.use-case');
 const createBooking = require('./application/create-booking.use-case');
 const getBookingAttempt = require('./application/get-booking-attempt.use-case');
@@ -126,6 +127,7 @@ function createBookingsModule({
     segmentCatalog,
     allocationReader: repository,
   });
+  const countAvailableSeats = countAvailableSeatsUseCase({ getSeatAvailability: seatAvailability });
   const seatMap = getSeatMap({
     seatMapCatalog: purchaseCatalog
       ? routeSheetSeatMapCatalog({ tripQueries: availabilityQueries })
@@ -177,6 +179,7 @@ function createBookingsModule({
       },
     }),
     paymentQueries: Object.freeze({ findForPayment: findForPayment({ repository, clock }) }),
+    countAvailableSeats,
     saleConfirmer,
     guestPurchase,
     guestAccess,

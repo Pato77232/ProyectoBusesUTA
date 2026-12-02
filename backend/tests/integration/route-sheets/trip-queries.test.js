@@ -1,4 +1,5 @@
 const http = require('node:http');
+const { URLSearchParams } = require('node:url');
 const { randomUUID } = require('node:crypto');
 const { start } = require('../../../src/server');
 const { createHasher } = require('../../../src/modules/auth/infrastructure/password-hasher');
@@ -348,9 +349,11 @@ test('búsqueda nocturna usa la fecha local de cada embarque y su tarifa explíc
     ).status,
   ).toBe(200);
 
-  const search = async (date, origin = 'Salcedo') => {
+  const search = async (date, origin = 'Salcedo', passengers) => {
+    const query = new URLSearchParams({ origin, destination: 'Latacunga', date });
+    if (passengers !== undefined) query.set('passengers', String(passengers));
     const response = await new Browser(url).request(
-      `/api/v1/trips?origin=${origin}&destination=Latacunga&date=${date}`,
+      `/api/v1/trips?${query}`,
     );
     expect(response.status).toBe(200);
     return response.json();
@@ -373,6 +376,10 @@ test('búsqueda nocturna usa la fecha local de cada embarque y su tarifa explíc
         amountCents: 250,
       }),
     ],
+  });
+  expect(await search('2030-01-02', 'Salcedo', 5)).toMatchObject({
+    truncated: false,
+    trips: [expect.objectContaining({ tripId, fromPosition: 1, toPosition: 2 })],
   });
   expect(await search('2030-01-01', 'Ambato')).toMatchObject({
     truncated: false,

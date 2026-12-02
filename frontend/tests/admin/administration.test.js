@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createAccountController } from "../../src/admin/account-controller.js";
 import { createCooperativesController } from "../../src/admin/cooperatives-controller.js";
 import {
+  canExportCooperatives,
   fetchCooperatives,
   validateAccount,
 } from "../../src/admin/admin-core.js";
@@ -318,6 +319,22 @@ test("cooperativa usa catálogo protegido y no repite alta con resultado inciert
     2,
   );
   assert(rendered.calls.some(([method]) => method === "lockUncertain"));
+});
+
+test("la descarga CSV solo se ofrece al administrador en la pantalla de cooperativas", () => {
+  assert.equal(
+    canExportCooperatives("cooperatives", { role: "SYSTEM_ADMIN" }),
+    true,
+  );
+  assert.equal(
+    canExportCooperatives("administrator", { role: "SYSTEM_ADMIN" }),
+    false,
+  );
+  assert.equal(
+    canExportCooperatives("cooperatives", { role: "CUSTOMER" }),
+    false,
+  );
+  assert.equal(canExportCooperatives("cooperatives", null), false);
 });
 
 test("validación de cuenta comprueba correo, longitud y confirmación", () => {

@@ -36,14 +36,26 @@
         />
         <label class="form-label" for="date">Fecha de embarque</label
         ><input class="form-control mb-3" id="date" name="date" type="date" required />
+        <label class="form-label" for="passengers">Número de pasajeros</label
+        ><input
+          class="form-control mb-3"
+          id="passengers"
+          name="passengers"
+          type="number"
+          min="1"
+          max="10"
+          step="1"
+          value="1"
+          required
+        />
         <button class="btn btn-primary" type="submit">Buscar viajes</button>
       </form>
       <p id="search-status" role="status" aria-live="polite" tabindex="-1">
         Elige una de las próximas salidas o busca por ciudades y fecha.
       </p>
       <p>
-        Los resultados no bloquean asientos. La disponibilidad y el importe final se confirman al
-        reservar.
+        Los resultados consideran los asientos disponibles para el grupo indicado. La
+        disponibilidad puede cambiar y se confirma de nuevo al reservar.
       </p>
       <ul id="search-results" class="list-unstyled" aria-busy="false"></ul>
       <button id="show-upcoming" class="btn btn-outline-dark mb-4" type="button" hidden>
