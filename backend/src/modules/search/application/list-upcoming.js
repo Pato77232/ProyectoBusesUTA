@@ -1,5 +1,6 @@
 const request = require('../domain/upcoming-request');
 const DomainError = require('../../../shared/errors/domain-error');
+const { createTripImages } = require('./trip-identity');
 
 // SEARCH-02: sin fecha se muestran los próximos días; la lista se acota y avisa si hay más.
 const UPCOMING_DAYS = 7;
@@ -26,7 +27,7 @@ function validTrip(trip, cooperativeName) {
 }
 
 module.exports =
-  ({ tripSearch, cooperativeQueries }) =>
+  ({ tripSearch, cooperativeQueries, busPhotos }) =>
   async (input) => {
     let query;
     try {
@@ -50,6 +51,7 @@ module.exports =
       ]);
       if (!Array.isArray(cooperatives)) unavailable();
       const names = new Map(cooperatives.map((c) => [c.id, c.name]));
+      const imageOf = await createTripImages({ busPhotos, trips: result.trips, cooperatives });
       const trips = result.trips.map((trip) => {
         const cooperativeName = names.get(trip.cooperativeId);
         if (!validTrip(trip, cooperativeName)) unavailable();
@@ -67,6 +69,7 @@ module.exports =
           stopCount: trip.stopCount,
           currency: 'USD',
           amountCents: trip.amountCents,
+          image: imageOf(trip),
         };
       });
       trips.sort(

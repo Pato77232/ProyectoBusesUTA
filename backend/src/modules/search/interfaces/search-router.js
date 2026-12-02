@@ -1,5 +1,10 @@
 const express = require('express');
-module.exports = ({ search, upcoming }) => {
+const { TRIP_IMAGE_KINDS } = require('../domain/trip-image-request');
+
+// CRF-000062: las imágenes son públicas y cambian poco; caché corta para no saturar la API.
+const IMAGE_CACHE = 'public, max-age=300';
+
+module.exports = ({ search, upcoming, tripImage }) => {
   const router = express.Router();
   // SEARCH-02: próximas salidas sin escribir origen, destino y fecha.
   router.get('/upcoming', async (req, res) => {
@@ -10,5 +15,18 @@ module.exports = ({ search, upcoming }) => {
     res.set('Cache-Control', 'no-store');
     res.json(await search(req.query));
   });
+  for (const kind of Object.values(TRIP_IMAGE_KINDS)) {
+    router.get(`/:tripId/${kind}`, async (req, res) => {
+      const image = await tripImage({ tripId: req.params.tripId, kind, query: req.query });
+      res
+        .set({
+          'Cache-Control': IMAGE_CACHE,
+          'Content-Type': image.contentType,
+          'Content-Length': String(image.bytes.length),
+          'X-Content-Type-Options': 'nosniff',
+        })
+        .send(image.bytes);
+    });
+  }
   return router;
 };

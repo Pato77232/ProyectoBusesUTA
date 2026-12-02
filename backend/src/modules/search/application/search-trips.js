@@ -1,5 +1,6 @@
 const request = require('../domain/search-request');
 const DomainError = require('../../../shared/errors/domain-error');
+const { createTripImages } = require('./trip-identity');
 const unavailable = () => {
   throw new DomainError(
     'No se pudo comprobar la oferta de viajes. Inténtalo de nuevo.',
@@ -8,7 +9,7 @@ const unavailable = () => {
   );
 };
 module.exports =
-  ({ tripSearch, cooperativeQueries, countAvailableSeats }) =>
+  ({ tripSearch, cooperativeQueries, countAvailableSeats, busPhotos }) =>
   async (input) => {
     let query;
     try {
@@ -38,6 +39,7 @@ module.exports =
       ]);
       if (!Array.isArray(cooperatives)) unavailable();
       const names = new Map(cooperatives.map((c) => [c.id, c.name]));
+      const imageOf = await createTripImages({ busPhotos, trips: candidates, cooperatives });
       const trips = candidates.map((trip) => {
         const cooperativeName = names.get(trip.cooperativeId);
         if (
@@ -61,6 +63,7 @@ module.exports =
           destination: trip.destination,
           currency: 'USD',
           amountCents: trip.amountCents,
+          image: imageOf(trip),
         };
       });
       trips.sort(
