@@ -1,6 +1,10 @@
 import { createApiClient } from "../api/api-client.js";
 import { tripAction } from "./customer-dashboard.js";
 import { createDashboardController } from "./dashboard-controller.js";
+import {
+  ACCOUNT_PAGE,
+  requireCompleteProfile,
+} from "../auth/customer-profile.js";
 
 const element = (id) => document.getElementById(id);
 const usd = new Intl.NumberFormat("es-EC", {
@@ -60,8 +64,9 @@ function show(message, tone = "info") {
   status.hidden = false;
 }
 
+const client = createApiClient();
 const controller = createDashboardController({
-  client: createApiClient(),
+  client,
   view: {
     loading(message) {
       element("dashboard-content").setAttribute("aria-busy", "true");
@@ -94,4 +99,18 @@ const controller = createDashboardController({
 element("dashboard-logout").addEventListener("click", () =>
   controller.logout(),
 );
-controller.start();
+// CRF-000023 (D4): un cliente sin perfil completo lo completa antes de seguir.
+async function boot() {
+  try {
+    const ready = await requireCompleteProfile({
+      client,
+      location: window.location,
+      next: ACCOUNT_PAGE,
+    });
+    if (!ready) return;
+  } catch {
+    // Sin sesión de cliente, el panel muestra su propio aviso.
+  }
+  controller.start();
+}
+boot();

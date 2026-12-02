@@ -32,5 +32,25 @@ function validator({ reportField }) {
 // El inicio de sesión conserva la respuesta genérica.
 const validateCredentials = validator({ reportField: false });
 const validateNewAccount = validator({ reportField: true });
+// CRF-000023: el registro de clientes admite además los datos fundamentales del perfil,
+// todos o ninguno; su contenido lo valida el dominio del perfil.
+const PROFILE_FIELDS = ['fullName', 'identificationNumber', 'birthDate'];
+function validateRegistration(req, res, next) {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const { fullName, identificationNumber, birthDate, ...access } = body;
+  const sent = PROFILE_FIELDS.filter((field) => body[field] !== undefined);
+  validateNewAccount({ ...req, body: access }, res, () => {
+    req.credentials = credentials.parse(access);
+    if (sent.length && sent.length !== PROFILE_FIELDS.length) {
+      const field = PROFILE_FIELDS.find((name) => body[name] === undefined);
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Completa este dato.', field },
+      });
+    }
+    req.profile = sent.length ? { fullName, identificationNumber, birthDate } : null;
+    next();
+  });
+}
 module.exports = validateCredentials;
 module.exports.validateNewAccount = validateNewAccount;
+module.exports.validateRegistration = validateRegistration;

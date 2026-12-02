@@ -12,6 +12,12 @@
 |---|---|---|---|
 | [Identidad de la cooperativa en los resultados de búsqueda](specs/CRF-000062.md), issue #149 | Shirley, asignada en el expediente | Implementación en `feature/CRF-000062-identidad-cooperativa-resultados`, sobre `feature/CRF-000060-perfil-identidad-visual` (`cb1ce13`) porque el logo viene de C-14. `GET /api/v1/trips` y `/upcoming` devuelven `image` (foto principal del bus, si no logo, si no `null`) sin exponer el bus; rutas públicas `/api/v1/trips/:tripId/bus-photo` y `/cooperative-logo` que revalidan el viaje vendible. Si Fleet falla, la búsqueda sigue. Tarjetas con imagen, texto alternativo, nombre e iniciales de respaldo. Sin migraciones ni dependencias. Backend: lint, formato de los archivos cambiados, unitarias 2.529/2.529 e integración de búsqueda e identidad 16/16 en PostgreSQL aislado. Frontend: lint y 607/607. Verificación real con API, PostgreSQL y Chrome: 8/8 (foto, logo, iniciales, imagen rota, próximas salidas, 360 px). | Pendiente: fusionar CRF-000060 antes que este PR; pruebas de Leslie y revisión. CRF-000063 también cambia la tarjeta de `search-page.js`: al integrar uno, actualizar el otro conservando ambas partes. |
 
+## CRF-000023 / C-23 — implementación local, 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Autocompletar los datos del pasajero](specs/CRF-000023.md) | Edwin | En `feature/CRF-000023-autocompletar-datos-pasajero`, adelantada a `develop` 08bbd46; sin commit. Perfil del cliente en dos pasos (cédula, nombre y fecha de nacimiento al registrarse, 18 años o más; facturación opcional después), migración `1794520000000-customer-profiles`, `GET`/`PUT /api/v1/auth/profile`, Mi perfil, perfil obligatorio al iniciar sesión para cuentas anteriores y «Usar mis datos» en cada asiento. Backend: unitarias 2.554/2.554 e integración sin fallos nuevos frente a develop; frontend 635/635; lint limpio; recorrido en navegador aprobado a 1280 y 375 px. Corrige además el `frontend/package.json` inválido de develop. | Desviación (Autenticación y migración) autorizada; registrar actividades y desviación en el expediente, commit y PR hacia `develop`. [Evidencia](evidence/CRF-000023/). |
+
 ## CRF-000063 / C-28 — implementación local, 1 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
