@@ -5,13 +5,13 @@ export function swapCalendarBus(calendar, { row, day, unit }) {
     row < 0 ||
     row >= calendar.rows.length ||
     day < 0 ||
-    day >= calendar.days.length
+    day >= calendar.rows[row].busIds.length
   )
     throw new RangeError("La celda no pertenece al calendario.");
 
-  const assignedUnit = calendar.rows[row].buses[day];
+  const assignedUnit = calendar.rows[row].busIds[day];
   const matchingRows = calendar.rows.flatMap((entry, index) =>
-    entry.buses[day] === unit ? [index] : [],
+    entry.busIds[day] === unit ? [index] : [],
   );
   if (assignedUnit === undefined || matchingRows.length !== 1)
     throw new RangeError("La unidad elegida debe ocupar una sola celda ese día.");
@@ -22,9 +22,9 @@ export function swapCalendarBus(calendar, { row, day, unit }) {
     ...calendar,
     rows: calendar.rows.map((entry, index) => {
       if (index !== row && index !== otherRow) return entry;
-      const buses = [...entry.buses];
-      buses[day] = index === row ? unit : assignedUnit;
-      return { ...entry, buses };
+      const busIds = [...entry.busIds];
+      busIds[day] = index === row ? unit : assignedUnit;
+      return { ...entry, busIds };
     }),
   };
 }

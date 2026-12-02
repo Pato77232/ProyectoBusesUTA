@@ -1,5 +1,6 @@
 import { isUuid } from "./contracts.js";
 import { createLifecycleActions } from "./lifecycle-actions.js";
+import { swapCalendarBus } from "./calendar-cell-swap.js";
 import { createDailyProgramming, dailyCalendar } from "./daily-programming.js";
 import {
   readEditor,
@@ -306,20 +307,18 @@ export function createEditorController({
   }
   function swapDaily(rowIndex, day, busId) {
     if (!editable() || !state.models.programming.rotationCalendar) return;
-    const previous = globalThis.structuredClone(state.models.programming);
-    const rows = previous.rotationCalendar.rows;
-    const other = rows.find((r) => r.busIds[day] === busId);
-    if (!rows[rowIndex] || !other) return;
-    [rows[rowIndex].busIds[day], other.busIds[day]] = [
-      other.busIds[day],
-      rows[rowIndex].busIds[day],
-    ];
+    const previous = state.models.programming;
     try {
-      state.models.programming = createDailyProgramming(
-        state.context,
-        newId,
-        previous,
-      );
+      const rotationCalendar = swapCalendarBus(previous.rotationCalendar, {
+        row: rowIndex,
+        day,
+        unit: busId,
+      });
+      if (rotationCalendar === previous.rotationCalendar) return;
+      state.models.programming = createDailyProgramming(state.context, newId, {
+        ...previous,
+        rotationCalendar,
+      });
       state.dirty.programming = true;
       state.calendar = dailyCalendar(state.models.programming, state.context);
       show(
