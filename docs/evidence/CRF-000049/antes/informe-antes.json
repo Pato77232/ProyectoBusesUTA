@@ -1,0 +1,31 @@
+{
+  "modo": "antes",
+  "version": "main v0.2.1 (12b5f05), sin el hotfix",
+  "fecha": "2026-12-02T03:59:31.020Z",
+  "pasos": [
+    "Hoja de ruta Ambato → Quito publicada para el 2030-01-01 con el bus 1 (dos pisos)",
+    "Asiento 43 reservado en la primera salida",
+    "Se declara averiado el bus 1 y se intenta asignar el bus 3 de reserva"
+  ],
+  "reprogramacion": {
+    "path": "PUT /api/v1/route-sheets/:id/programming",
+    "status": 409,
+    "code": "ROUTE_PROGRAMMING_NOT_EDITABLE",
+    "message": "Solo se puede programar una hoja en borrador."
+  },
+  "endpointSustitucion": {
+    "path": "POST /api/v1/route-sheets/:id/bus-replacements",
+    "status": 404,
+    "code": "NOT_FOUND"
+  },
+  "pantalla": {
+    "estado": "Publicada: solo lectura. No puedes alterar su historia.",
+    "publicacion": "Siguiente período previsto: 2030-01-02 00:00 hasta 2030-01-03 00:00 (fin excluido, UTC−05:00).",
+    "programacionBloqueada": true,
+    "formularioReemplazo": false
+  },
+  "capturas": [
+    "hoja-publicada-sin-reemplazo-1280.png",
+    "hoja-publicada-sin-reemplazo-375.png"
+  ]
+}
