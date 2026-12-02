@@ -33,7 +33,9 @@ async function fill(browser, hour = '00:00', stops = false) {
       if (id === 'origin' && names.includes('Quito')) throw new Error('Cantones de otra provincia');
       search.value = id === 'origin' ? 'amb' : 'quit';
       search.dispatchEvent(new Event('input'));
-      if (canton.options.length !== 2) throw new Error('Búsqueda de cantones incorrecta');
+      if (canton.options.length >= names.length || ![...canton.options].some((option) => option.value === cantonCode)) {
+        throw new Error('Búsqueda de cantones incorrecta');
+      }
       canton.value = cantonCode;
       canton.dispatchEvent(new Event('change'));
     }
@@ -218,6 +220,8 @@ async function main() {
     const ownGroups = (await api(browser, '/api/v1/bus-groups')).data.busGroups;
     assert.equal(ownGroups.length, 1);
     assert.equal(first.bus_group_id, ownGroups[0].id);
+    assert.equal(first.origin_canton_code, '1801');
+    assert.equal(first.destination_canton_code, '1701');
     assert.equal(first.departure_time, '00:00');
     assert.equal(first.cooperative_id, cooperativeIds[0]);
     assert.deepEqual(first.segment_prices, [2]);
