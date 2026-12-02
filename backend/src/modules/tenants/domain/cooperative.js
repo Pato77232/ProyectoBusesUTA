@@ -49,4 +49,24 @@ function createCooperativeData(input) {
     address: optionalText(input.address, 'address'),
   });
 }
-module.exports = { createCooperativeData };
+
+function createCooperativeUpdateData(input) {
+  if (
+    !input ||
+    typeof input !== 'object' ||
+    Array.isArray(input) ||
+    Object.keys(input).length === 0 ||
+    Object.keys(input).some((key) => !FIELDS.includes(key))
+  )
+    return invalid();
+
+  const data = {};
+  if ('name' in input) data.name = requiredName(input.name);
+  if ('ruc' in input) data.ruc = ruc(input.ruc);
+  if ('email' in input) data.email = email(input.email);
+  if ('phone' in input) data.phone = phone(input.phone);
+  if ('address' in input) data.address = optionalText(input.address, 'address');
+  return Object.freeze(data);
+}
+
+module.exports = { createCooperativeData, createCooperativeUpdateData };

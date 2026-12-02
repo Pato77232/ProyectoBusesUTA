@@ -37,32 +37,40 @@ module.exports =
         ...new Set(candidates.map((t) => t.cooperativeId)),
       ]);
       if (!Array.isArray(cooperatives)) unavailable();
-      const names = new Map(cooperatives.map((c) => [c.id, c.name]));
-      const trips = candidates.map((trip) => {
-        const cooperativeName = names.get(trip.cooperativeId);
-        if (
-          typeof cooperativeName !== 'string' ||
-          !cooperativeName.trim() ||
-          trip.currency !== 'USD' ||
-          !Number.isSafeInteger(trip.amountCents) ||
-          trip.amountCents <= 0
-        )
-          unavailable();
-        // Proyección explícita: una extensión del proveedor no filtra asientos ni PII.
-        return {
-          tripId: trip.tripId,
-          cooperativeId: trip.cooperativeId,
-          cooperativeName,
-          fromPosition: trip.fromPosition,
-          toPosition: trip.toPosition,
-          boardingAt: trip.boardingAt,
-          arrivalAt: trip.arrivalAt,
-          origin: trip.origin,
-          destination: trip.destination,
-          currency: 'USD',
-          amountCents: trip.amountCents,
-        };
-      });
+      const cooperativeById = new Map(
+        cooperatives.map((cooperative) => [cooperative.id, cooperative]),
+      );
+      for (const trip of candidates) {
+        const cooperative = cooperativeById.get(trip.cooperativeId);
+        if (!cooperative || !['ACTIVE', 'INACTIVE'].includes(cooperative.status)) unavailable();
+      }
+      const trips = candidates
+        .filter((trip) => cooperativeById.get(trip.cooperativeId).status === 'ACTIVE')
+        .map((trip) => {
+          const cooperativeName = cooperativeById.get(trip.cooperativeId).name;
+          if (
+            typeof cooperativeName !== 'string' ||
+            !cooperativeName.trim() ||
+            trip.currency !== 'USD' ||
+            !Number.isSafeInteger(trip.amountCents) ||
+            trip.amountCents <= 0
+          )
+            unavailable();
+          // Proyección explícita: una extensión del proveedor no filtra asientos ni PII.
+          return {
+            tripId: trip.tripId,
+            cooperativeId: trip.cooperativeId,
+            cooperativeName,
+            fromPosition: trip.fromPosition,
+            toPosition: trip.toPosition,
+            boardingAt: trip.boardingAt,
+            arrivalAt: trip.arrivalAt,
+            origin: trip.origin,
+            destination: trip.destination,
+            currency: 'USD',
+            amountCents: trip.amountCents,
+          };
+        });
       trips.sort(
         (a, b) =>
           Date.parse(a.boardingAt) - Date.parse(b.boardingAt) || a.tripId.localeCompare(b.tripId),

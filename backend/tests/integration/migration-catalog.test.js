@@ -530,10 +530,13 @@ function comparableRows(table, rows, data) {
       delete value.chassis_option;
       return { row: JSON.stringify(value) };
     });
+  // CRF-000059: las cooperativas históricas reciben ACTIVE al instalar la columna nueva.
   // CRF-000060: el perfil visual queda vacío en las cooperativas existentes.
   if (table === 'cooperatives')
     return rows.map(({ row }) => {
       const value = JSON.parse(row);
+      if ('status' in value) expect(value.status).toBe('ACTIVE');
+      delete value.status;
       for (const column of ['description', 'primary_color', 'secondary_color']) {
         if (column in value) expect(value[column]).toBeNull();
         delete value[column];
@@ -686,5 +689,38 @@ test('actualiza las 21 migraciones actuales de develop y conserva identidades op
     await expectBookingIdType(pool, 'text');
     await expect(migrate(url)).resolves.toHaveLength(activeNames.length - 21);
     await expect(pool.query('DELETE FROM bus_seats')).rejects.toMatchObject({ code: '23001' });
+  });
+});
+
+test('down de estado de cooperativa rechaza INACTIVE y conserva datos y esquema', async () => {
+  await database(async ({ pool, url }) => {
+    await migrate(url);
+    // CRF-000060 se aplica después: se revierte primero para que el estado sea la última migración.
+    await downTo(pool, url, '1794450000000-cooperative-status');
+    const cooperativeId = randomUUID();
+    await pool.query(
+      "INSERT INTO cooperatives(id,name,ruc,status) VALUES($1,'Cooperativa inactiva','1791000013001','INACTIVE')",
+      [cooperativeId],
+    );
+    const before = await snapshot(pool);
+
+    await expect(migrate(url, 'down')).rejects.toThrow();
+    expect(await snapshot(pool)).toEqual(before);
+    expect(
+      (await pool.query('SELECT id,status FROM cooperatives WHERE id=$1', [cooperativeId])).rows,
+    ).toEqual([{ id: cooperativeId, status: 'INACTIVE' }]);
+
+    await pool.query("UPDATE cooperatives SET status='ACTIVE' WHERE id=$1", [cooperativeId]);
+    await migrate(url, 'down');
+    expect(
+      (
+        await pool.query(
+          "SELECT 1 FROM information_schema.columns WHERE table_name='cooperatives' AND column_name='status'",
+        )
+      ).rows,
+    ).toEqual([]);
+    expect(
+      (await pool.query('SELECT id,name FROM cooperatives WHERE id=$1', [cooperativeId])).rows,
+    ).toEqual([{ id: cooperativeId, name: 'Cooperativa inactiva' }]);
   });
 });
