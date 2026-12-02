@@ -50,11 +50,11 @@ export function mountPlaceFields(input) {
     input.dispatchEvent(new document.defaultView.Event('input'));
   }
 
-  function renderCantons() {
+  function renderCantons(notify = true) {
     const code = province.select.value;
     canton.search.disabled = canton.select.disabled = !code;
     render(canton, cantons.filter(({ province_code }) => province_code === code), 'Selecciona un cantón');
-    updateValue();
+    if (notify !== false) updateValue();
   }
 
   province.search.addEventListener('input', () => render(province, provinces, 'Selecciona una provincia'));
@@ -68,11 +68,16 @@ export function mountPlaceFields(input) {
   return {
     id,
     control: canton.select,
+    provinceControl: province.select,
     code: () => canton.select.value,
-    setPlaces(catalog) {
+    setPlaces(catalog, selectedCode) {
       ({ provinces, cantons } = catalog);
       render(province, provinces, 'Selecciona una provincia');
-      renderCantons();
+      if (selectedCode !== undefined) {
+        province.select.value = cantons.find(({ code }) => code === selectedCode)?.province_code ?? '';
+        renderCantons(false);
+        canton.select.value = selectedCode;
+      } else renderCantons();
     },
     reset() {
       province.search.value = province.select.value = canton.search.value = canton.select.value = '';
