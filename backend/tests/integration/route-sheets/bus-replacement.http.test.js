@@ -1,6 +1,7 @@
 // CRF-000049 (A-05): sustitución del bus averiado en una hoja publicada, con PostgreSQL real.
 const http = require('node:http');
 const { randomUUID } = require('node:crypto');
+const { setTimeout: delay } = require('node:timers/promises');
 const { start } = require('../../../src/server');
 const { createHasher } = require('../../../src/modules/auth/infrastructure/password-hasher');
 const { runMigration, testPool } = require('../../helpers/database');
@@ -79,14 +80,14 @@ async function publishSheet(busId) {
   return { id, tripIds: (await published.json()).routeSheet.commercial.tripIds };
 }
 
-async function occupySeat(tripId, seatId) {
+async function occupySeat(tripId, seatId, db = pool) {
   const bookingId = randomUUID();
   const now = new Date();
-  await pool.query('INSERT INTO booking_trip_locks VALUES($1,$2) ON CONFLICT DO NOTHING', [
+  await db.query('INSERT INTO booking_trip_locks VALUES($1,$2) ON CONFLICT DO NOTHING', [
     owner.cooperativeId,
     tripId,
   ]);
-  await pool.query(
+  await db.query(
     `INSERT INTO bookings(
       id,cooperative_id,trip_id,owner_id,from_position,to_position,status,summary,
       base_price_cents,discount_cents,total_price_cents,created_at,expires_at,
@@ -101,7 +102,7 @@ async function occupySeat(tripId, seatId) {
       new Date(now.getTime() + 300000),
     ],
   );
-  await pool.query(
+  await db.query(
     `INSERT INTO booking_seat_allocations
       (booking_id,cooperative_id,trip_id,seat_id,from_position,to_position,status,active)
       VALUES($1,$2,$3,$4,0,1,'RESERVED',true)`,
@@ -314,4 +315,97 @@ test('los reemplazos guardados no se pueden modificar, borrar ni revertir', asyn
     'No se puede revertir con sustituciones de bus registradas.',
   );
   expect(await replacementCount()).toBe(tripIds.length);
+});
+
+// DES-1 y DES-2: el reemplazo toma el mismo candado de inventario que la reserva
+// (INSERT … ON CONFLICT DO NOTHING y SELECT … FOR UPDATE sobre booking_trip_locks; espera en
+// el primero que encuentre ocupado), así que espera a una reserva en curso
+// y, al continuar, ve el asiento que esa reserva confirmó.
+async function waitForLockWait(timeoutMs = 5000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const { rows } = await pool.query(
+      `SELECT count(*)::int n FROM pg_stat_activity
+       WHERE wait_event_type = 'Lock' AND query ILIKE '%booking_trip_locks%'`,
+    );
+    if (rows[0].n > 0) return true;
+    await delay(50);
+  }
+  return false;
+}
+
+test('espera a la reserva que tiene el candado del viaje y valida con el asiento ya ocupado', async () => {
+  const seat = upperSeat(await seatMap(tripIds[0]));
+  const booking = await pool.connect();
+  let pending;
+  try {
+    // Reserva en curso: mismo protocolo que pg-booking.repository (reserveTrip).
+    await booking.query('BEGIN');
+    await booking.query(
+      'INSERT INTO booking_trip_locks (cooperative_id, trip_id) VALUES ($1,$2) ON CONFLICT DO NOTHING',
+      [owner.cooperativeId, tripIds[0]],
+    );
+    await booking.query(
+      'SELECT trip_id FROM booking_trip_locks WHERE cooperative_id = $1 AND trip_id = $2 FOR UPDATE',
+      [owner.cooperativeId, tripIds[0]],
+    );
+    await occupySeat(tripIds[0], seat.seatId, booking);
+
+    pending = replace({ toBusId: buses.small });
+    expect(await waitForLockWait()).toBe(true);
+    expect(await replacementCount()).toBe(0);
+    await booking.query('COMMIT');
+  } catch (error) {
+    await booking.query('ROLLBACK').catch(() => {});
+    await pending?.catch(() => {}); // no dejar la petición viva para la siguiente prueba
+    throw error;
+  } finally {
+    booking.release();
+  }
+
+  // Tras confirmar la reserva, el reemplazo continúa y rechaza el bus sin ese asiento.
+  const response = await pending;
+  expect(response.status).toBe(409);
+  expect(await errorCode(response)).toBe('BUS_REPLACEMENT_SEATS_INCOMPATIBLE');
+  expect(await replacementCount()).toBe(0);
+});
+
+test('si falla a mitad de la transacción no deja reemplazos, auditoría ni candados tomados', async () => {
+  const seat = upperSeat(await seatMap(tripIds[0]));
+  await occupySeat(tripIds[0], seat.seatId);
+  // Falla inducida solo en esta prueba: la auditoría se escribe después de los reemplazos.
+  await pool.query(`CREATE FUNCTION crf49_fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN RAISE EXCEPTION 'fallo inducido CRF-000049'; END $$`);
+  await pool.query(`CREATE TRIGGER crf49_fail_audit BEFORE INSERT ON route_sheet_modification_logs
+    FOR EACH ROW WHEN (NEW.action = 'BUS_REPLACEMENT') EXECUTE FUNCTION crf49_fail_audit()`);
+  try {
+    const response = await replace({});
+    expect(response.status).toBe(500);
+  } finally {
+    await pool.query('DROP TRIGGER crf49_fail_audit ON route_sheet_modification_logs');
+    await pool.query('DROP FUNCTION crf49_fail_audit()');
+  }
+
+  expect(await replacementCount()).toBe(0);
+  const { rows } = await pool.query(
+    "SELECT (SELECT count(*)::int FROM route_sheet_bus_replacements) r, (SELECT count(*)::int FROM route_sheet_modification_logs WHERE action='BUS_REPLACEMENT') a",
+  );
+  expect(rows[0]).toEqual({ r: 0, a: 0 });
+  // El candado del viaje quedó libre: una reserva lo toma sin esperar.
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await expect(
+      client.query(
+        'SELECT trip_id FROM booking_trip_locks WHERE cooperative_id = $1 AND trip_id = $2 FOR UPDATE NOWAIT',
+        [owner.cooperativeId, tripIds[0]],
+      ),
+    ).resolves.toBeDefined();
+  } finally {
+    await client.query('ROLLBACK');
+    client.release();
+  }
+  // El viaje sigue con el bus original y el asiento ocupado intacto.
+  expect((await seatMap(tripIds[0])).find((s) => s.label === seat.label)).toEqual(seat);
+  expect((await replace({})).status).toBe(201);
 });
