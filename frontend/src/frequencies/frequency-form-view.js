@@ -101,6 +101,8 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
         stop.value,
         'stops-hint',
       );
+      item.append(wrap);
+      list.append(item);
       if (places) {
         const picker = mountPlaceFields(input);
         stopFields.set(stop.id, picker);
@@ -165,8 +167,7 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
         });
         actions.append(button);
       }
-      item.append(wrap, actions);
-      list.append(item);
+      item.append(actions);
     });
   }
   for (const name of [

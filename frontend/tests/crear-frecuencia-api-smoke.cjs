@@ -41,8 +41,8 @@ async function fill(browser, hour = '00:00', stops = false) {
       canton.dispatchEvent(new Event('change'));
     }
   `);
-  if (stops)
-    await browser.evaluate(`
+  if (stops) {
+    const failure = await browser.evaluate(`(() => { try {
       for (const [id, provinceCode, cantonCode, query] of [
         ['stop-1', '05', '0501', 'lata'],
         ['stop-2', '06', '0601', 'rio'],
@@ -70,7 +70,10 @@ async function fill(browser, hour = '00:00', stops = false) {
         input.value = ['08:00', '08:15'][index];
         input.dispatchEvent(new Event('input', { bubbles: true }));
       });
-    `);
+      return null;
+    } catch (error) { return error.message; } })()`);
+    assert.equal(failure, null);
+  }
   await browser.evaluate(
     `document.querySelectorAll('#price-list input').forEach((node,index)=>{node.value=String(index+2);node.dispatchEvent(new Event('input',{bubbles:true}));})`,
   );
