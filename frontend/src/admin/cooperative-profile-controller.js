@@ -2,6 +2,8 @@ import {
   FIELD_MESSAGES,
   LOGO_PATH,
   PROFILE_PATH,
+  RESTORE_CONFIRMATION,
+  RESTORE_LOGO_PATH,
   SESSION_PATH,
   fieldFromError,
   validateLogo,
@@ -108,5 +110,21 @@ export function createCooperativeProfileController({ client, view }) {
     }
   }
 
-  return { start, save, uploadLogo };
+  // CRF-000066: restituye el logo anterior tras confirmar, porque reemplaza el logo visible.
+  async function restoreLogo(confirm) {
+    if (busy || !confirm(RESTORE_CONFIRMATION)) return;
+    busy = true;
+    view.setBusy(true);
+    try {
+      const { profile } = await client.request(RESTORE_LOGO_PATH, { method: "POST" });
+      view.saved({ message: "Se restituyó el logo anterior.", profile });
+    } catch (error) {
+      failed(error, "No pudimos restituir el logo anterior.");
+    } finally {
+      busy = false;
+      view.setBusy(false);
+    }
+  }
+
+  return { start, save, uploadLogo, restoreLogo };
 }
