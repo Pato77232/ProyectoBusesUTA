@@ -43,6 +43,12 @@ export function createFrequencyListView(
       ["Origen", row.origin],
       ["Destino", row.destination],
       ["Hora de salida", row.departure_time],
+      [
+        "Hora de llegada",
+        row.schedule
+          ? `${row.schedule.arrivalTime}${row.schedule.points.at(-1).arrivalMinutes >= 1440 ? " (día siguiente)" : ""}`
+          : "Pendiente de configurar",
+      ],
       ["Resolución ANT", row.ant_resolution_number],
       ["Estado", label(row.status)],
       ["Identificador", row.id],

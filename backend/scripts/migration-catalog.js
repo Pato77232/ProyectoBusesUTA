@@ -51,6 +51,7 @@ const activeNames = Object.freeze([
   '1794410000000-cooperative-seat-types',
   '1794420000000-link-frequencies-to-bus-groups',
   '1794430000000-bus-catalogs',
+  '1794430000000-daily-route-rotation',
   '1794440000000-create-places',
   '1794440000001-link-frequency-cantons',
 ]);

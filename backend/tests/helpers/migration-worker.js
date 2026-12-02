@@ -9,6 +9,10 @@ async function run() {
   const action = process.argv[2];
   const input = JSON.parse(process.argv[3] || '{}');
   if (action === 'migrate') return migrate(databaseUrl, input.direction);
+  if (action === 'downThrough') {
+    const { diagnose } = require('../../scripts/diagnose-migrations');
+    return diagnose({ direction: 'down', target: input.target });
+  }
   const { runner, PG_MIGRATE_LOCK_ID } = await import('node-pg-migrate');
   if (action === 'lockId') return PG_MIGRATE_LOCK_ID;
   const directory =

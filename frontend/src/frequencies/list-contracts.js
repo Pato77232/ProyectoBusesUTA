@@ -47,7 +47,11 @@ export function readFrequency(row, cooperativeId, expectedId) {
         price <= 0 ||
         price > 99_999_999.99 ||
         Math.abs(price * 100 - Math.round(price * 100)) > 0.000001,
-    )
+    ) ||
+    (row.schedule &&
+      (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.schedule.arrivalTime) ||
+        !Array.isArray(row.schedule.points) ||
+        row.schedule.points.length !== row.stops.length + 2))
   )
     throw new Error("Frecuencia no verificable.");
   const points = [row.origin, ...row.stops, row.destination].map(normalize);
@@ -59,6 +63,7 @@ export function readFrequency(row, cooperativeId, expectedId) {
     origin: row.origin,
     destination: row.destination,
     departure_time: row.departure_time,
+    ...(row.schedule && { schedule: globalThis.structuredClone(row.schedule) }),
     ant_resolution_number: row.ant_resolution_number,
     status: row.status,
     stops: Object.freeze([...row.stops]),

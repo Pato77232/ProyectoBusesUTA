@@ -40,6 +40,17 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
     wrap.append(label, input, error);
     return { wrap, input };
   }
+  if (connected) {
+    const departure = find('departure_time');
+    const extra = field(
+      'arrival_time',
+      'Hora de llegada al destino',
+      '',
+      'stops-hint',
+    );
+    extra.input.type = 'time';
+    departure.closest('div').after(extra.wrap);
+  }
   const locationFields = places ? ['origin', 'destination'].map((id) => mountPlaceFields(find(id))) : [];
   const control = (id) => locationFields.find((fields) => fields.id === id)?.control ?? find(id);
   function clearErrors() {
@@ -89,6 +100,31 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
         clearErrors();
         renderPrices();
       });
+      if (connected)
+        for (const [kind, label] of [
+          ['arrival', 'Llegada'],
+          ['departure', 'Salida'],
+        ]) {
+          const time = field(
+            `${kind}-${stop.id}`,
+            `${label} de parada ${index + 1}`,
+            stop[`${kind}_time`] || '',
+            'stops-hint',
+          );
+          time.input.type = 'time';
+          time.input.addEventListener('input', () => {
+            draft = {
+              ...draft,
+              stops: draft.stops.map((item) =>
+                item.id === stop.id
+                  ? { ...item, [`${kind}_time`]: time.input.value }
+                  : item,
+              ),
+            };
+            clearErrors();
+          });
+          item.append(time.wrap);
+        }
       const actions = element('div', null, 'frequency-stop-actions');
       for (const [text, direction] of [
         ['Subir', -1],
@@ -149,6 +185,18 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
     if (connected && find('frequency-fields').disabled) return;
     clearErrors();
     const { errors, data } = reviewDraft(draft);
+    if (connected) {
+      const validTime = (value) =>
+        /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value || '');
+      if (!validTime(find('arrival_time').value))
+        errors.arrival_time = 'Introduce la hora de llegada al destino.';
+      for (const stop of draft.stops)
+        for (const kind of ['arrival', 'departure']) {
+          if (!validTime(stop[`${kind}_time`]))
+            errors[`${kind}-${stop.id}`] =
+              'Completa el horario de esta parada.';
+        }
+    }
     if (connected && !group.value)
       errors.bus_group_id = 'Selecciona el grupo de buses de la frecuencia.';
     for (const [id, message] of Object.entries(errors)) {
@@ -162,6 +210,11 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
       onValid({
         ...data,
         bus_group_id: group.value,
+        arrival_time: find('arrival_time').value,
+        stop_times: draft.stops.map((stop) => ({
+          arrival_time: stop.arrival_time,
+          departure_time: stop.departure_time,
+        })),
         ...Object.fromEntries(locationFields.map(({ id, code }) => [`${id}_canton_code`, code()])),
       });
       return;
@@ -226,6 +279,10 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
             ),
           ],
           ['Hora de salida', frequency.departure_time],
+          [
+            'Hora de llegada',
+            frequency.schedule?.arrivalTime || 'Pendiente de configurar',
+          ],
           ['Resolución ANT', frequency.ant_resolution_number],
           ['Estado', frequency.status === 'ACTIVE' ? 'Activa' : 'Inactiva'],
         ]) {

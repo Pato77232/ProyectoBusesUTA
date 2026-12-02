@@ -11,6 +11,7 @@ const {
 let pool;
 let repository;
 let cooperativeId;
+const groups = new Map();
 let anotherCooperativeId;
 const groups = new Map();
 
@@ -25,7 +26,7 @@ async function createCooperative(name) {
   );
   const id = rows[0].id;
   const group = await pool.query(
-    "INSERT INTO bus_groups (cooperative_id, name, category) VALUES ($1, 'Grupo QA', 'CANTONAL') RETURNING id",
+    "INSERT INTO bus_groups(cooperative_id,name,category) VALUES($1,'Interprovincial','LONG_ROUTE') RETURNING id",
     [id],
   );
   groups.set(id, group.rows[0].id);

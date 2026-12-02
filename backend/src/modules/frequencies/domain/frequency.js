@@ -8,6 +8,7 @@ const { createFrequencyStatus } = require('./frequency-status');
 const { createStop, placeKey } = require('./stop');
 const { createSegmentPrice } = require('./segment-price');
 const { createBusGroupId } = require('./bus-group-id');
+const createFrequencySchedule = require('./frequency-schedule');
 
 const FIELDS = [
   'origin',
@@ -18,6 +19,8 @@ const FIELDS = [
   'stops',
   'segment_prices',
   'bus_group_id',
+  'arrival_time',
+  'stop_times',
 ];
 // El servidor toma la cooperativa de la sesión: si llega en el cuerpo, se ignora (RN-02).
 const IGNORED_FIELDS = ['cooperative_id'];
@@ -87,6 +90,7 @@ function createFrequency(input) {
   if (originKey === destinationKey) return invalid();
 
   const stops = createStops(input.stops, originKey, destinationKey);
+  if (input.stop_times !== undefined && input.arrival_time === undefined) return invalid();
 
   return Object.freeze({
     bus_group_id: createBusGroupId(input.bus_group_id),
@@ -97,6 +101,14 @@ function createFrequency(input) {
     status: createFrequencyStatus(input.status),
     stops,
     segment_prices: createSegmentPrices(input.segment_prices, stops.length + 1),
+    ...(input.arrival_time !== undefined && {
+      schedule: createFrequencySchedule(
+        input.departure_time,
+        input.arrival_time,
+        input.stop_times ?? [],
+        stops.length,
+      ),
+    }),
   });
 }
 

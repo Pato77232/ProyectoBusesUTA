@@ -31,9 +31,13 @@ test('upgrade desde develop conserva bus inactivo, asientos y migraciones de caj
     await admin.query('CREATE DATABASE ' + name);
     created = true;
     pool = new Pool({ connectionString: url.href });
-    const developNames = activeNames.slice(0, -1);
+    const target = '1794410000000-cooperative-seat-types';
+    const position = activeNames.indexOf(target);
+    expect(position).toBeGreaterThan(0);
+    const developNames = activeNames.slice(0, position);
+    const pendingNames = activeNames.slice(position);
     expect(developNames.at(-1)).toBe('1794400000000-custom-seat-layouts');
-    expect(activeNames.at(-1)).toBe('1794410000000-cooperative-seat-types');
+    expect(pendingNames[0]).toBe(target);
     await worker(url.href, 'raw', { names: developNames });
     const fixtures = await fleetFixtures(pool);
     const repository = new PgBusRepository(pool);
@@ -43,7 +47,7 @@ test('upgrade desde develop conserva bus inactivo, asientos y migraciones de caj
     await repository.updateStatus(bus.id, fixtures.first.cooperativeId, 'INACTIVE');
     const beforeBus = (await pool.query('SELECT * FROM buses ORDER BY id')).rows;
     const beforeSeats = (await pool.query('SELECT * FROM bus_seats ORDER BY id')).rows;
-    expect(await worker(url.href, 'migrate')).toHaveLength(1);
+    expect(await worker(url.href, 'migrate')).toHaveLength(pendingNames.length);
     expect(
       (await pool.query('SELECT name FROM pgmigrations ORDER BY run_on,id')).rows.map(
         (row) => row.name,
@@ -58,14 +62,19 @@ test('upgrade desde develop conserva bus inactivo, asientos y migraciones de caj
         .filter((seat) => seat.category === 'NORMAL')
         .every((seat) => seat.seatType.name === 'Normal'),
     ).toBe(true);
-    await worker(url.href, 'migrate', { direction: 'down' });
+    for (const name of [...pendingNames].reverse()) {
+      expect(
+        (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC LIMIT 1')).rows[0].name,
+      ).toBe(name);
+      await worker(url.href, 'migrate', { direction: 'down' });
+    }
     expect((await pool.query('SELECT * FROM buses ORDER BY id')).rows).toEqual(beforeBus);
     expect(
       (await pool.query('SELECT name FROM pgmigrations ORDER BY run_on,id')).rows.map(
         (row) => row.name,
       ),
     ).toEqual(developNames);
-    expect(await worker(url.href, 'migrate')).toHaveLength(1);
+    expect(await worker(url.href, 'migrate')).toHaveLength(pendingNames.length);
   } finally {
     await pool?.end();
     if (created) {

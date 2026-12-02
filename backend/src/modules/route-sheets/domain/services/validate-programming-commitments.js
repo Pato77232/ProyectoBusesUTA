@@ -35,6 +35,22 @@ function validateProgrammingCommitments(
   const busIds = new Set(
     [...candidate.agendas, ...others.flatMap((p) => p.agendas)].map((a) => a.busId),
   );
+  // El calendario diario ocupa cada fecha completa; no modela traslados físicos.
+  // Los intervalos del mismo grupo ya se comprobaron arriba.
+  if (candidate.rotationCalendar) {
+    for (const other of others) {
+      if (
+        other.agendas.some((a) => candidate.agendas.some((b) => b.busId === a.busId)) &&
+        Date.parse(other.startAt) < Date.parse(candidate.endExclusive) &&
+        Date.parse(candidate.startAt) < Date.parse(other.endExclusive)
+      )
+        conflict(
+          'ROUTE_ROTATION_BUS_CONFLICT',
+          'Un bus tiene otra hoja durante las fechas del calendario.',
+        );
+    }
+    return;
+  }
   for (const busId of busIds) {
     const agendas = [candidate, ...others]
       .flatMap((p) => p.agendas)
