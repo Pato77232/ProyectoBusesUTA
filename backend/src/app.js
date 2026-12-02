@@ -2,6 +2,8 @@ const express = require('express');
 const notFoundHandler = require('./shared/middlewares/not-found-handler');
 const errorHandler = require('./shared/middlewares/error-handler');
 
+const createPlacesRouter = require('./modules/places/router');
+
 const API_PREFIX = '/api/v1';
 
 /**
@@ -47,6 +49,8 @@ function createApp({
     if (pool) await pool.query('SELECT 1');
     res.json({ status: 'ok' });
   });
+
+  if (pool) app.use(API_PREFIX + '/places', createPlacesRouter(pool));
 
   if (auth) app.use(`${API_PREFIX}/auth`, auth.router);
 

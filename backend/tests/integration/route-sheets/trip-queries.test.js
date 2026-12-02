@@ -93,8 +93,16 @@ async function preparedSheet(
   } else
     for (const v of data.frequencies)
       await pool.query(
-        'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
-        [v.id, data.cooperativeId, v.origin, v.destination, v.departureTime, v.antResolutionNumber],
+        'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
+        [
+          v.id,
+          data.cooperativeId,
+          v.origin,
+          v.destination,
+          v.departureTime,
+          v.antResolutionNumber,
+          data.busGroupId,
+        ],
       );
   const created = await client.request('/api/v1/route-sheets', 'POST', {
     busGroupId: data.busGroupId,
@@ -259,8 +267,8 @@ test('consultas paralelas liberan su snapshot antes de consultar otros módulos'
 test('búsqueda nocturna usa la fecha local de cada embarque y su tarifa explícita', async () => {
   const frequencyId = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA')",
-    [frequencyId, owner.cooperativeId],
+    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA',$3)",
+    [frequencyId, owner.cooperativeId, owner.busGroupId],
   );
   await pool.query(
     "INSERT INTO frequency_stops(frequency_id,position,place) VALUES($1,0,'Salcedo')",
@@ -386,8 +394,8 @@ test('búsqueda nocturna usa la fecha local de cada embarque y su tarifa explíc
 test('SEARCH-02: próximas salidas listan el recorrido completo por fecha y cooperativa', async () => {
   const frequencyId = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA')",
-    [frequencyId, owner.cooperativeId],
+    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,'Ambato','Latacunga','23:00','ANT-NOCTURNA-QA',$3)",
+    [frequencyId, owner.cooperativeId, owner.busGroupId],
   );
   await pool.query(
     "INSERT INTO frequency_stops(frequency_id,position,place) VALUES($1,0,'Salcedo')",

@@ -32,7 +32,10 @@ test('actualiza develop sin inventar modelos; down sin asignaciones preserva bus
   try {
     await admin.query('CREATE DATABASE ' + name);
     pool = new Pool({ connectionString: url.href });
-    await worker(url.href, 'raw', { names: activeNames.slice(0, -1) });
+    const target = '1794430000000-bus-catalogs';
+    const position = activeNames.indexOf(target);
+    expect(position).toBeGreaterThan(0);
+    await worker(url.href, 'raw', { names: activeNames.slice(0, position) });
     const fixtures = await fleetFixtures(pool);
     const buses = new PgBusRepository(pool);
     const legacy = await buses.create(busRequest(fixtures.first));
@@ -40,7 +43,9 @@ test('actualiza develop sin inventar modelos; down sin asignaciones preserva bus
     await worker(url.href, 'migrate', { direction: 'up' });
     const after = (await pool.query('SELECT * FROM buses WHERE id=$1', [legacy.id])).rows[0];
     expect(after).toEqual({ ...before, chassis_option_id: null, chassis_option: null });
-    await worker(url.href, 'migrate', { direction: 'down' });
+    const reverted = await worker(url.href, 'downThrough', { target });
+    expect(reverted.ok).toBe(true);
+    expect(reverted.steps.at(-1).migration).toBe(target);
     expect((await pool.query('SELECT * FROM buses WHERE id=$1', [legacy.id])).rows[0]).toEqual(
       before,
     );
@@ -55,6 +60,18 @@ test('actualiza develop sin inventar modelos; down sin asignaciones preserva bus
         data: { plate: 'XYZ-1234', vin: 'OTRO', unitNumber: 2 },
       }),
     );
+    const last = (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC')).rows;
+    const above = last.slice(
+      0,
+      last.findIndex(({ name }) => name === target),
+    );
+    if (above.length) {
+      const report = await worker(url.href, 'downThrough', { target: above.at(-1).name });
+      expect(report.ok).toBe(true);
+    }
+    expect(
+      (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC LIMIT 1')).rows[0].name,
+    ).toBe(target);
     await expect(worker(url.href, 'migrate', { direction: 'down' })).rejects.toThrow();
     expect(
       (await pool.query('SELECT chassis_option FROM buses WHERE chassis_option_id=$1', [option.id]))

@@ -3,6 +3,7 @@ function programmingEditInput(programming) {
   return {
     cycleStartDate: programming.cycleStartDate,
     cycleLengthDays: programming.cycleLengthDays,
+    ...(programming.rotationCalendar && { rotationCalendar: programming.rotationCalendar }),
     requiredServices: programming.requiredServices.map(({ id, frequencyId, departureAt }) => ({
       id,
       frequencyId,

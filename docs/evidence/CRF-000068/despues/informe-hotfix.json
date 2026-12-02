@@ -1,0 +1,45 @@
+{
+  "modo": "hotfix",
+  "fecha": "2026-12-01T19:43:22.584Z",
+  "pasos": [
+    "Hoja de ruta Ambato → Quito publicada para el 2030-01-01",
+    "Buscador con hotfix: /api/v1/trips → HTTP 200 con 1 viaje; próximas salidas → HTTP 200",
+    "Reserva creada desde el enlace del buscador, asiento 9413acbb-7c08-43d6-b082-37058b403c8b",
+    "Comprobante subido dentro del plazo",
+    "Comprobante aprobado por el oficinista de la cooperativa; asiento vendido",
+    "Boleto con QR visible en «Mis boletos»"
+  ],
+  "busqueda": {
+    "mode": "ready",
+    "message": "Elige un viaje para consultar sus asientos.",
+    "results": 1,
+    "href": "/pages/reservas.html?tripId=d516f371-c78b-4047-943c-4200942e41ea&fromPosition=0&toPosition=1",
+    "path": "/api/v1/trips",
+    "status": 200,
+    "code": null
+  },
+  "proximasSalidas": {
+    "mode": "empty",
+    "message": "No hay salidas a la venta en los próximos 7 días.",
+    "status": 200
+  },
+  "reserva": {
+    "asiento": "9413acbb-7c08-43d6-b082-37058b403c8b",
+    "estadoTrasReservar": {
+      "booking": "PENDING_PAYMENT",
+      "seats": [
+        "RESERVED"
+      ]
+    },
+    "estadoTrasAprobar": {
+      "booking": "SOLD",
+      "seats": [
+        "SOLD"
+      ]
+    }
+  },
+  "boleto": {
+    "qr": 1,
+    "referencia": "Reserva 941584de-01fd-4dfa-aa2b-3bbdf02dc89b"
+  }
+}

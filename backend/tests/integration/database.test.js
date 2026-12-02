@@ -5,6 +5,7 @@ const { Pool } = require('pg');
 const { activeNames } = require('../../scripts/migration-catalog');
 const { assertTestDatabase } = require('../../scripts/test-database');
 const { testPool } = require('../helpers/database');
+const { rollbackThrough } = require('../helpers/migration-target');
 let pool, admin, databaseUrl;
 let created = false;
 const databaseName = 'migration_cycle_' + randomUUID().replaceAll('-', '') + '_test';
@@ -42,11 +43,7 @@ test('migraciones reversibles y reaplicación sin duplicados en PostgreSQL', asy
   expect(migrationNames.length).toBeGreaterThanOrEqual(2);
   const before = await pool.query('SELECT name FROM pgmigrations ORDER BY name');
   expect(before.rows.map((row) => row.name)).toEqual(migrationNames);
-  for (const name of [...migrationNames].reverse()) {
-    const current = await pool.query('SELECT name FROM pgmigrations ORDER BY name DESC LIMIT 1');
-    expect(current.rows[0].name).toBe(name);
-    runMigration('down');
-  }
+  await rollbackThrough(pool, migrationNames[0], databaseUrl);
   const result = await pool.query("SELECT to_regclass('infrastructure_checks') AS table_name");
   expect(result.rows[0].table_name).toBeNull();
   expect((await pool.query('SELECT * FROM pgmigrations')).rows).toHaveLength(0);
@@ -62,11 +59,7 @@ test('la migración de frecuencias exige un grupo por cooperativa aunque haya va
     name.endsWith('-link-frequencies-to-bus-groups'),
   );
   expect(migrationIndex).toBeGreaterThanOrEqual(0);
-  for (const name of migrationNames.slice(migrationIndex).reverse()) {
-    const current = await pool.query('SELECT name FROM pgmigrations ORDER BY name DESC LIMIT 1');
-    expect(current.rows[0].name).toBe(name);
-    runMigration('down');
-  }
+  await rollbackThrough(pool, migrationNames[migrationIndex], databaseUrl);
 
   const cooperativeId = randomUUID();
   const groupId = randomUUID();
@@ -119,4 +112,24 @@ test('la migración de frecuencias exige un grupo por cooperativa aunque haya va
     [cooperativeId],
   );
   expect(rows).toEqual([{ bus_group_id: groupId }, { bus_group_id: groupId }]);
+});
+
+test('el catálogo geográfico incluye 24 provincias y 223 cantones agrupados', async () => {
+  const { rows } = await pool.query(`
+    SELECT p.code, count(c.code)::int AS cantons
+    FROM place_provinces p
+    LEFT JOIN place_cantons c ON c.province_code = p.code
+    GROUP BY p.code ORDER BY p.code
+  `);
+  expect(rows.map(({ cantons }) => cantons)).toEqual([
+    15, 7, 7, 6, 7, 10, 14, 8, 25, 6, 16, 13, 22, 13, 5, 4, 8, 9, 9, 3, 7, 4, 2, 3,
+  ]);
+  await expect(pool.query(
+    "SELECT name, province_code FROM place_cantons WHERE code IN ('2302', 'borbon') ORDER BY code",
+  )).resolves.toMatchObject({
+    rows: [
+      { name: 'La Concordia', province_code: '23' },
+      { name: 'Borbón', province_code: '08' },
+    ],
+  });
 });
