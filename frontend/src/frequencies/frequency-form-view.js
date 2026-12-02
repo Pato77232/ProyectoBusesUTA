@@ -52,7 +52,12 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
     departure.closest('div').after(extra.wrap);
   }
   const locationFields = places ? ['origin', 'destination'].map((id) => mountPlaceFields(find(id))) : [];
-  const control = (id) => locationFields.find((fields) => fields.id === id)?.control ?? find(id);
+  let placeCatalog;
+  const stopFields = new Map();
+  const control = (id) => {
+    const fields = stopFields.get(id) ?? locationFields.find((item) => item.id === id);
+    return fields ? (fields.control.disabled ? fields.provinceControl : fields.control) : find(id);
+  };
   function clearErrors() {
     form
       .querySelectorAll('[aria-invalid]')
@@ -87,6 +92,7 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
   function renderStops() {
     const list = find('stop-list');
     list.replaceChildren();
+    stopFields.clear();
     draft.stops.forEach((stop, index) => {
       const item = element('li', null, 'frequency-stop');
       const { wrap, input } = field(
@@ -95,8 +101,13 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
         stop.value,
         'stops-hint',
       );
+      if (places) {
+        const picker = mountPlaceFields(input);
+        stopFields.set(stop.id, picker);
+        if (placeCatalog) picker.setPlaces(placeCatalog, stop.cantonCode ?? '');
+      }
       input.addEventListener('input', () => {
-        draft = editStop(draft, stop.id, input.value);
+        draft = editStop(draft, stop.id, input.value, stopFields.get(stop.id)?.code());
         clearErrors();
         renderPrices();
       });
@@ -147,7 +158,7 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
           const focusId = direction
             ? stop.id
             : draft.stops[Math.min(index, draft.stops.length - 1)]?.id;
-          (focusId ? find(focusId) : find('add-stop')).focus();
+          (focusId ? control(focusId) : find('add-stop')).focus();
           find('stop-status').textContent = direction
             ? `Parada movida a la posición ${draft.stops.findIndex((row) => row.id === stop.id) + 1}. Revisa los valores de los tramos afectados.`
             : 'Parada eliminada. Revisa los valores de los tramos afectados.';
@@ -176,7 +187,7 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
     clearErrors();
     renderStops();
     renderPrices();
-    find(draft.stops.at(-1).id).focus();
+    control(draft.stops.at(-1).id).focus();
     find('stop-status').textContent =
       'Parada añadida. Introduce su nombre y revisa los tramos afectados.';
   });
@@ -215,6 +226,9 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
           arrival_time: stop.arrival_time,
           departure_time: stop.departure_time,
         })),
+        ...(places && draft.stops.length && {
+          stop_canton_codes: draft.stops.map((stop) => stop.cantonCode),
+        }),
         ...Object.fromEntries(locationFields.map(({ id, code }) => [`${id}_canton_code`, code()])),
       });
       return;
@@ -230,7 +244,9 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
   return {
     ...(places && {
       setPlaces(catalog) {
+        placeCatalog = catalog;
         for (const fields of locationFields) fields.setPlaces(catalog);
+        renderStops();
       },
     }),
     setGroups(groups) {
