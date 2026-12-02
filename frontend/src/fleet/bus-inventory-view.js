@@ -210,7 +210,12 @@ function createBusInventoryView(
     const summary = makeElement("dl", "row");
     addValue(summary, "Estado", statusLabel(busStatus(bus)));
     addValue(summary, "Placa", bus.plate);
-    addValue(summary, "Chasis", bus.vin);
+    addValue(summary, "Número de chasis / VIN", bus.vin);
+    addValue(
+      summary,
+      "Modelo / opción de chasis",
+      bus.chassisOption || "Sin catálogo (registro anterior)",
+    );
     addValue(summary, "Número de unidad", bus.unitNumber);
     addValue(summary, "Marca de carrocería", bus.bodyworkBrand);
     addValue(summary, "Color", bus.color);

@@ -84,7 +84,7 @@ beforeEach(async () => {
   await pool.query(
     'TRUNCATE auth_sessions, users, bus_photos, bus_seats, buses, bus_groups, cooperatives CASCADE',
   );
-  fixtures = await fleetFixtures(pool);
+  fixtures = await fleetFixtures(pool, { catalogs: true });
   await fs.rm(root, { recursive: true, force: true });
   await fs.mkdir(root);
   for (const role of ['COOPERATIVE_ADMIN', 'CLERK', 'CUSTOMER', 'SYSTEM_ADMIN']) {
@@ -507,4 +507,21 @@ test.each([
   expect(response.status).toBe(400);
   expect((await response.json()).error).toEqual({ code: 'VALIDATION_ERROR', message, field });
   await assertEmpty();
+});
+
+// CRF-000053: los clientes HTTP también deben utilizar el catálogo activo.
+test('rechaza marca libre o chasis ausente sin guardar datos ni archivos', async () => {
+  const browser = new Browser();
+  await browser.signIn();
+  for (const invalid of [
+    { ...data(), bodyworkBrand: 'Marca no registrada' },
+    { ...data(), chassisOptionId: undefined },
+  ]) {
+    const response = await browser.upload(invalid);
+    expect(response.status).toBe(409);
+    expect((await response.json()).error.code).toBe('BUS_CATALOG_UNAVAILABLE');
+    expect((await pool.query('SELECT id FROM buses')).rows).toHaveLength(0);
+    expect((await pool.query('SELECT id FROM bus_photos')).rows).toHaveLength(0);
+    expect((await fs.readdir(root))).toHaveLength(0);
+  }
 });

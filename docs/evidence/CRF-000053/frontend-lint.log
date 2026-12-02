@@ -1,0 +1,4 @@
+
+> lint
+> node ../backend/node_modules/eslint/bin/eslint.js src/api src/forms tests/forms src/admin src/bookings src/fleet src/auth src/frequencies tests/api tests/admin tests/bookings tests/fleet tests/auth tests/frequencies src/payments tests/payments src/route-sheets tests/route-sheets src/search tests/search src/tickets tests/tickets src/counter tests/counter
+

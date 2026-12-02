@@ -1123,3 +1123,22 @@ Se incorporó develop `5bb77778` después de la corrección `0c6a7378`. Se conse
 ### CRF-000041 — conciliación y prueba funcional, 1 de diciembre de 2026
 
 Se incorporó develop `33faacf0` y se conservaron los registros de ambas ramas. Pasaron 583 pruebas de frontend y un recorrido en Chrome con API y PostgreSQL aislado. Se comprobó una cuadrícula de cinco días, tres frecuencias activas del grupo y dos descansos de día completo, con un bus por fila y día. Quedaron fuera una frecuencia inactiva, otra de otro grupo y un bus inactivo. El primer intento no activó la generación porque faltaba la duración obligatoria del ciclo. El recorrido definitivo completó ese campo. Se retiraron los contenedores y datos del simulacro.
+
+## C-15 / CRF-000053 — actualización local del 1 de diciembre de 2026
+
+| Tarea / responsable | Estado comprobado | Evidencia y pendientes |
+|---|---|---|
+| [CRF-000053](specs/CRF-000053.md) / Pablo | Implementación local completa en `feature/CRF-000053-catalogos-buses`, base `origin/develop` `33faacf`. Cinco commits y push autorizados posteriormente por Pablo; publicación a confirmar contra el SHA remoto al entregar. | Administración General crea/edita/desactiva/reactiva marcas y opciones de chasis; formulario de buses con selectores activos. VIN, placa y unidad se mantienen por bus; snapshots históricos conservados. [Evidencias](evidence/CRF-000053/README.md). Revisión humana, condición formal C1 e integración pendientes. |
+
+Verificación: lint backend/frontend y formato backend aprobados; 583 pruebas frontend, 109 integraciones dirigidas en ocho suites de Flota y recorrido Chrome con stack real aprobados. Migración nueva, actualización histórica y rollback protegido verificados. No se usaron bases interactivas ni se añadieron dependencias. Recursos QA retirados.
+
+La suite general conserva fallos de la base: 2441 unitarias aprobadas/una fallida y 570 integraciones aprobadas/254 fallidas. En una copia de develop sin cambios se reprodujeron el fallo de composición y 255 integraciones fallidas. Comparación final por nombre de prueba: ningún fallo nuevo. No se declara CI global verde ni cierre de la solicitud; detalles y comparación en [verification.json](evidence/CRF-000053/verification.json).
+
+## CRF-000041 / PR #174 — conciliación con develop
+
+Conservados calendario y catálogos de buses al incorporar develop `54a58c1`
+sobre `f7055a1`. Catálogo de 45 migraciones, ambas páginas Docker y registros
+de ambas ramas preservados. Pasaron 2.446 unitarias, 589 pruebas frontend y
+44 integraciones dirigidas, lint y formato. No se repitió toda la integración
+después de esta unión; la aprobación humana y CI siguen pendientes.
+Evidencia: `docs/evidence/CRF-000041/pr174-resolucion.md`.

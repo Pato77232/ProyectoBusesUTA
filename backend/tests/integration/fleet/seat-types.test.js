@@ -1,7 +1,7 @@
+const { rollbackBefore } = require('../../helpers/migration-target');
 const { randomUUID } = require('node:crypto');
 const { setTimeout } = require('node:timers');
 const { runMigration, testPool } = require('../../helpers/database');
-const { rollbackBefore } = require('../../helpers/migration-target');
 const { assertTestDatabase } = require('../../../scripts/test-database');
 const { fleetFixtures, busRequest } = require('../../helpers/fleet-bus');
 const {
@@ -140,6 +140,7 @@ test('fallo del inicializador revierte cooperativa y tipos creados por la misma 
 test('migración se revierte y reaplica, preserva asientos; down rechaza personalizados', async () => {
   await buses.create(busRequest(fixtures.first));
   const before = (await pool.query('SELECT * FROM bus_seats ORDER BY id')).rows;
+  // CRF-000053: prueba la migración de tipos, no la última migración del proyecto.
   await rollbackBefore(pool, '1794410000000-cooperative-seat-types');
   runMigration('down');
   runMigration();

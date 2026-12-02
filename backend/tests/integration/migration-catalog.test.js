@@ -231,6 +231,7 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'booking_seat_allocations',
       'booking_trip_locks',
       'bookings',
+      'bus_catalog_entries',
       'bus_seat_type_assignments',
       'route_sheet_renewals',
       'seat_layout_versions',
@@ -504,6 +505,11 @@ function comparableRows(table, rows, data) {
       const value = JSON.parse(row);
       if ('status' in value) expect(value.status).toBe('ACTIVE');
       delete value.status;
+      // CRF-000053: la migración no inventa marca/modelo para buses existentes.
+      if ('chassis_option_id' in value) expect(value.chassis_option_id).toBeNull();
+      if ('chassis_option' in value) expect(value.chassis_option).toBeNull();
+      delete value.chassis_option_id;
+      delete value.chassis_option;
       return { row: JSON.stringify(value) };
     });
   if (table !== 'payment_proofs') return rows;

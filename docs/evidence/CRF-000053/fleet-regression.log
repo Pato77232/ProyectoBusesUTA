@@ -1,0 +1,26 @@
+
+> busesuta-backend@0.2.1 test:integration
+> cross-env NODE_ENV=test jest tests/integration --runInBand --runTestsByPath tests/integration/fleet/bus-catalogs.test.js tests/integration/fleet/bus-catalogs-migration.test.js tests/integration/fleet/bus.http.test.js tests/integration/fleet/custom-seat-layout.http.test.js tests/integration/fleet/bus.repository.test.js tests/integration/fleet/bus.migration.test.js tests/integration/fleet/seat-types.test.js tests/integration/fleet/bus-admin-queries.repository.test.js
+
+{"level":30,"time":1796161644927,"pid":27,"hostname":"df93a97b4dc6","port":35091,"msg":"Servidor iniciado"}
+{"level":50,"time":1796161648761,"pid":27,"hostname":"df93a97b4dc6","errorType":"Error","msg":"Error no controlado"}
+PASS tests/integration/fleet/bus.http.test.js (8.8 s)
+PASS tests/integration/fleet/seat-types.test.js
+{"level":30,"time":1796161652749,"pid":27,"hostname":"df93a97b4dc6","port":37213,"msg":"Servidor iniciado"}
+PASS tests/integration/fleet/custom-seat-layout.http.test.js
+PASS tests/integration/fleet/bus.repository.test.js
+PASS tests/integration/fleet/bus-catalogs.test.js
+PASS tests/integration/fleet/bus.migration.test.js (7.619 s)
+PASS tests/integration/fleet/bus-admin-queries.repository.test.js
+PASS tests/integration/fleet/bus-catalogs-migration.test.js
+
+Test Suites: 8 passed, 8 total
+Tests:       109 passed, 109 total
+Snapshots:   0 total
+Time:        24.189 s
+Ran all test suites within paths "tests/integration", "tests/integration/fleet/bus-catalogs.test.js", "tests/integration/fleet/bus-catalogs-migration.test.js", "tests/integration/fleet/bus.http.test.js", "tests/integration/fleet/custom-seat-layout.http.test.js", "tests/integration/fleet/bus.repository.test.js", "tests/integration/fleet/bus.migration.test.js", "tests/integration/fleet/seat-types.test.js", "tests/integration/fleet/bus-admin-queries.repository.test.js".
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

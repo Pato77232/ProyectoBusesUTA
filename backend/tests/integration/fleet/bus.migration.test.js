@@ -216,6 +216,7 @@ test('no hay claves foráneas hacia tablas de reservas/viajes nuevas', async () 
     WHERE c.contype='f' AND c.conrelid IN ('buses'::regclass,'bus_seats'::regclass,'bus_photos'::regclass)`)
   ).rows;
   expect(new Set(references.map((entry) => entry.target))).toEqual(
-    new Set(['cooperatives', 'bus_groups', 'buses']),
+    // CRF-000053: referencia al catálogo propio de Fleet; ninguna a Reservas/viajes.
+    new Set(['cooperatives', 'bus_groups', 'buses', 'bus_catalog_entries']),
   );
 });
