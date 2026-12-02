@@ -1,6 +1,7 @@
 import { createApiClient } from "../api/api-client.js";
 import { createEditorController } from "./editor-controller.js";
 import { createEditorView } from "./editor-view.js";
+import { mountBusReplacement } from "./bus-replacement.js";
 let controller;
 const view = createEditorView(document, {
   edit: (...args) => controller.edit(...args),
@@ -21,11 +22,13 @@ const sheetId =
   params.getAll("id").length !== 1
     ? ""
     : params.get("id");
+const client = createApiClient();
 controller = createEditorController({
-  client: createApiClient(),
+  client,
   sheetId,
   view,
 });
+const busReplacement = mountBusReplacement({ document, client, sheetId });
 for (const [form, kind] of [
   ["#program-form", "programming"],
   ["#tariff-form", "tariff"],
@@ -41,3 +44,4 @@ globalThis.addEventListener("beforeunload", (event) => {
   }
 });
 controller.load();
+busReplacement.load();

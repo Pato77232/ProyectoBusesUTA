@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## Edwin — A-05 · CRF-000049, sustitución del bus averiado (hotfix), 1 de diciembre de 2026
+
+| Spec / responsable | Estado y evidencia | Próximo paso |
+| --- | --- | --- |
+| [CRF-000049](specs/CRF-000049.md) / Edwin (reasignada por David desde Leslie) | Rama `hotfix/CRF-000049-sustituir-bus-averiado` desde `main` `12b5f05`. D1–D4 aprobadas por Edwin. `POST /api/v1/route-sheets/:id/bus-replacements`, migración `1794500000000-route-sheet-bus-replacements` y formulario en la hoja publicada. Backend: lint y formato sin errores; 2.251 unitarias y 756 de integración. Frontend: 484 pruebas. Prueba de humo con Docker y Edge correcta; evidencia en `docs/evidence/CRF-000049/`. Ronda 1: commits `d69d937`, `edd3b55` y `b8925e1`, PR #176 a `main`, pruebas de Shirley superadas. Revisión 1 de David: requiere correcciones. **Ronda 2 (02/12/2026, spec §10):** evidencia «antes» en `main` v0.2.1 (409 `ROUTE_PROGRAMMING_NOT_EDITABLE`, sin sustitución); criterio 1 aclarado para v0.2.1; pruebas nuevas de concurrencia con la reserva y de rollback; nombre único `createBookingOccupancyQueries.lockActiveSeatIds` y comparación del protocolo de bloqueo. Backend: lint y formato sin errores, 2.251 unitarias y 757 de 758 de integración (la falla es el fallo previo de `main` que depende del orden, reproducido). Frontend: 484. | Pruebas de la ronda 2 y nueva revisión del CCC. Después, fusión del PR #176, tag `v0.2.3` movido al commit de fusión (requiere autorización expresa) e integración de `main` en `develop`. |
+
 ## OPS-WEB-01 — acceso a operaciones de cooperativa, 4 de noviembre de 2026
 
 En `feature/AUTH-WEB-01-cierre-sesion-cambio-cuenta`, sobre commit

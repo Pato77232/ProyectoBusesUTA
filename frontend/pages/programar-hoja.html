@@ -161,6 +161,84 @@
             datos puede perder esa ayuda.
           </p>
         </section>
+        <section
+          id="bus-replacement"
+          class="editor-card"
+          aria-labelledby="bus-replacement-title"
+          hidden
+        >
+          <h2 id="bus-replacement-title">4. Reemplazar un bus averiado</h2>
+          <p class="editor-note">
+            Las salidas del bus averiado desde la fecha y hora indicadas pasan
+            al bus de reemplazo. Los pasajeros conservan su asiento: si al bus
+            de reemplazo le falta alguno de los asientos ocupados, o tiene otra
+            salida en esos horarios, el reemplazo no se aplica.
+          </p>
+          <form id="bus-replacement-form" novalidate>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label for="replacement-from" class="form-label"
+                  >Bus averiado</label
+                >
+                <select
+                  id="replacement-from"
+                  name="fromBusId"
+                  class="form-select"
+                  required
+                ></select>
+              </div>
+              <div class="col-12 col-md-6">
+                <label for="replacement-to" class="form-label"
+                  >Bus de reemplazo</label
+                >
+                <select
+                  id="replacement-to"
+                  name="toBusId"
+                  class="form-select"
+                  required
+                ></select>
+              </div>
+              <div class="col-12 col-md-6">
+                <label for="replacement-from-at" class="form-label"
+                  >Desde (hora de Ecuador)</label
+                >
+                <input
+                  id="replacement-from-at"
+                  name="from"
+                  type="datetime-local"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="col-12">
+                <label for="replacement-reason" class="form-label"
+                  >Motivo</label
+                >
+                <textarea
+                  id="replacement-reason"
+                  name="reason"
+                  class="form-control"
+                  rows="2"
+                  maxlength="500"
+                  required
+                ></textarea>
+              </div>
+            </div>
+            <p
+              id="bus-replacement-status"
+              class="mt-3"
+              role="status"
+              aria-live="polite"
+            ></p>
+            <button
+              id="bus-replacement-submit"
+              class="btn btn-dark"
+              type="submit"
+            >
+              Reemplazar bus
+            </button>
+          </form>
+        </section>
       </div>
       <section
         id="editor-review-panel"

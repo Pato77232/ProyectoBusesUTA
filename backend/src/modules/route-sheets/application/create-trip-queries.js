@@ -45,7 +45,8 @@ function createTripQueries({
       typeof bus.busGroupId !== 'string'
     )
       throw new CommercialTripSourceError();
-    if (bus.busGroupId !== data.sheet.busGroupId) return null;
+    // CRF-000049: un bus de reemplazo puede venir de otro grupo de la cooperativa.
+    if (!snapshot.replacement && bus.busGroupId !== data.sheet.busGroupId) return null;
     const result = evaluate(data, now(), segment);
     return result && purchase ? Object.freeze({ ...result, seats: data.seats }) : result;
   }

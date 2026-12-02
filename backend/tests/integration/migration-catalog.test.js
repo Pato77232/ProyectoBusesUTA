@@ -221,11 +221,15 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'booking_seat_allocations',
       'booking_trip_locks',
       'bookings',
+      'route_sheet_bus_replacements',
       'route_sheet_renewals',
+      'route_sheet_trip_bus_replacements',
       'tickets',
     ]);
     expect(after.data.bookings).toEqual([]);
+    expect(after.data.route_sheet_bus_replacements).toEqual([]);
     expect(after.data.route_sheet_renewals).toEqual([]);
+    expect(after.data.route_sheet_trip_bus_replacements).toEqual([]);
     expect(after.data.tickets).toEqual([]);
   });
 });

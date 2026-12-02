@@ -1,0 +1,14 @@
+{
+  "fecha": "2026-12-01T17:55:42.555Z",
+  "rechazoAsiento": "El bus de reemplazo no tiene, con la misma categoría, los asientos ocupados 43.",
+  "asientoOcupado": 43,
+  "busEfectivo": "bus de reemplazo",
+  "asientoConservado": true,
+  "registrosAuditoria": 2,
+  "capturas": [
+    "rechazo-asiento-1280.png",
+    "rechazo-asiento-375.png",
+    "reemplazo-aplicado-1280.png",
+    "reemplazo-aplicado-375.png"
+  ]
+}
