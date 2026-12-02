@@ -1,5 +1,6 @@
 const { programmingIdentities } = require('../../domain/value-objects/programming-identities');
 const { RouteProgrammingConflictError } = require('../../domain/errors/route-programming-errors');
+const programmingBusChanges = require('../../domain/services/programming-bus-changes');
 const MILLISECONDS_PER_MINUTE = 60_000;
 const iso = (value) =>
   value === null || value === undefined ? undefined : new Date(value).toISOString();
@@ -273,7 +274,11 @@ async function writeProgramming(client, context, candidate, revision) {
       candidate.busGroupId,
       modifiedBy,
       JSON.stringify({ revision: revision - 1, programming: previous?.programming ?? null }),
-      JSON.stringify({ revision, programming: candidate }),
+      JSON.stringify({
+        revision,
+        programming: candidate,
+        busChanges: programmingBusChanges(previous?.programming, candidate),
+      }),
     ],
   );
   await client.query("SELECT set_config('busesuta.programming_write','off',true)");

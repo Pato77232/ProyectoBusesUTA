@@ -42,8 +42,8 @@ async function port() {
 }
 async function run() {
   const database = assertTestDatabase();
-  if (new URL(database).pathname !== "/crf41_browser_test")
-    throw new Error("Usa la base efímera exclusiva crf41_browser_test.");
+  if (!["/crf41_browser_test", "/crf42_browser_test"].includes(new URL(database).pathname))
+    throw new Error("Usa una base efímera exclusiva para el calendario.");
   const out = path.resolve(
     process.env.QA_OUTPUT ||
       path.join(root, "docs/evidence/CRF-000041/browser"),
@@ -287,6 +287,21 @@ async function run() {
       browser,
       `!document.querySelector('#tariff-fields').disabled`,
     );
+    const { rows: audit } = await pool.query(
+      `SELECT new_value->'busChanges' AS changes
+       FROM route_sheet_modification_logs
+       WHERE route_sheet_id=$1 AND action='PROGRAMMING_SAVE'
+       ORDER BY (new_value->>'revision')::int`,
+      [sheetId],
+    );
+    assert.equal(audit.length, 2);
+    assert.deepEqual(audit[0].changes, []);
+    assert.equal(audit[1].changes.length, 8);
+    assert.equal(new Set(audit[1].changes.map(({ serviceDate }) => serviceDate)).size, 4);
+    assert.deepEqual(new Set(audit[1].changes.map(({ kind }) => kind)), new Set(["SERVICE", "REST"]));
+    for (const { previousBusId, newBusId } of audit[1].changes)
+      assert.notEqual(previousBusId, newBusId);
+    console.log("QA: auditoría de ocho celdas guardadas en una entrada");
     console.log("QA: tarifas");
     await browser.evaluate(
       `document.querySelectorAll('#tariff-fields-content input').forEach(input=>{input.value=input.dataset.field.startsWith('price-')?'5':'0';input.dispatchEvent(new Event('input',{bubbles:true}));});document.querySelector('#tariff-review').click()`,
@@ -372,6 +387,7 @@ async function run() {
       desktopAndMobile: true,
       savedAndReloaded: true,
       manualChangesPersisted: true,
+      savedBusChanges: audit[1].changes.length,
       tariffSaved: true,
       published: true,
       commercialTrips: count,
