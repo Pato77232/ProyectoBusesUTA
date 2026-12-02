@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000058 / C-10 — implementación del 1 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Buscador de viajes en la página de inicio](specs/CRF-000058.md), issue #132 | Shirley, asignada en el expediente | Implementación local en `feature/CRF-000058-buscador-inicio`, desde `develop` `33faacf0`. Frontend: 581/581 pruebas, lint y Chrome escritorio/móvil aprobados. Backend: pruebas dirigidas 24/24, integración HTTP/PostgreSQL de búsqueda 8/8, lint y formato aprobados. La suite unitaria completa conserva 3 fallos en dos suites previas; la integración completa se detuvo con fallos ajenos por fixtures/migraciones desactualizados. [Evidencia y límites](evidence/CRF-000058/README.md). Sin migraciones ni dependencias. Pendientes: revisión humana, push/PR hacia `develop`, y resolver o volver a ejecutar la suite de integración tras actualizar sus fixtures de `bus_group_id`. **2 de diciembre de 2026:** revisión «Conforme» de Leslie y desviación de Reservas autorizada por David. Se fusionó `origin/develop` en la rama para resolver conflictos en `trip-queries.test.js` (mismo `bus_group_id`, se adopta el orden de develop) y en este archivo (se conservan ambas secciones). Tras la fusión: lint backend/frontend aprobados; unitarias 2.486/2.488 y frontend 593/593; integración de hojas de ruta y reservas 367/370. Los fallos restantes (`migration-catalog`, `daily-rotation`, `commercial-totals-migration` y formato de dos archivos) se reproducen en `develop` sin este cambio. |
+
 ## CRF-000041 — implementación solicitada por David, 1 de diciembre de 2026
 
 David asume el desarrollo y confirma el calendario diario básico: B >= F + 2,
