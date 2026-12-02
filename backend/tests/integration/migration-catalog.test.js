@@ -233,6 +233,7 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'bookings',
       'bus_catalog_entries',
       'bus_seat_type_assignments',
+      'cooperative_logos',
       'place_cantons',
       'place_provinces',
       'route_sheet_bus_replacements',
@@ -527,6 +528,16 @@ function comparableRows(table, rows, data) {
       if ('chassis_option' in value) expect(value.chassis_option).toBeNull();
       delete value.chassis_option_id;
       delete value.chassis_option;
+      return { row: JSON.stringify(value) };
+    });
+  // CRF-000060: el perfil visual queda vacío en las cooperativas existentes.
+  if (table === 'cooperatives')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      for (const column of ['description', 'primary_color', 'secondary_color']) {
+        if (column in value) expect(value[column]).toBeNull();
+        delete value[column];
+      }
       return { row: JSON.stringify(value) };
     });
   if (table !== 'payment_proofs') return rows;

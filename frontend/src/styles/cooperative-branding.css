@@ -1,0 +1,71 @@
+/* CRF-000060: identidad visual de la cooperativa para su personal.
+   Los colores se usan como franja y acentos decorativos, nunca como color de texto. */
+:root {
+  --coop-primary: #202020;
+  --coop-secondary: #d9d9d9;
+}
+
+.coop-branded .site-header {
+  border-bottom: 0;
+  box-shadow: none;
+  background-image: linear-gradient(
+    to right,
+    var(--coop-primary) 0 60%,
+    var(--coop-secondary) 60% 100%
+  );
+  background-size: 100% 6px;
+  background-position: bottom;
+  background-repeat: no-repeat;
+  padding-bottom: 6px;
+}
+
+.coop-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.coop-logo {
+  width: auto;
+  height: 2.5rem;
+  max-width: 7rem;
+  object-fit: contain;
+  border-left: 4px solid var(--coop-primary);
+  padding-left: 0.6rem;
+}
+
+.coop-name {
+  overflow-wrap: anywhere;
+}
+
+.coop-branded .admin-card {
+  border-top: 4px solid var(--coop-primary);
+}
+
+/* Bootstrap oculta .invalid-feedback; aquí se muestra solo cuando el mensaje no está oculto. */
+.profile-error:not([hidden]) {
+  display: block;
+}
+
+.profile-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.profile-colors .form-control-color {
+  width: 4rem;
+  height: 2.75rem;
+}
+
+.logo-preview {
+  max-width: 12rem;
+  max-height: 8rem;
+  object-fit: contain;
+  border: 1px solid #d9d9d9;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  background: #fff;
+}
