@@ -68,6 +68,10 @@ export function editStop(draft, id, value) {
   });
 }
 
+export function clearStops(draft) {
+  return reconcile({ ...draft, stops: [] });
+}
+
 export function removeStop(draft, id) {
   return reconcile({
     ...draft,

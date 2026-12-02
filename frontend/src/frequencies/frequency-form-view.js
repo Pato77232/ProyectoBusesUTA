@@ -6,6 +6,7 @@ import {
   editStop,
   moveStop,
   removeStop,
+  clearStops,
   editPrice,
   reviewDraft,
 } from './frequency-form.js';
@@ -171,7 +172,19 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
       if (name === 'origin' || name === 'destination') renderPrices();
     });
   }
+  const hasStops = find('has-stops');
+  const stopSection = find('stop-fields');
+  hasStops.checked = false;
+  hasStops.addEventListener('change', () => {
+    draft = hasStops.checked ? addStop(draft) : clearStops(draft);
+    stopSection.hidden = !hasStops.checked;
+    find('stop-status').textContent = '';
+    clearErrors();
+    renderStops();
+    renderPrices();
+  });
   find('add-stop').addEventListener('click', () => {
+    if (!hasStops.checked) return;
     draft = addStop(draft);
     clearErrors();
     renderStops();
@@ -242,6 +255,7 @@ export function mountFrequencyForm(form, { connected = false, onValid, places = 
     reset() {
       draft = createDraft();
       form.reset();
+      stopSection.hidden = true;
       for (const fields of locationFields) fields.reset();
       clearErrors();
       renderStops();
