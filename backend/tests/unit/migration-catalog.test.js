@@ -41,6 +41,7 @@ test('catálogo explícito conserva la cadena de develop, Pagos, protección, re
   expect(activeNames[38]).toBe('1794370000000-booking-counter-cash-sales');
   expect(activeNames[39]).toBe('1794380000000-bus-operational-status');
   expect(activeNames[41]).toBe('1794410000000-cooperative-seat-types');
+  expect(activeNames.at(-1)).toBe('1794500000000-route-sheet-bus-replacements');
   expect(() => validateHistory(activeNames.slice(0, 22))).not.toThrow();
   expect(new Set(activeNames).size).toBe(activeNames.length);
   expect([...activeNames].sort()).toEqual(activeNames);
@@ -128,5 +129,6 @@ test('la actualización desde develop conserva sus 34 migraciones como prefijo e
     '1794420000000-link-frequencies-to-bus-groups',
     '1794430000000-bus-catalogs',
     '1794430000000-daily-route-rotation',
+    '1794500000000-route-sheet-bus-replacements',
   ]);
 });
