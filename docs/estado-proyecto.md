@@ -26,6 +26,41 @@ anterior permanecen documentados.
 |---|---|---|---|
 | [Editor visual de plantillas](specs/CRF-000051.md), issue #130 | Pablo, asignado en GitHub | Implementación local verificada; revisión humana pendiente | Worktree independiente en `feature/CRF-000051-editor-plantillas` desde `origin/develop` `ca81f98`. Pablo confirmó cuatro asientos regulares y cinco al fondo, y asignación solo durante el alta. Backend: 2.274 unitarias y 769 integraciones; frontend: 495 pruebas; lint/formato y Chrome aprobados. [Evidencia y límites](evidence/CRF-000051/README.md). Cambios locales de #123 conservados en el checkout anterior. Cinco commits y push autorizados por Pablo; spec 10035de, aislamiento c9de2b1, backend 0f52cc9 y editor 21ef5e6; evidencia en el quinto commit documental. Revisión humana, PR, integración y despliegue pendientes. |
 
+## Shirley — CRF-000067, exportación CSV de cooperativas — 1 de diciembre de 2026
+
+**Correcciones de la ronda 2 — 1 de diciembre de 2026:** el serializador usa `;` para Excel con configuración regional de Ecuador y marca RUC/teléfono como texto para conservar los ceros iniciales. Se mantienen el escape de comillas/saltos de línea y la neutralización de fórmulas. Las expectativas de pruebas específicas se actualizaron. Verificación local del 2 de diciembre: lint y formato aprobados, backend unitario 2.408/2.408, integración Cooperativas/CSV 31/31 y apertura con doble clic en Excel (separador `;`) en seis columnas con ceros iniciales conservados; el apóstrofo de RUC/teléfono queda visible. Sin commit ni push; pendiente nueva ronda de pruebas en el expediente.
+
+**Actualización después de la revisión de David — 1 de diciembre de 2026:** se trajo el commit remoto `64652e8` mediante avance rápido. La protección de fórmulas del CSV quedó en el commit local `261c307` (`fix(cooperativas): neutraliza fórmulas al exportar CSV`); todavía no está publicado en GitHub. El serializador antepone un apóstrofo cuando una celda comienza con `=`, `+`, `-` o `@`, incluso después de espacios o controles. No se cambió el contrato de acceso ni el esquema.
+
+Backend: 2.408/2.408 pruebas unitarias; CSV específico: 3/3 unitarias y 6/6 integraciones. Frontend: 579/579; lint y formato backend, lint frontend y `git diff --check` aprobados. La suite completa de integración backend obtuvo 816/822: fallaron seis pruebas en cinco suites de Usuarios, Flota y Reservas (cuatro fallos al revertir migraciones y dos timeouts de 20 s). No se modificaron esas pruebas ni migraciones; no se ha comprobado si fallan en la base de desarrollo. El fallo previo en `pg-booking.repository.test.js` no apareció en esta ejecución, pero la regresión global sigue sin aprobarse.
+
+La comprobación de apertura en Excel sigue pendiente; las pruebas verifican la respuesta CSV y sus bytes, no el comportamiento visual de la hoja de cálculo. La PR #173 no recibió estos cambios porque no se hizo push; quedan pendientes la publicación, la verificación independiente y la revisión humana.
+
+A-03 aprobada en el portal e identificada en GitHub Issue #158. La implementación
+está en la rama feature/CRF-000067-exportar-cooperativas-csv, basada ahora en
+origin/develop 301e63e. La copia anterior basada en 5bb7777 se conserva como
+feature/CRF-000067-exportar-cooperativas-csv-base-5bb7777.
+GET /api/v1/cooperatives/export.csv devuelve los seis campos
+aprobados en orden por nombre e ID, como CSV UTF-8 con BOM y escape de celdas;
+solo una sesión SYSTEM_ADMIN puede acceder. La pantalla de Cooperativas ofrece
+el enlace únicamente a SYSTEM_ADMIN. No hay migraciones ni cambios de datos.
+
+Commits de implementación y pruebas sobre la base actual: 70bd1e4 y 379f29a.
+
+Verificación previa al traslado desde la base 162c80b: backend 2.191/2.191
+unitarias, Cooperativas 19/19 integraciones, frontend 384/384; lint backend y
+frontend, formato backend y git diff --check aprobados. La suite backend
+completa de integración registró 736/738: fallaron dos pruebas ajenas al cambio
+al revertir migraciones, en commercial-purchase.test.js y
+bus-seat-immutability.test.js. Tras reaplicar sobre 5bb7777: pruebas unitarias
+CSV 7/7, integración CSV 5/5 en PostgreSQL efímero y pruebas de administración
+frontend 9/9 aprobadas. Tras actualizar a develop 301e63e: unitarias CSV 7/7,
+integración CSV 5/5, administración frontend 10/10, lint backend/frontend y
+formato backend aprobados. No se repitieron las suites completas. No se tocaron
+las pruebas ni migraciones que fallaron. Revisión visual manual en QA e inspección
+independiente de Pablo pendientes. Sin push, PR, merge, despliegue, revisión
+humana o integración; asistencia de Codex en código, pruebas y documentación.
+
 ## OPS-WEB-01 — acceso a operaciones de cooperativa, 4 de noviembre de 2026
 
 En `feature/AUTH-WEB-01-cierre-sesion-cambio-cuenta`, sobre commit

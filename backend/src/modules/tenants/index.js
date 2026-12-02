@@ -1,5 +1,6 @@
 const registerCooperative = require('./application/register-cooperative.use-case');
 const listCooperatives = require('./application/list-cooperatives.use-case');
+const listCooperativesForExport = require('./application/list-cooperatives-for-export.use-case');
 const PgCooperativeRepository = require('./infrastructure/pg-cooperative.repository');
 const createRouter = require('./interfaces/cooperative-router');
 function createTenantsModule({ pool, auth, initializeSeatTypes }) {
@@ -13,6 +14,7 @@ function createTenantsModule({ pool, auth, initializeSeatTypes }) {
         adminAccounts: auth.cooperativeAdminAccounts,
       }),
       listCooperatives: listCooperatives({ repository }),
+      listCooperativesForExport: listCooperativesForExport({ repository }),
       auth,
     }),
   };
