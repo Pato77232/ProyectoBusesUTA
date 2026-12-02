@@ -233,6 +233,7 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'bookings',
       'bus_catalog_entries',
       'bus_seat_type_assignments',
+      'cooperative_logos',
       'place_cantons',
       'place_provinces',
       'route_sheet_renewals',
@@ -526,19 +527,16 @@ function comparableRows(table, rows, data) {
       return { row: JSON.stringify(value) };
     });
   // CRF-000059: las cooperativas históricas reciben ACTIVE al instalar la columna nueva.
+  // CRF-000060: el perfil visual queda vacío en las cooperativas existentes.
   if (table === 'cooperatives')
     return rows.map(({ row }) => {
       const value = JSON.parse(row);
       if ('status' in value) expect(value.status).toBe('ACTIVE');
       delete value.status;
-      return { row: JSON.stringify(value) };
-    });
-  // ROUTE-SHEETS: el vínculo de grupo se rellena al actualizar frecuencias históricas.
-  if (table === 'frequencies')
-    return rows.map(({ row }) => {
-      const value = JSON.parse(row);
-      if ('bus_group_id' in value) expect(value.bus_group_id).toEqual(expect.any(String));
-      delete value.bus_group_id;
+      for (const column of ['description', 'primary_color', 'secondary_color']) {
+        if (column in value) expect(value[column]).toBeNull();
+        delete value[column];
+      }
       return { row: JSON.stringify(value) };
     });
   if (table !== 'payment_proofs') return rows;
@@ -693,6 +691,8 @@ test('actualiza las 21 migraciones actuales de develop y conserva identidades op
 test('down de estado de cooperativa rechaza INACTIVE y conserva datos y esquema', async () => {
   await database(async ({ pool, url }) => {
     await migrate(url);
+    // CRF-000060 se aplica después: se revierte primero para que el estado sea la última migración.
+    await downTo(pool, url, '1794450000000-cooperative-status');
     const cooperativeId = randomUUID();
     await pool.query(
       "INSERT INTO cooperatives(id,name,ruc,status) VALUES($1,'Cooperativa inactiva','1791000013001','INACTIVE')",
