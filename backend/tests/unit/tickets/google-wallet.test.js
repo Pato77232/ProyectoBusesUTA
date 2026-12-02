@@ -63,7 +63,7 @@ const signer = () =>
   });
 
 describe('BOLETOS-03: pase de Google Wallet', () => {
-  test('arma el transitObject con el QR de BOLETOS-01 y sin la cédula', () => {
+  test('arma el transitObject con el QR de BOLETOS-01, el nombre del pasajero y sin la cédula', () => {
     const object = googleWalletTransitObject({
       issuerId: '3388000000012345678',
       classSuffix: 'transviaje_bus',
@@ -89,9 +89,23 @@ describe('BOLETOS-03: pase de Google Wallet', () => {
       departureDateTime: '2026-11-12T08:30:00-05:00',
       arrivalDateTime: '2026-11-12T11:00:00-05:00',
     });
+    // CRF-000033 (C1, opción a): el nombre del pasajero sí va; la cédula nunca.
+    expect(object.passengerNames).toBe('Ana Prueba');
     const json = JSON.stringify(object);
     expect(json).not.toContain('1710034065');
-    expect(json).not.toContain('Ana Prueba');
+  });
+
+  test('exige el nombre del pasajero del boleto', () => {
+    const ticket = sheet.tickets[0];
+    for (const fullName of ['', '   ', undefined])
+      expect(() =>
+        googleWalletTransitObject({
+          issuerId: '123',
+          classSuffix: 'bus',
+          sheet,
+          ticket: { ...ticket, passenger: { ...ticket.passenger, fullName } },
+        }),
+      ).toThrow(expect.objectContaining({ code: 'TICKET_INTEGRITY_ERROR' }));
   });
 
   test('expresa la hora en Ecuador aunque cambie el día', () => {
