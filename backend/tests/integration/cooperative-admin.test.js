@@ -5,6 +5,7 @@ const {createAuthModule}=require('../../src/modules/auth');
 const {createTenantsModule}=require('../../src/modules/tenants');
 const {createHasher}=require('../../src/modules/auth/infrastructure/password-hasher');
 const {runMigration,testPool}=require('../helpers/database');
+const {rollbackThrough}=require('../helpers/migration-target');
 const {assertTestDatabase}=require('../../scripts/test-database');
 const PASSWORD='contraseña ficticia cooperativas';
 const env={JWT_SECRET:'test-only-cooperatives-secret-not-for-production-12345'};
@@ -53,7 +54,7 @@ async function revertThroughUniqueAdminIndex(){
  const {rows}=await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC');
  const target='1792280002000-unique-cooperative-admin';
  expect(rows.map(row=>row.name)).toContain(target);
- for(const row of rows){runMigration('down');if(row.name===target)break;}
+ await rollbackThrough(pool,target);
 }
 test('crea administrador, conserva sesión del operador y permite login con contexto correcto',async()=>{
  const browser=new Browser();await browser.signIn();

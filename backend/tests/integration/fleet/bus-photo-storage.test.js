@@ -33,10 +33,11 @@ test('prepara y promueve todos los bytes sin conservar nombres ni rutas del clie
   ]);
   await session.promote();
   expect(await fs.readdir(path.join(root, '.staging'))).toEqual([]);
-  for (const [index, reference] of session.references.entries())
-    expect(await fs.readFile(path.join(root, 'buses', busId, 'photos', reference.fileKey))).toEqual(
-      photos[index].bytes,
-    );
+  for (const [index, reference] of session.references.entries()) {
+    const bytes = await fs.readFile(path.join(root, 'buses', busId, 'photos', reference.fileKey));
+    // Igualdad exacta de todos los bytes, sin recorrer un objeto de cinco millones de claves en Jest.
+    expect(bytes.equals(photos[index].bytes)).toBe(true);
+  }
   expect(JSON.stringify(session.references)).not.toContain('originalName');
   expect(await fs.readdir(root)).toEqual(expect.arrayContaining(['.staging', 'buses']));
 });

@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-01
+
+### Corregido
+
+- **Búsqueda de viajes:** el buscador vuelve a mostrar los viajes publicados; se revierte el filtro introducido en el simulacro de emergencia CRF-000068 (#171).
+
 ## [0.2.1] - 2026-11-05
 
 ### Añadido

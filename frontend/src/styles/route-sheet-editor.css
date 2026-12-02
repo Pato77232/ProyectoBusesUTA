@@ -101,6 +101,16 @@
 .sheet-editor [data-mode="session-changed"] {
   color: var(--color-error);
 }
+.rotation-calendar-table th:first-child {
+  min-width: 12rem;
+}
+.rotation-calendar-table td,
+.rotation-calendar-table thead th:not(:first-child) {
+  min-width: 9rem;
+}
+.rotation-calendar-table select {
+  min-width: 8rem;
+}
 @media (max-width: 640px) {
   .sheet-editor {
     padding-block: 28px;

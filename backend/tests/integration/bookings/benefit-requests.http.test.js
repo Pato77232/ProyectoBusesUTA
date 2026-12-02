@@ -60,9 +60,9 @@ beforeAll(async () => {
   const fixture = fixtureFor({ ...owner, busId: bus.id, date: '2030-01-01' });
   for (const f of fixture.frequencies)
     await pool.query(
-      `INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number)
-    VALUES($1,$2,$3,$4,$5,'ANT-QA')`,
-      [f.id, owner.cooperativeId, f.origin, f.destination, f.departureTime],
+      `INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id)
+    VALUES($1,$2,$3,$4,$5,'ANT-QA',$6)`,
+      [f.id, owner.cooperativeId, f.origin, f.destination, f.departureTime, owner.busGroupId],
     );
   const hash = await (await createHasher()).hash(password);
   for (const [email, role, tenant] of [

@@ -46,6 +46,7 @@ const busQueries = {
 const frequencyQueries = {
   findById: async (id) => ({ id, status: 'ACTIVE' }),
   findActiveByCooperativeId: async () => [{}, {}, {}, {}],
+  findActiveByBusGroupId: async () => [{}, {}, {}, {}],
   findWithStops: async () => null,
 };
 

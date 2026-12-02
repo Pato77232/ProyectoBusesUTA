@@ -1,0 +1,13 @@
+{
+  "node": "v24.22.2",
+  "exactMatrix": true,
+  "desktopAndMobile": true,
+  "savedAndReloaded": true,
+  "manualChangesPersisted": true,
+  "tariffSaved": true,
+  "published": true,
+  "commercialTrips": 8,
+  "restTrips": 0,
+  "frequencyCreatedWithStopsAndSchedule": true,
+  "legacyScheduleConfigured": true
+}

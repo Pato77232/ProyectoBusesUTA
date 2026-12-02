@@ -17,7 +17,8 @@ const nice = (value) => localTime(value).replace("T", " ").slice(0, 19);
 export function createEditorView(document, actions) {
   const find = (selector) => document.querySelector(selector);
   let sequence = 0,
-    last;
+    last,
+    renderedCalendar;
   const node = (tag, text, className) => {
     const element = document.createElement(tag);
     if (text !== undefined) element.textContent = text;
@@ -93,6 +94,22 @@ export function createEditorView(document, actions) {
     root.replaceChildren();
     const { context, models } = state;
     const model = models.programming;
+    if (!context.programming.programming || model.rotationCalendar) {
+      root.append(
+        node(
+          "p",
+          "Se cargan todas las frecuencias y buses activos del grupo. Cada bus realiza una actividad por día. Los horarios se toman de Frecuencias.",
+        ),
+      );
+      if (model.rotationCalendar)
+        root.append(
+          node(
+            "p",
+            `Calendario de ${model.cycleLengthDays} días desde ${model.cycleStartDate}. Guarda el borrador para conservar los cambios.`,
+          ),
+        );
+      return;
+    }
     const frequency = (id) => context.frequencies.find((f) => f.id === id);
     const edit = (fn, redraw = false) =>
       actions.edit("programming", fn, redraw);
@@ -220,7 +237,10 @@ export function createEditorView(document, actions) {
       const current = context.buses.find((b) => b.id === busId);
       if (current?.status !== "INACTIVE") return busOptions;
       return [
-        [current.id, `Unidad ${current.unitNumber} · ${current.plate} (inactiva)`],
+        [
+          current.id,
+          `Unidad ${current.unitNumber} · ${current.plate} (inactiva)`,
+        ],
         ...busOptions,
       ];
     };
@@ -559,6 +579,65 @@ export function createEditorView(document, actions) {
       root.append(card);
     });
   }
+  function renderCalendar(calendar) {
+    find("#program-calendar").hidden = !calendar;
+    const content = find("#program-calendar-content");
+    content.replaceChildren();
+    if (!calendar) return;
+    if (calendar.message) {
+      content.append(node("p", calendar.message));
+      return;
+    }
+    const scroll = node("div", undefined, "table-responsive");
+    const table = node(
+      "table",
+      undefined,
+      "table table-bordered rotation-calendar-table",
+    );
+    const heading = table.createTHead().insertRow();
+    for (const label of ["Frecuencia o descanso", ...calendar.days]) {
+      const cell = node("th", label);
+      cell.scope = "col";
+      heading.append(cell);
+    }
+    const body = table.createTBody();
+    for (const [
+      rowIndex,
+      { label, buses, busIds },
+    ] of calendar.rows.entries()) {
+      const row = body.insertRow();
+      const cell = node("th", label);
+      cell.scope = "row";
+      row.append(cell);
+      buses.forEach((unit, day) => {
+        const td = node("td");
+        if (busIds && last?.context.sheet.status === "DRAFT") {
+          const input = node("select");
+          input.className = "form-select";
+          input.setAttribute("aria-label", `${label}, ${calendar.days[day]}`);
+          for (const bus of last.context.buses.filter(
+            (b) => b.status === "ACTIVE" || b.id === busIds[day],
+          )) {
+            const option = node(
+              "option",
+              `Unidad ${bus.unitNumber}${bus.status === "INACTIVE" ? " (inactiva)" : ""}`,
+            );
+            option.value = bus.id;
+            option.disabled = bus.status === "INACTIVE";
+            input.append(option);
+          }
+          input.value = busIds[day];
+          input.addEventListener("change", () =>
+            actions.swapDaily(rowIndex, day, input.value),
+          );
+          td.append(input);
+        } else td.append(node("span", `Unidad ${unit}`));
+        row.append(td);
+      });
+    }
+    scroll.append(table);
+    content.append(scroll);
+  }
   function renderReview(state, root = find("#review-content")) {
     root.replaceChildren();
     const review = state.review;
@@ -635,6 +714,31 @@ export function createEditorView(document, actions) {
     const body = review.body;
     if (review.kind === "programming") {
       const p = body.programming;
+      if (p.rotationCalendar) {
+        root.append(
+          node(
+            "p",
+            `Calendario desde ${p.cycleStartDate}, ${p.cycleLengthDays} días. Las unidades aparecen en orden de fecha. Guardar conserva el borrador; confirmar la definitiva habilita las ventas.`,
+          ),
+        );
+        const rows = node("ul");
+        let rest = 0;
+        for (const row of p.rotationCalendar.rows) {
+          const frequency = state.context.frequencies.find(
+            (f) => f.id === row.frequencyId,
+          );
+          const label = frequency
+            ? `${frequency.origin} → ${frequency.destination}`
+            : `Descanso ${++rest} de día completo`;
+          const units = row.busIds.map(
+            (id) =>
+              `Unidad ${state.context.buses.find((b) => b.id === id)?.unitNumber ?? "?"}`,
+          );
+          rows.append(node("li", `${label}: ${units.join(" → ")}`));
+        }
+        root.append(rows);
+        return;
+      }
       root.append(
         node(
           "p",
@@ -734,6 +838,13 @@ export function createEditorView(document, actions) {
     last = state;
     find("#editor-status-panel").dataset.mode = state.mode;
     find("#editor-status").textContent = state.message;
+    const fleetWarning = find("#program-fleet-warning p");
+    fleetWarning.hidden = !state.fleetWarning;
+    fleetWarning.textContent = state.fleetWarning;
+    if (renderedCalendar !== state.calendar) {
+      renderCalendar(state.calendar);
+      renderedCalendar = state.calendar;
+    }
     find("#editor-content").setAttribute("aria-busy", String(state.busy));
     const disabled =
       !state.context ||
@@ -744,8 +855,15 @@ export function createEditorView(document, actions) {
       !!state.uncertain ||
       !!state.review;
     find("#program-fields").disabled = disabled;
+    find("#program-calendar-content")
+      .querySelectorAll("select")
+      .forEach((input) => {
+        input.disabled = disabled;
+      });
     find("#tariff-fields").disabled = disabled || state.dirty.programming;
     find("#program-review").disabled = disabled || !state.dirty.programming;
+    const generate = find("#daily-generate");
+    if (generate) generate.disabled = disabled;
     find("#tariff-review").disabled =
       disabled ||
       state.dirty.programming ||
@@ -817,7 +935,7 @@ export function createEditorView(document, actions) {
         find("#editor-state").textContent =
           sheet.status === "DRAFT"
             ? "Borrador: los cambios no habilitan ventas."
-            : "Publicada: solo lectura. No puedes alterar su historia.";
+            : "Definitiva: solo lectura. Sus viajes están publicados.";
         let period = "Guarda primero una programación y sus tarifas completas.";
         try {
           period = `${sheet.status === "PUBLISHED" ? "Siguiente período previsto" : "Período que se publicará"}: ${periodLabel(cyclePeriod(state.context, sheet.status === "PUBLISHED"))}.`;

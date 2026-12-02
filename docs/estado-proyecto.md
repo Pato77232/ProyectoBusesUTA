@@ -1,5 +1,25 @@
 # Estado compartido del proyecto
 
+## CRF-000041 — implementación solicitada por David, 1 de diciembre de 2026
+
+David asume el desarrollo y confirma el calendario diario básico: B >= F + 2,
+B días, F frecuencias registradas y B - F descansos. Incluye todos los recursos
+activos del grupo, edición del borrador, persistencia y confirmación comercial.
+Autoriza completar los horarios faltantes en Frecuencias. El calendario consta
+en `101707f`, rama `feature/CRF-000041-cobertura-hoja-ruta`; las correcciones de
+regresión posteriores permanecen locales, sin nuevo commit, push o merge
+ejecutados por Codex. Registro del expediente y revisión humana independiente
+pendientes. No se verificó una nueva integración o despliegue.
+
+Regresión final superada: `npm test` con código 0, 2.421/2.421 unitarias y
+827/827 integraciones; frontend 586/586; lint backend/frontend y formato backend
+aprobados. Se corrigieron fixtures y contratos de prueba, preparación de
+reversiones, comparación binaria y comprobación del reloj, conservando las
+validaciones de integridad. La verificación específica y Chrome del incremento
+anterior permanecen documentados.
+[Evidencia y límites](evidence/CRF-000041/README.md).
+[Campos para actualizar el expediente](evidence/CRF-000041/campos-ccc.md).
+
 ## CRF-000051 / C-08 — preparación del 29 de noviembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
@@ -573,6 +593,7 @@ Antes de orientar a alguien:
 | [BOLETOS-03](specs/BOLETOS-03.md) | Edwin | En desarrollo; local sin commit | En `feature/FRONT-02-cierre-flujo-web`. T1–T3: pase de Google Wallet, firma RS256, configuración por variables, rutas y botón en «Mis boletos». Backend con 18 unitarias y 4 de integración nuevas (suite completa 2214 unitarias y 739 de integración, lint y formato en verde); frontend 459. Verificado en Docker deshabilitado y con una clave local de prueba. Pendiente: T0 (cuenta de emisor), T4 (Android), `passengerNames`, logo y botón oficial, revisión humana y commits. |
 | [BOOK-CAJA-02](specs/BOOK-CAJA-02.md) | Edwin (solicitante); revisión propuesta a Leslie, Shirley y Pablo | En desarrollo; local sin commit | Venta en boletería sin cuenta del comprador, opción A (sin autocompletado) elegida por Edwin el 11 de noviembre de 2026. Migración nueva, rutas `/api/v1/counter`, boletos de boletería y pantalla «Vender en boletería». Backend: 10 unitarias y 9 de integración nuevas (suite completa 2224 y 748 en verde); frontend 468. Verificado en Docker con venta, cobro y boleto QR. Pendiente: revisión humana (cambia BOOK-CAJA-01, decisión 1, y guarda el recibo en Reservas en lugar de Pagos) y commits. |
 | [SEARCH-02](specs/SEARCH-02.md) | Edwin (solicitante); revisión propuesta a David | En desarrollo; local sin commit | Próximas salidas sin escribir origen, destino y fecha: lista por día en «Buscar viajes» y tabla diaria de la cooperativa en boletería. API `/api/v1/trips/upcoming` (7 días, 50 resultados) sin cambiar SEARCH-01 ni migraciones. Backend 2232 y 749 en verde; frontend 478. Verificado en Docker y a 375 px. Pendiente: revisión de David y commits. |
+| [ACADEMICA-02](specs/ACADEMICA-02.md) | Edwin (CRF-000068, issue #160); hotfix de Shirley; revisión de Leslie | Implementada en `hotfix/CRF-000068-corregir-filtro-publicados` (revert `5b57950`); sin merge a `main` | Hotfix basado en `feature/CRF-000068-simulacro-busqueda` (`46c5370`): revierte DI-SEARCH-01 (`77d5dd4b3436b9f1c2626c847778bc124d0b7f1d`) y restaura `PUBLISHED`. QA efímero: `trip-queries` 8/8; compra comercial 10/10; confirmación de venta HTTP 4/4; lint, formato y 2.237 unitarias en verde. Verificación ampliada el 01/12/2026 en `83cfca1` (ACADEMICA-02 §7.1, [evidencia](evidence/CRF-000068/)): lint, formato, 2.237 unitarias y 750/750 de integración con base limpia; los fallos de §7 son previos a `main` (orden de suites y márgenes de tiempo), reproducidos sin modificar pruebas; capturas antes (503) y después (200); compra completa hasta el boleto QR. Integración en `develop` preparada en `hotfix/CRF-000068-integrar-develop` (02/12/2026): `develop` no tenía los commits de versión de `main` (0.1.1, 0.2.0, 0.2.1); en los 16 conflictos se conservó `develop`, que ya contiene esos cambios en versión más reciente, y el resultado solo agrega la versión 0.2.2, CHANGELOG, documentación y evidencia de A-06. Pendiente: revisión del CCC, fusión del PR #171, tag `v0.2.2` sobre el commit de fusión y fusión de la integración en `develop`. |
 | [FLEET-11](specs/FLEET-11.md) | Edwin (CRF-000001, issue #123); prueba y revisión de Pablo | En desarrollo en `feature/CRF-000001-estado-buses`; sin commit | Estado activo o inactivo de los buses: migración `buses.status`, `PATCH /api/v1/buses/:busId/status`, estado en la flota con confirmación, y route-sheets que solo ofrece y acepta buses activos (409 `BUS_INACTIVE`). Hojas publicadas, viajes y boletos se conservan. Backend: lint y formato limpios, 2257 unitarias y 760 de integración en verde; frontend 489. Cuatro pruebas existentes ajustadas al contrato nuevo y marcadas (ver spec §9). Pendiente: pruebas de Pablo y commits. |
 | [TENANTS-02](specs/TENANTS-02.md) | Edwin (CRF-000012, issue #134); prueba y revisión de Pablo | En correcciones (ronda 2) en `feature/CRF-000012-alta-cooperativa`, PR #165 | Alta conjunta de cooperativa y administrador en una transacción (`POST /api/v1/cooperatives` con `{ cooperative, admin }`); se retira el alta aislada por decisión de Edwin. Pantalla en dos pasos con Siguiente y Volver. Backend: lint y formato limpios, 2276 unitarias y 763 de integración; frontend 495; recorrido en navegador verificado. Pruebas de TENANTS-01 adaptadas y marcadas. El smoke `test:admin` falla antes de este cambio (login redirige desde `c04e0d2`; ver spec §7). Ronda 1: Pablo aprobó los cuatro criterios y detectó un fallo de regresión dependiente del orden; David pidió correcciones. Ronda 2: resuelto (ver spec §8); suite completa en verde. Pendiente: decisión del CCC sobre el rollout hacia develop y nueva revisión. |
 | [VALID-01](specs/VALID-01.md) | Edwin (CRF-000011, issue #133); prueba y revisión de Pablo | En desarrollo en `feature/CRF-000011-validar-formulario-interfaz-servidor` (base `develop` `94d5efd`); sin commit | Validaciones en interfaz y servidor para cooperativa (RUC con dígito verificador, teléfono celular/fijo, correo), cuentas (registro, administrador, oficinista), pasajeros (fechas reales y no futuras, responsable según edad al viajar) y buses; errores 400 con `error.field` y mensaje bajo el campo. Backend: lint y formato limpios, 2338 unitarias y 784 de integración; frontend 512 y lint limpio; recorrido en navegador verificado. Pendiente: commits, prueba de Pablo y revisión. |
@@ -1068,6 +1089,17 @@ Pablo autorizó resolver conflictos, crear un commit de integración y publicar 
 
 Pablo autorizó resolver conflictos, crear un commit y publicar la rama. Incorporado develop `cd13450` sobre C-26 `d4082f1`; conservados los registros de C-07/C-26 y los accesos de inventario, plantillas, grupos, registro y tipos del panel. Sin cambios en lógica del filtro o backend. Frontend lint y 526 pruebas aprobadas; Chrome C-26 contra API real aprobado. Backend idéntico a `df08570`, cuya evidencia anterior se conserva sin presentarla como nueva ejecución. [Reporte de resolución](evidence/CRF-000056/pr167-resolucion-2026-11-30.md). PR #167 pendiente de revisión humana e integración; push a verificar por SHA remoto al entregar.
 
+## CRF-000041 — C-03 · Borrador del 30 de noviembre de 2026
+
+El estado «En implementación» en Control de Cambios procede del contexto facilitado por Leslie. La rama remota de C-03 apuntaba al mismo commit que `develop` (`ea344181`) al consultar GitHub. Se preparó el [borrador técnico](specs/CRF-000041.md) en la rama local de C-03. La aprobación del borrador y las pruebas funcionales quedan pendientes.
+
+### CRF-000041 — Incremento 1, 1 de diciembre de 2026
+
+Leslie comunicó la conformidad de David para la advertencia. Implementación local en «Generar vista previa» del editor de Hojas de ruta, con recarga del contexto de Flota y mensaje informativo. Pasaron 527 pruebas de frontend. Pendiente revisión funcional, publicación y contratos de descansos y cobertura. [Detalle](specs/CRF-000041.md)
+
+### CRF-000041 — Vista previa del calendario rotativo, 1 de diciembre de 2026
+
+Leslie comunicó la conformidad de David con cinco filas totales en el ejemplo (tres frecuencias comerciales y dos descansos) y con conservar las validaciones al guardar. La vista previa local genera la cuadrícula y señala cuando no puede cubrir las frecuencias y los descansos. Pasaron 529 pruebas de frontend y una comprobación en Chrome a 1280 y 375 píxeles con API ficticia. C-02 integrada en develop 33faacf0. Pendiente conciliación de C-03 con esa base y verificación con el filtro real. [Contrato y alcance](specs/CRF-000041.md)
 
 ## C-16 / CRF-000054 — actualización local del 30 de noviembre de 2026
 
@@ -1088,3 +1120,26 @@ Incorporado develop `ea34418` sobre C-09 `e04cbfd` por solicitud de Pablo. Únic
 ### CRF-000040 / PR #168 — resolución local con develop, 1 de diciembre de 2026
 
 Se incorporó develop `5bb77778` después de la corrección `0c6a7378`. Se conservaron las tres entradas del catálogo en orden y las entradas de ambos lados en este registro. Pasaron 562 pruebas de frontend, la comprobación del catálogo y 10 recorridos en Chrome con API y PostgreSQL aislado desde una base nueva. El validador rechaza con `MIGRATION_HISTORY_UNEXPECTED` un historial que ya tenga las migraciones de Flota 179440 y 179441 sin la 179439 de Frecuencias. Antes de aplicar el cambio en un entorno con datos se requiere confirmar su historial y acordar la transición si corresponde.
+
+### CRF-000041 — conciliación y prueba funcional, 1 de diciembre de 2026
+
+Se incorporó develop `33faacf0` y se conservaron los registros de ambas ramas. Pasaron 583 pruebas de frontend y un recorrido en Chrome con API y PostgreSQL aislado. Se comprobó una cuadrícula de cinco días, tres frecuencias activas del grupo y dos descansos de día completo, con un bus por fila y día. Quedaron fuera una frecuencia inactiva, otra de otro grupo y un bus inactivo. El primer intento no activó la generación porque faltaba la duración obligatoria del ciclo. El recorrido definitivo completó ese campo. Se retiraron los contenedores y datos del simulacro.
+
+## C-15 / CRF-000053 — actualización local del 1 de diciembre de 2026
+
+| Tarea / responsable | Estado comprobado | Evidencia y pendientes |
+|---|---|---|
+| [CRF-000053](specs/CRF-000053.md) / Pablo | Implementación local completa en `feature/CRF-000053-catalogos-buses`, base `origin/develop` `33faacf`. Cinco commits y push autorizados posteriormente por Pablo; publicación a confirmar contra el SHA remoto al entregar. | Administración General crea/edita/desactiva/reactiva marcas y opciones de chasis; formulario de buses con selectores activos. VIN, placa y unidad se mantienen por bus; snapshots históricos conservados. [Evidencias](evidence/CRF-000053/README.md). Revisión humana, condición formal C1 e integración pendientes. |
+
+Verificación: lint backend/frontend y formato backend aprobados; 583 pruebas frontend, 109 integraciones dirigidas en ocho suites de Flota y recorrido Chrome con stack real aprobados. Migración nueva, actualización histórica y rollback protegido verificados. No se usaron bases interactivas ni se añadieron dependencias. Recursos QA retirados.
+
+La suite general conserva fallos de la base: 2441 unitarias aprobadas/una fallida y 570 integraciones aprobadas/254 fallidas. En una copia de develop sin cambios se reprodujeron el fallo de composición y 255 integraciones fallidas. Comparación final por nombre de prueba: ningún fallo nuevo. No se declara CI global verde ni cierre de la solicitud; detalles y comparación en [verification.json](evidence/CRF-000053/verification.json).
+
+## CRF-000041 / PR #174 — conciliación con develop
+
+Conservados calendario y catálogos de buses al incorporar develop `54a58c1`
+sobre `f7055a1`. Catálogo de 45 migraciones, ambas páginas Docker y registros
+de ambas ramas preservados. Pasaron 2.446 unitarias, 589 pruebas frontend y
+44 integraciones dirigidas, lint y formato. No se repitió toda la integración
+después de esta unión; la aprobación humana y CI siguen pendientes.
+Evidencia: `docs/evidence/CRF-000041/pr174-resolucion.md`.

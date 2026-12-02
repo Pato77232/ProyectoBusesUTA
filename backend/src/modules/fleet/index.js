@@ -1,3 +1,6 @@
+const { PgBusCatalogRepository } = require('./infrastructure/pg-bus-catalog.repository');
+const manageBusCatalogs = require('./application/manage-bus-catalogs');
+const createBusCatalogRouter = require('./interfaces/bus-catalog-router');
 const createBusGroup = require('./application/create-bus-group.use-case');
 const listBusGroups = require('./application/list-bus-groups.use-case');
 const PgBusGroupRepository = require('./infrastructure/pg-bus-group.repository');
@@ -29,6 +32,7 @@ const createSeatTypeRouter = require('./interfaces/seat-type-router');
 function createFleetModule({ pool, auth, env = process.env }) {
   if (env.NODE_ENV === 'production' && !env.BUS_PHOTO_STORAGE_DIR)
     throw new Error('Configura BUS_PHOTO_STORAGE_DIR para Fleet.');
+  const busCatalogRepository = new PgBusCatalogRepository(pool);
   const repository = new PgBusGroupRepository(pool);
   const catalog = new StaticSeatLayoutCatalog();
   const listBases = listSeatLayouts({ catalog });
@@ -52,6 +56,10 @@ function createFleetModule({ pool, auth, env = process.env }) {
     logger,
   });
   return {
+    busCatalogRouter: createBusCatalogRouter({
+      auth,
+      management: manageBusCatalogs({ repository: busCatalogRepository }),
+    }),
     cooperativeSeatTypeInitializer: { initialize },
     seatTypeRouter: createSeatTypeRouter({
       auth,
@@ -59,7 +67,13 @@ function createFleetModule({ pool, auth, env = process.env }) {
     }),
     busRouter: createBusRouter({
       auth,
-      createBus: createBus({ catalog, persist, newId: randomUUID, layoutRepository }),
+      createBus: createBus({
+        catalog,
+        persist,
+        newId: randomUUID,
+        layoutRepository,
+        busCatalogRepository,
+      }),
       listBuses: listBuses({ repository: busRepository }),
       getBusDetails: getBusDetails({ repository: busRepository }),
       getBusPhoto: getBusPhoto({ repository: busRepository, storage }),
