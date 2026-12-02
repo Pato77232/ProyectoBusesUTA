@@ -120,3 +120,23 @@ test('la migración de frecuencias exige un grupo por cooperativa aunque haya va
   );
   expect(rows).toEqual([{ bus_group_id: groupId }, { bus_group_id: groupId }]);
 });
+
+test('el catálogo geográfico incluye 24 provincias y 223 cantones agrupados', async () => {
+  const { rows } = await pool.query(`
+    SELECT p.code, count(c.code)::int AS cantons
+    FROM place_provinces p
+    LEFT JOIN place_cantons c ON c.province_code = p.code
+    GROUP BY p.code ORDER BY p.code
+  `);
+  expect(rows.map(({ cantons }) => cantons)).toEqual([
+    15, 7, 7, 6, 7, 10, 14, 8, 25, 6, 16, 13, 22, 13, 5, 4, 8, 9, 9, 3, 7, 4, 2, 3,
+  ]);
+  await expect(pool.query(
+    "SELECT name, province_code FROM place_cantons WHERE code IN ('2302', 'borbon') ORDER BY code",
+  )).resolves.toMatchObject({
+    rows: [
+      { name: 'La Concordia', province_code: '23' },
+      { name: 'Borbón', province_code: '08' },
+    ],
+  });
+});

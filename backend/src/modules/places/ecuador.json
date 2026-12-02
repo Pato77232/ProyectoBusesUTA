@@ -1,0 +1,1217 @@
+{
+  "provinces": [
+    {
+      "code": "01",
+      "name": "Azuay"
+    },
+    {
+      "code": "02",
+      "name": "Bolívar"
+    },
+    {
+      "code": "03",
+      "name": "Cañar"
+    },
+    {
+      "code": "04",
+      "name": "Carchi"
+    },
+    {
+      "code": "05",
+      "name": "Cotopaxi"
+    },
+    {
+      "code": "06",
+      "name": "Chimborazo"
+    },
+    {
+      "code": "07",
+      "name": "El Oro"
+    },
+    {
+      "code": "08",
+      "name": "Esmeraldas"
+    },
+    {
+      "code": "09",
+      "name": "Guayas"
+    },
+    {
+      "code": "10",
+      "name": "Imbabura"
+    },
+    {
+      "code": "11",
+      "name": "Loja"
+    },
+    {
+      "code": "12",
+      "name": "Los Ríos"
+    },
+    {
+      "code": "13",
+      "name": "Manabí"
+    },
+    {
+      "code": "14",
+      "name": "Morona Santiago"
+    },
+    {
+      "code": "15",
+      "name": "Napo"
+    },
+    {
+      "code": "16",
+      "name": "Pastaza"
+    },
+    {
+      "code": "17",
+      "name": "Pichincha"
+    },
+    {
+      "code": "18",
+      "name": "Tungurahua"
+    },
+    {
+      "code": "19",
+      "name": "Zamora Chinchipe"
+    },
+    {
+      "code": "20",
+      "name": "Galápagos"
+    },
+    {
+      "code": "21",
+      "name": "Sucumbíos"
+    },
+    {
+      "code": "22",
+      "name": "Orellana"
+    },
+    {
+      "code": "23",
+      "name": "Santo Domingo de Los Tsáchilas"
+    },
+    {
+      "code": "24",
+      "name": "Santa Elena"
+    }
+  ],
+  "cantons": [
+    {
+      "code": "0101",
+      "provinceCode": "01",
+      "name": "Cuenca"
+    },
+    {
+      "code": "0102",
+      "provinceCode": "01",
+      "name": "Girón"
+    },
+    {
+      "code": "0103",
+      "provinceCode": "01",
+      "name": "Gualaceo"
+    },
+    {
+      "code": "0104",
+      "provinceCode": "01",
+      "name": "Nabón"
+    },
+    {
+      "code": "0105",
+      "provinceCode": "01",
+      "name": "Paute"
+    },
+    {
+      "code": "0106",
+      "provinceCode": "01",
+      "name": "Pucara"
+    },
+    {
+      "code": "0107",
+      "provinceCode": "01",
+      "name": "San Fernando"
+    },
+    {
+      "code": "0108",
+      "provinceCode": "01",
+      "name": "Santa Isabel"
+    },
+    {
+      "code": "0109",
+      "provinceCode": "01",
+      "name": "Sígsig"
+    },
+    {
+      "code": "0110",
+      "provinceCode": "01",
+      "name": "Oña"
+    },
+    {
+      "code": "0111",
+      "provinceCode": "01",
+      "name": "Chordeleg"
+    },
+    {
+      "code": "0112",
+      "provinceCode": "01",
+      "name": "El Pan"
+    },
+    {
+      "code": "0113",
+      "provinceCode": "01",
+      "name": "Sevilla de Oro"
+    },
+    {
+      "code": "0114",
+      "provinceCode": "01",
+      "name": "Guachapala"
+    },
+    {
+      "code": "0115",
+      "provinceCode": "01",
+      "name": "Camilo Ponce Enríquez"
+    },
+    {
+      "code": "0201",
+      "provinceCode": "02",
+      "name": "Guaranda"
+    },
+    {
+      "code": "0202",
+      "provinceCode": "02",
+      "name": "Chillanes"
+    },
+    {
+      "code": "0203",
+      "provinceCode": "02",
+      "name": "Chimbo"
+    },
+    {
+      "code": "0204",
+      "provinceCode": "02",
+      "name": "Echeandía"
+    },
+    {
+      "code": "0205",
+      "provinceCode": "02",
+      "name": "San Miguel"
+    },
+    {
+      "code": "0206",
+      "provinceCode": "02",
+      "name": "Caluma"
+    },
+    {
+      "code": "0207",
+      "provinceCode": "02",
+      "name": "Las Naves"
+    },
+    {
+      "code": "0301",
+      "provinceCode": "03",
+      "name": "Azogues"
+    },
+    {
+      "code": "0302",
+      "provinceCode": "03",
+      "name": "Biblián"
+    },
+    {
+      "code": "0303",
+      "provinceCode": "03",
+      "name": "Cañar"
+    },
+    {
+      "code": "0304",
+      "provinceCode": "03",
+      "name": "La Troncal"
+    },
+    {
+      "code": "0305",
+      "provinceCode": "03",
+      "name": "El Tambo"
+    },
+    {
+      "code": "0306",
+      "provinceCode": "03",
+      "name": "Déleg"
+    },
+    {
+      "code": "0307",
+      "provinceCode": "03",
+      "name": "Suscal"
+    },
+    {
+      "code": "0401",
+      "provinceCode": "04",
+      "name": "Tulcán"
+    },
+    {
+      "code": "0402",
+      "provinceCode": "04",
+      "name": "Bolívar"
+    },
+    {
+      "code": "0403",
+      "provinceCode": "04",
+      "name": "Espejo"
+    },
+    {
+      "code": "0404",
+      "provinceCode": "04",
+      "name": "Mira"
+    },
+    {
+      "code": "0405",
+      "provinceCode": "04",
+      "name": "Montúfar"
+    },
+    {
+      "code": "0406",
+      "provinceCode": "04",
+      "name": "San Pedro de Huaca"
+    },
+    {
+      "code": "0501",
+      "provinceCode": "05",
+      "name": "Latacunga"
+    },
+    {
+      "code": "0502",
+      "provinceCode": "05",
+      "name": "La Maná"
+    },
+    {
+      "code": "0503",
+      "provinceCode": "05",
+      "name": "Pangua"
+    },
+    {
+      "code": "0504",
+      "provinceCode": "05",
+      "name": "Pujili"
+    },
+    {
+      "code": "0505",
+      "provinceCode": "05",
+      "name": "Salcedo"
+    },
+    {
+      "code": "0506",
+      "provinceCode": "05",
+      "name": "Saquisilí"
+    },
+    {
+      "code": "0507",
+      "provinceCode": "05",
+      "name": "Sigchos"
+    },
+    {
+      "code": "0601",
+      "provinceCode": "06",
+      "name": "Riobamba"
+    },
+    {
+      "code": "0602",
+      "provinceCode": "06",
+      "name": "Alausi"
+    },
+    {
+      "code": "0603",
+      "provinceCode": "06",
+      "name": "Colta"
+    },
+    {
+      "code": "0604",
+      "provinceCode": "06",
+      "name": "Chambo"
+    },
+    {
+      "code": "0605",
+      "provinceCode": "06",
+      "name": "Chunchi"
+    },
+    {
+      "code": "0606",
+      "provinceCode": "06",
+      "name": "Guamote"
+    },
+    {
+      "code": "0607",
+      "provinceCode": "06",
+      "name": "Guano"
+    },
+    {
+      "code": "0608",
+      "provinceCode": "06",
+      "name": "Pallatanga"
+    },
+    {
+      "code": "0609",
+      "provinceCode": "06",
+      "name": "Penipe"
+    },
+    {
+      "code": "0610",
+      "provinceCode": "06",
+      "name": "Cumandá"
+    },
+    {
+      "code": "0701",
+      "provinceCode": "07",
+      "name": "Machala"
+    },
+    {
+      "code": "0702",
+      "provinceCode": "07",
+      "name": "Arenillas"
+    },
+    {
+      "code": "0703",
+      "provinceCode": "07",
+      "name": "Atahualpa"
+    },
+    {
+      "code": "0704",
+      "provinceCode": "07",
+      "name": "Balsas"
+    },
+    {
+      "code": "0705",
+      "provinceCode": "07",
+      "name": "Chilla"
+    },
+    {
+      "code": "0706",
+      "provinceCode": "07",
+      "name": "El Guabo"
+    },
+    {
+      "code": "0707",
+      "provinceCode": "07",
+      "name": "Huaquillas"
+    },
+    {
+      "code": "0708",
+      "provinceCode": "07",
+      "name": "Marcabelí"
+    },
+    {
+      "code": "0709",
+      "provinceCode": "07",
+      "name": "Pasaje"
+    },
+    {
+      "code": "0710",
+      "provinceCode": "07",
+      "name": "Piñas"
+    },
+    {
+      "code": "0711",
+      "provinceCode": "07",
+      "name": "Portovelo"
+    },
+    {
+      "code": "0712",
+      "provinceCode": "07",
+      "name": "Santa Rosa"
+    },
+    {
+      "code": "0713",
+      "provinceCode": "07",
+      "name": "Zaruma"
+    },
+    {
+      "code": "0714",
+      "provinceCode": "07",
+      "name": "Las Lajas"
+    },
+    {
+      "code": "0801",
+      "provinceCode": "08",
+      "name": "Esmeraldas"
+    },
+    {
+      "code": "0802",
+      "provinceCode": "08",
+      "name": "Eloy Alfaro"
+    },
+    {
+      "code": "0803",
+      "provinceCode": "08",
+      "name": "Muisne"
+    },
+    {
+      "code": "0804",
+      "provinceCode": "08",
+      "name": "Quinindé"
+    },
+    {
+      "code": "0805",
+      "provinceCode": "08",
+      "name": "San Lorenzo"
+    },
+    {
+      "code": "0806",
+      "provinceCode": "08",
+      "name": "Atacames"
+    },
+    {
+      "code": "0807",
+      "provinceCode": "08",
+      "name": "Ríoverde"
+    },
+    {
+      "code": "0901",
+      "provinceCode": "09",
+      "name": "Guayaquil"
+    },
+    {
+      "code": "0902",
+      "provinceCode": "09",
+      "name": "Alfredo Baquerizo Moreno"
+    },
+    {
+      "code": "0903",
+      "provinceCode": "09",
+      "name": "Balao"
+    },
+    {
+      "code": "0904",
+      "provinceCode": "09",
+      "name": "Balzar"
+    },
+    {
+      "code": "0905",
+      "provinceCode": "09",
+      "name": "Colimes"
+    },
+    {
+      "code": "0906",
+      "provinceCode": "09",
+      "name": "Daule"
+    },
+    {
+      "code": "0907",
+      "provinceCode": "09",
+      "name": "Durán"
+    },
+    {
+      "code": "0908",
+      "provinceCode": "09",
+      "name": "El Empalme"
+    },
+    {
+      "code": "0909",
+      "provinceCode": "09",
+      "name": "El Triunfo"
+    },
+    {
+      "code": "0910",
+      "provinceCode": "09",
+      "name": "Milagro"
+    },
+    {
+      "code": "0911",
+      "provinceCode": "09",
+      "name": "Naranjal"
+    },
+    {
+      "code": "0912",
+      "provinceCode": "09",
+      "name": "Naranjito"
+    },
+    {
+      "code": "0913",
+      "provinceCode": "09",
+      "name": "Palestina"
+    },
+    {
+      "code": "0914",
+      "provinceCode": "09",
+      "name": "Pedro Carbo"
+    },
+    {
+      "code": "0916",
+      "provinceCode": "09",
+      "name": "Samborondón"
+    },
+    {
+      "code": "0918",
+      "provinceCode": "09",
+      "name": "Santa Lucía"
+    },
+    {
+      "code": "0919",
+      "provinceCode": "09",
+      "name": "Salitre"
+    },
+    {
+      "code": "0920",
+      "provinceCode": "09",
+      "name": "San Jacinto de Yaguachi"
+    },
+    {
+      "code": "0921",
+      "provinceCode": "09",
+      "name": "Playas"
+    },
+    {
+      "code": "0922",
+      "provinceCode": "09",
+      "name": "Simón Bolívar"
+    },
+    {
+      "code": "0923",
+      "provinceCode": "09",
+      "name": "Coronel Marcelino Maridueña"
+    },
+    {
+      "code": "0924",
+      "provinceCode": "09",
+      "name": "Lomas de Sargentillo"
+    },
+    {
+      "code": "0925",
+      "provinceCode": "09",
+      "name": "Nobol"
+    },
+    {
+      "code": "0927",
+      "provinceCode": "09",
+      "name": "General Antonio Elizalde"
+    },
+    {
+      "code": "0928",
+      "provinceCode": "09",
+      "name": "Isidro Ayora"
+    },
+    {
+      "code": "1001",
+      "provinceCode": "10",
+      "name": "Ibarra"
+    },
+    {
+      "code": "1002",
+      "provinceCode": "10",
+      "name": "Antonio Ante"
+    },
+    {
+      "code": "1003",
+      "provinceCode": "10",
+      "name": "Cotacachi"
+    },
+    {
+      "code": "1004",
+      "provinceCode": "10",
+      "name": "Otavalo"
+    },
+    {
+      "code": "1005",
+      "provinceCode": "10",
+      "name": "Pimampiro"
+    },
+    {
+      "code": "1006",
+      "provinceCode": "10",
+      "name": "San Miguel de Urcuquí"
+    },
+    {
+      "code": "1101",
+      "provinceCode": "11",
+      "name": "Loja"
+    },
+    {
+      "code": "1102",
+      "provinceCode": "11",
+      "name": "Calvas"
+    },
+    {
+      "code": "1103",
+      "provinceCode": "11",
+      "name": "Catamayo"
+    },
+    {
+      "code": "1104",
+      "provinceCode": "11",
+      "name": "Celica"
+    },
+    {
+      "code": "1105",
+      "provinceCode": "11",
+      "name": "Chaguarpamba"
+    },
+    {
+      "code": "1106",
+      "provinceCode": "11",
+      "name": "Espíndola"
+    },
+    {
+      "code": "1107",
+      "provinceCode": "11",
+      "name": "Gonzanamá"
+    },
+    {
+      "code": "1108",
+      "provinceCode": "11",
+      "name": "Macará"
+    },
+    {
+      "code": "1109",
+      "provinceCode": "11",
+      "name": "Paltas"
+    },
+    {
+      "code": "1110",
+      "provinceCode": "11",
+      "name": "Puyango"
+    },
+    {
+      "code": "1111",
+      "provinceCode": "11",
+      "name": "Saraguro"
+    },
+    {
+      "code": "1112",
+      "provinceCode": "11",
+      "name": "Sozoranga"
+    },
+    {
+      "code": "1113",
+      "provinceCode": "11",
+      "name": "Zapotillo"
+    },
+    {
+      "code": "1114",
+      "provinceCode": "11",
+      "name": "Pindal"
+    },
+    {
+      "code": "1115",
+      "provinceCode": "11",
+      "name": "Quilanga"
+    },
+    {
+      "code": "1116",
+      "provinceCode": "11",
+      "name": "Olmedo"
+    },
+    {
+      "code": "1201",
+      "provinceCode": "12",
+      "name": "Babahoyo"
+    },
+    {
+      "code": "1202",
+      "provinceCode": "12",
+      "name": "Baba"
+    },
+    {
+      "code": "1203",
+      "provinceCode": "12",
+      "name": "Montalvo"
+    },
+    {
+      "code": "1204",
+      "provinceCode": "12",
+      "name": "Puebloviejo"
+    },
+    {
+      "code": "1205",
+      "provinceCode": "12",
+      "name": "Quevedo"
+    },
+    {
+      "code": "1206",
+      "provinceCode": "12",
+      "name": "Urdaneta"
+    },
+    {
+      "code": "1207",
+      "provinceCode": "12",
+      "name": "Ventanas"
+    },
+    {
+      "code": "1208",
+      "provinceCode": "12",
+      "name": "Vinces"
+    },
+    {
+      "code": "1209",
+      "provinceCode": "12",
+      "name": "Palenque"
+    },
+    {
+      "code": "1210",
+      "provinceCode": "12",
+      "name": "Buena Fé"
+    },
+    {
+      "code": "1211",
+      "provinceCode": "12",
+      "name": "Valencia"
+    },
+    {
+      "code": "1212",
+      "provinceCode": "12",
+      "name": "Mocache"
+    },
+    {
+      "code": "1213",
+      "provinceCode": "12",
+      "name": "Quinsaloma"
+    },
+    {
+      "code": "1301",
+      "provinceCode": "13",
+      "name": "Portoviejo"
+    },
+    {
+      "code": "1302",
+      "provinceCode": "13",
+      "name": "Bolívar"
+    },
+    {
+      "code": "1303",
+      "provinceCode": "13",
+      "name": "Chone"
+    },
+    {
+      "code": "1304",
+      "provinceCode": "13",
+      "name": "El Carmen"
+    },
+    {
+      "code": "1305",
+      "provinceCode": "13",
+      "name": "Flavio Alfaro"
+    },
+    {
+      "code": "1306",
+      "provinceCode": "13",
+      "name": "Jipijapa"
+    },
+    {
+      "code": "1307",
+      "provinceCode": "13",
+      "name": "Junín"
+    },
+    {
+      "code": "1308",
+      "provinceCode": "13",
+      "name": "Manta"
+    },
+    {
+      "code": "1309",
+      "provinceCode": "13",
+      "name": "Montecristi"
+    },
+    {
+      "code": "1310",
+      "provinceCode": "13",
+      "name": "Paján"
+    },
+    {
+      "code": "1311",
+      "provinceCode": "13",
+      "name": "Pichincha"
+    },
+    {
+      "code": "1312",
+      "provinceCode": "13",
+      "name": "Rocafuerte"
+    },
+    {
+      "code": "1313",
+      "provinceCode": "13",
+      "name": "Santa Ana"
+    },
+    {
+      "code": "1314",
+      "provinceCode": "13",
+      "name": "Sucre"
+    },
+    {
+      "code": "1315",
+      "provinceCode": "13",
+      "name": "Tosagua"
+    },
+    {
+      "code": "1316",
+      "provinceCode": "13",
+      "name": "24 de Mayo"
+    },
+    {
+      "code": "1317",
+      "provinceCode": "13",
+      "name": "Pedernales"
+    },
+    {
+      "code": "1318",
+      "provinceCode": "13",
+      "name": "Olmedo"
+    },
+    {
+      "code": "1319",
+      "provinceCode": "13",
+      "name": "Puerto López"
+    },
+    {
+      "code": "1320",
+      "provinceCode": "13",
+      "name": "Jama"
+    },
+    {
+      "code": "1321",
+      "provinceCode": "13",
+      "name": "Jaramijó"
+    },
+    {
+      "code": "1322",
+      "provinceCode": "13",
+      "name": "San Vicente"
+    },
+    {
+      "code": "1401",
+      "provinceCode": "14",
+      "name": "Morona"
+    },
+    {
+      "code": "1402",
+      "provinceCode": "14",
+      "name": "Gualaquiza"
+    },
+    {
+      "code": "1403",
+      "provinceCode": "14",
+      "name": "Limón Indanza"
+    },
+    {
+      "code": "1404",
+      "provinceCode": "14",
+      "name": "Palora"
+    },
+    {
+      "code": "1405",
+      "provinceCode": "14",
+      "name": "Santiago"
+    },
+    {
+      "code": "1406",
+      "provinceCode": "14",
+      "name": "Sucúa"
+    },
+    {
+      "code": "1407",
+      "provinceCode": "14",
+      "name": "Huamboya"
+    },
+    {
+      "code": "1408",
+      "provinceCode": "14",
+      "name": "San Juan Bosco"
+    },
+    {
+      "code": "1409",
+      "provinceCode": "14",
+      "name": "Taisha"
+    },
+    {
+      "code": "1410",
+      "provinceCode": "14",
+      "name": "Logroño"
+    },
+    {
+      "code": "1411",
+      "provinceCode": "14",
+      "name": "Pablo Sexto"
+    },
+    {
+      "code": "1412",
+      "provinceCode": "14",
+      "name": "Tiwintza"
+    },
+    {
+      "code": "1413",
+      "provinceCode": "14",
+      "name": "Sevilla Don Bosco"
+    },
+    {
+      "code": "1501",
+      "provinceCode": "15",
+      "name": "Tena"
+    },
+    {
+      "code": "1503",
+      "provinceCode": "15",
+      "name": "Archidona"
+    },
+    {
+      "code": "1504",
+      "provinceCode": "15",
+      "name": "El Chaco"
+    },
+    {
+      "code": "1507",
+      "provinceCode": "15",
+      "name": "Quijos"
+    },
+    {
+      "code": "1509",
+      "provinceCode": "15",
+      "name": "Carlos Julio Arosemena Tola"
+    },
+    {
+      "code": "1601",
+      "provinceCode": "16",
+      "name": "Pastaza"
+    },
+    {
+      "code": "1602",
+      "provinceCode": "16",
+      "name": "Mera"
+    },
+    {
+      "code": "1603",
+      "provinceCode": "16",
+      "name": "Santa Clara"
+    },
+    {
+      "code": "1604",
+      "provinceCode": "16",
+      "name": "Arajuno"
+    },
+    {
+      "code": "1701",
+      "provinceCode": "17",
+      "name": "Quito"
+    },
+    {
+      "code": "1702",
+      "provinceCode": "17",
+      "name": "Cayambe"
+    },
+    {
+      "code": "1703",
+      "provinceCode": "17",
+      "name": "Mejía"
+    },
+    {
+      "code": "1704",
+      "provinceCode": "17",
+      "name": "Pedro Moncayo"
+    },
+    {
+      "code": "1705",
+      "provinceCode": "17",
+      "name": "Rumiñahui"
+    },
+    {
+      "code": "1707",
+      "provinceCode": "17",
+      "name": "San Miguel de Los Bancos"
+    },
+    {
+      "code": "1708",
+      "provinceCode": "17",
+      "name": "Pedro Vicente Maldonado"
+    },
+    {
+      "code": "1709",
+      "provinceCode": "17",
+      "name": "Puerto Quito"
+    },
+    {
+      "code": "1801",
+      "provinceCode": "18",
+      "name": "Ambato"
+    },
+    {
+      "code": "1802",
+      "provinceCode": "18",
+      "name": "Baños de Agua Santa"
+    },
+    {
+      "code": "1803",
+      "provinceCode": "18",
+      "name": "Cevallos"
+    },
+    {
+      "code": "1804",
+      "provinceCode": "18",
+      "name": "Mocha"
+    },
+    {
+      "code": "1805",
+      "provinceCode": "18",
+      "name": "Patate"
+    },
+    {
+      "code": "1806",
+      "provinceCode": "18",
+      "name": "Quero"
+    },
+    {
+      "code": "1807",
+      "provinceCode": "18",
+      "name": "San Pedro de Pelileo"
+    },
+    {
+      "code": "1808",
+      "provinceCode": "18",
+      "name": "Santiago de Píllaro"
+    },
+    {
+      "code": "1809",
+      "provinceCode": "18",
+      "name": "Tisaleo"
+    },
+    {
+      "code": "1901",
+      "provinceCode": "19",
+      "name": "Zamora"
+    },
+    {
+      "code": "1902",
+      "provinceCode": "19",
+      "name": "Chinchipe"
+    },
+    {
+      "code": "1903",
+      "provinceCode": "19",
+      "name": "Nangaritza"
+    },
+    {
+      "code": "1904",
+      "provinceCode": "19",
+      "name": "Yacuambi"
+    },
+    {
+      "code": "1905",
+      "provinceCode": "19",
+      "name": "Yantzaza"
+    },
+    {
+      "code": "1906",
+      "provinceCode": "19",
+      "name": "El Pangui"
+    },
+    {
+      "code": "1907",
+      "provinceCode": "19",
+      "name": "Centinela del Cóndor"
+    },
+    {
+      "code": "1908",
+      "provinceCode": "19",
+      "name": "Palanda"
+    },
+    {
+      "code": "1909",
+      "provinceCode": "19",
+      "name": "Paquisha"
+    },
+    {
+      "code": "2001",
+      "provinceCode": "20",
+      "name": "San Cristóbal"
+    },
+    {
+      "code": "2002",
+      "provinceCode": "20",
+      "name": "Isabela"
+    },
+    {
+      "code": "2003",
+      "provinceCode": "20",
+      "name": "Santa Cruz"
+    },
+    {
+      "code": "2101",
+      "provinceCode": "21",
+      "name": "Lago Agrio"
+    },
+    {
+      "code": "2102",
+      "provinceCode": "21",
+      "name": "Gonzalo Pizarro"
+    },
+    {
+      "code": "2103",
+      "provinceCode": "21",
+      "name": "Putumayo"
+    },
+    {
+      "code": "2104",
+      "provinceCode": "21",
+      "name": "Shushufindi"
+    },
+    {
+      "code": "2105",
+      "provinceCode": "21",
+      "name": "Sucumbíos"
+    },
+    {
+      "code": "2106",
+      "provinceCode": "21",
+      "name": "Cascales"
+    },
+    {
+      "code": "2107",
+      "provinceCode": "21",
+      "name": "Cuyabeno"
+    },
+    {
+      "code": "2201",
+      "provinceCode": "22",
+      "name": "Francisco de Orellana"
+    },
+    {
+      "code": "2202",
+      "provinceCode": "22",
+      "name": "Aguarico"
+    },
+    {
+      "code": "2203",
+      "provinceCode": "22",
+      "name": "La Joya de Los Sachas"
+    },
+    {
+      "code": "2204",
+      "provinceCode": "22",
+      "name": "Loreto"
+    },
+    {
+      "code": "2301",
+      "provinceCode": "23",
+      "name": "Santo Domingo"
+    },
+    {
+      "code": "2302",
+      "provinceCode": "23",
+      "name": "La Concordia"
+    },
+    {
+      "code": "2401",
+      "provinceCode": "24",
+      "name": "Santa Elena"
+    },
+    {
+      "code": "2402",
+      "provinceCode": "24",
+      "name": "La Libertad"
+    },
+    {
+      "code": "2403",
+      "provinceCode": "24",
+      "name": "Salinas"
+    },
+    {
+      "code": "borbon",
+      "provinceCode": "08",
+      "name": "Borbón"
+    }
+  ]
+}
