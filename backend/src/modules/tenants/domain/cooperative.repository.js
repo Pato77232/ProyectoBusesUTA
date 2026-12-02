@@ -15,5 +15,17 @@ class CooperativeRepository {
   async listSummary() {
     throw new Error('CooperativeRepository.listSummary debe implementarse.');
   }
+
+  async findById() {
+    throw new Error('CooperativeRepository.findById debe implementarse.');
+  }
+
+  async update() {
+    throw new Error('CooperativeRepository.update debe implementarse.');
+  }
+
+  async setStatus() {
+    throw new Error('CooperativeRepository.setStatus debe implementarse.');
+  }
 }
 module.exports = CooperativeRepository;
