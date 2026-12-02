@@ -1,0 +1,14 @@
+Reproducción CRF-000049 · fallo previo dependiente del orden (el mismo de CRF-000068)
+Fecha: 2026-12-01T23:15:16-05:00
+Rama: hotfix/CRF-000049-sustituir-bus-averiado sobre b8925e1, con las pruebas de la ronda 2
+Base: PostgreSQL efímero docker-compose.test.yml, recreada vacía
+
+Paso 1 · bus-seat-immutability solo
+Tests:       9 passed, 9 total
+
+Paso 2 · booking-sale-confirmation y después bus-seat-immutability
+FAIL tests/integration/fleet/bus-seat-immutability.test.js (9.013 s)
+  ● la migración se revierte y reaplica sin alterar asientos
+Tests:       1 failed, 11 passed, 12 total
+
+Conclusión: no depende de CRF-000049; ver docs/evidence/CRF-000068/reproduccion-fallo-previo-main.txt.

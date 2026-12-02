@@ -1,0 +1,17 @@
+CRF-000049 · ronda 2 (correcciones de la revisión 1 del CCC) · suites completas
+Fecha: 2026-12-02
+Rama: hotfix/CRF-000049-sustituir-bus-averiado sobre b8925e1, con las pruebas nuevas de concurrencia y rollback
+Base: PostgreSQL efímero docker-compose.test.yml recreado vacío
+
+Backend
+  npm run lint          sin errores
+  npm run format:check  All matched files use Prettier code style!
+  unitarias             Test Suites: 130 passed, 130 total · Tests: 2251 passed, 2251 total
+  integración           Test Suites: 1 failed, 74 passed, 75 total · Tests: 1 failed, 757 passed, 758 total
+                        La única falla es «la migración se revierte y reaplica sin alterar asientos»
+                        (fleet/bus-seat-immutability), el fallo previo de main dependiente del orden.
+                        Ejecutada sola: 9 de 9. Ver reproduccion-fallo-previo-main.txt.
+  bus-replacement.http  8 de 8 (6 de la ronda 1 y 2 nuevas: concurrencia con la reserva y rollback)
+
+Frontend
+  npm test              484 de 484

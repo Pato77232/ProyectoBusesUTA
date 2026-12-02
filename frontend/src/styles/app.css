@@ -715,6 +715,10 @@ p {
   display: grid;
   gap: 20px;
 }
+/* CRF-000022: como en la boletería, el piso no ensancha la página en móvil; se desplaza por dentro. */
+.booking-page .booking-seat-map > * {
+  min-width: 0;
+}
 .booking-page .booking-deck-title {
   margin: 0 0 8px;
   font-size: 0.9375rem;
@@ -734,6 +738,17 @@ p {
 .booking-page .booking-seat[data-category='VIP'] {
   border-width: 2px;
   border-color: var(--color-text);
+}
+/* CRF-000022: franja con el color de la categoría; el nombre va siempre en el asiento. */
+.booking-page .booking-seat[data-seat-type] {
+  border-top: 6px solid var(--seat-type-color, var(--color-text));
+}
+.booking-page .seat-category-legend {
+  margin-top: 8px;
+}
+.booking-page .seat-category-item {
+  display: inline-flex;
+  align-items: center;
 }
 .booking-page .booking-seat {
   min-height: 74px;

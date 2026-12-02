@@ -1,5 +1,12 @@
 import { createApiClient } from "../api/api-client.js";
 import { groupByDeck, seatName } from "../bookings/seat-map.js";
+import {
+  paintSeatCategory,
+  renderCategoryLegend,
+  seatCategory,
+  seatWithCategory,
+  selectionSummary,
+} from "../bookings/seat-categories.js";
 import { createCounterApi } from "./counter-api.js";
 import { createCounterController } from "./counter-controller.js";
 import { money } from "./counter-model.js";
@@ -46,7 +53,8 @@ function check(id, label) {
 
 const seatLabel = (state, seatId) => {
   const seat = state.seats.find((s) => s.seatId === seatId);
-  return seat ? seatName(seat) : "Asiento";
+  // CRF-000022: el oficinista ve la categoría del asiento elegido.
+  return seat ? seatWithCategory(seat) : "Asiento";
 };
 
 function cell(text) {
@@ -120,10 +128,22 @@ function seatButton(state, seat) {
       : seat.status === "SOLD"
         ? "× Vendido"
         : "× Reservado";
-  button.setAttribute("aria-label", `${seatName(seat)}, ${status}`);
+  // CRF-000022: color y nombre de la categoría en el asiento, no solo el color.
+  const category = seatCategory(seat);
+  button.setAttribute(
+    "aria-label",
+    `${seatName(seat)}, ${status}${category ? `, tipo ${category.name}` : ""}`,
+  );
   button.disabled =
     state.busy || seat.status !== "AVAILABLE" || !!state.review || !!state.booking;
   button.append(node("span", String(seat.label)), node("small", status));
+  if (category) {
+    const swatch = node("span", undefined, "seat-type-swatch");
+    swatch.setAttribute("aria-hidden", "true");
+    if (category.color) swatch.style.backgroundColor = category.color;
+    button.append(swatch, node("small", category.name));
+  }
+  paintSeatCategory(button, seat);
   button.style.gridRowStart = String(seat.row + 1);
   button.style.gridColumnStart = String(seat.column + 1);
   return button;
@@ -147,6 +167,11 @@ function renderSeats(state) {
     section.append(node("h3", title, "booking-deck-title"), grid);
     list.append(section);
   }
+  renderCategoryLegend(element("seat-category-legend"), state.seats);
+  element("seat-selection").textContent = selectionSummary(
+    state.seats,
+    state.selected,
+  );
 }
 
 // Conserva lo escrito al redibujar: solo agrega o quita los pasajeros que cambian.

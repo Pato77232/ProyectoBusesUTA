@@ -236,7 +236,9 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'cooperative_logos',
       'place_cantons',
       'place_provinces',
+      'route_sheet_bus_replacements',
       'route_sheet_renewals',
+      'route_sheet_trip_bus_replacements',
       'seat_layout_versions',
       'seat_layouts',
       'seat_types',
@@ -252,7 +254,9 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       }),
     ]);
     expect(after.data.bookings).toEqual([]);
+    expect(after.data.route_sheet_bus_replacements).toEqual([]);
     expect(after.data.route_sheet_renewals).toEqual([]);
+    expect(after.data.route_sheet_trip_bus_replacements).toEqual([]);
     expect(after.data.tickets).toEqual([]);
   });
 });
