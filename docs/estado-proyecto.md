@@ -1,5 +1,10 @@
 # Estado compartido del proyecto
 
+## CRF-000061 / C-21 — implementación del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Selectores con búsqueda en el buscador público](specs/CRF-000061.md), issue #143 | Shirley, asignada en el expediente | Implementación en `feature/CRF-000061-selectores-busqueda`, desde `develop` `fb26311`, que ya contiene C-10 (`fb26311`) y C-17 (`603f423`); el cierre exitoso en el expediente lo confirma el CCC (condición C1). Combobox accesible con el catálogo `GET /api/v1/places` en el inicio y en `buscar-viajes.html`, validación de lugar del catálogo y de origen distinto del destino, intercambio y degradación a texto libre si el catálogo no carga. Solo frontend, sin cambios de API. Frontend: lint y 600/600 (6 nuevas). Verificación real con API, PostgreSQL (catálogo real) y Chrome: 14/14. | Pendiente: PR hacia `develop`, pruebas de Leslie y revisión. CRF-000063 cambia la presentación de resultados en archivos distintos; revisar conflictos al integrar. |
 ## CRF-000060 / C-14 — implementación del 2 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
