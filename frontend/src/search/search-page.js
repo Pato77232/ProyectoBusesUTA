@@ -8,6 +8,7 @@ import {
 } from "./upcoming.js";
 import { formatTripDuration } from "./format-trip-duration.js";
 import { cooperativeIdentity } from "./cooperative-identity.js";
+import { busDetails } from "./bus-details.js";
 const form = document.querySelector("#search-form"),
   status = document.querySelector("#search-status"),
   list = document.querySelector("#search-results");
@@ -111,7 +112,8 @@ function tripCard(trip, { highlightSearch = false } = {}) {
       fromPosition: trip.fromPosition,
       toPosition: trip.toPosition,
     });
-  card.append(link);
+  // CRF-000064: detalle del bus desplegable; va después de «Ver asientos», la acción principal.
+  card.append(link, busDetails(trip, { client }));
   return card;
 }
 const client = createApiClient();
