@@ -11,8 +11,9 @@ const files = () => activeNames.map((name) => entry(name + '.js'));
 
 test('catálogo explícito conserva la cadena de develop, Pagos, protección, renovación y totales', () => {
   // CRF-000053: conserva la cadena y agrega frecuencias (develop) y catálogos.
-  // C-17 (develop) agrega lugares y cantones; CRF-000060, el perfil de la cooperativa.
-  expect(activeNames).toHaveLength(48);
+  // C-17 (develop) agrega lugares y cantones; CRF-000060, el perfil de la cooperativa;
+  // CRF-000049 (hotfix de main), los reemplazos de bus.
+  expect(activeNames).toHaveLength(49);
   expect(activeNames[42]).toBe('1794420000000-link-frequencies-to-bus-groups');
   expect(activeNames[43]).toBe('1794430000000-bus-catalogs');
   expect(activeNames[44]).toBe('1794430000000-daily-route-rotation');
@@ -45,6 +46,7 @@ test('catálogo explícito conserva la cadena de develop, Pagos, protección, re
   expect(activeNames[38]).toBe('1794370000000-booking-counter-cash-sales');
   expect(activeNames[39]).toBe('1794380000000-bus-operational-status');
   expect(activeNames[41]).toBe('1794410000000-cooperative-seat-types');
+  expect(activeNames[48]).toBe('1794500000000-route-sheet-bus-replacements');
   expect(() => validateHistory(activeNames.slice(0, 22))).not.toThrow();
   expect(new Set(activeNames).size).toBe(activeNames.length);
   expect([...activeNames].sort()).toEqual(activeNames);
@@ -135,5 +137,6 @@ test('la actualización desde develop conserva sus 34 migraciones como prefijo e
     '1794440000000-create-places',
     '1794440000001-link-frequency-cantons',
     '1794460000000-cooperative-profile',
+    '1794500000000-route-sheet-bus-replacements',
   ]);
 });

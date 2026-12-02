@@ -7,6 +7,7 @@ const { createAuthModule } = require('../../src/modules/auth');
 const { createTenantsModule } = require('../../src/modules/tenants');
 const { createHasher } = require('../../src/modules/auth/infrastructure/password-hasher');
 const { runMigration, testPool } = require('../helpers/database');
+const { rollbackBefore } = require('../helpers/migration-target');
 const { assertTestDatabase } = require('../../scripts/test-database');
 
 const PASSWORD = 'contraseña ficticia perfil cooperativa';
@@ -264,6 +265,8 @@ test('la base rechaza colores con formato inválido', async () => {
 });
 
 test('la migración se revierte y se vuelve a aplicar', async () => {
+  // Retira por nombre las migraciones posteriores, sin suponer que esta es la última.
+  await rollbackBefore(pool, '1794460000000-cooperative-profile');
   runMigration('down');
   const columns = async () =>
     (
