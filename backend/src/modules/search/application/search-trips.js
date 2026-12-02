@@ -38,10 +38,19 @@ module.exports =
         ...new Set(candidates.map((t) => t.cooperativeId)),
       ]);
       if (!Array.isArray(cooperatives)) unavailable();
-      const names = new Map(cooperatives.map((c) => [c.id, c.name]));
-      const imageOf = await createTripImages({ busPhotos, trips: candidates, cooperatives });
-      const trips = candidates.map((trip) => {
-        const cooperativeName = names.get(trip.cooperativeId);
+      const cooperativeById = new Map(
+        cooperatives.map((cooperative) => [cooperative.id, cooperative]),
+      );
+      for (const trip of candidates) {
+        const cooperative = cooperativeById.get(trip.cooperativeId);
+        if (!cooperative || !['ACTIVE', 'INACTIVE'].includes(cooperative.status)) unavailable();
+      }
+      const active = candidates.filter(
+        (trip) => cooperativeById.get(trip.cooperativeId).status === 'ACTIVE',
+      );
+      const imageOf = await createTripImages({ busPhotos, trips: active, cooperatives });
+      const trips = active.map((trip) => {
+        const cooperativeName = cooperativeById.get(trip.cooperativeId).name;
         if (
           typeof cooperativeName !== 'string' ||
           !cooperativeName.trim() ||

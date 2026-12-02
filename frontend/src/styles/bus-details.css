@@ -1,6 +1,11 @@
 /* CRF-000064: detalle desplegable del bus en los resultados. */
 .bus-details {
-  margin-bottom: 1rem;
+  margin-top: 0.75rem;
+}
+
+/* En la tarjeta jerárquica (C-28) el espaciado lo da la cuadrícula. */
+.trip-search-card .bus-details {
+  margin-top: 0;
 }
 
 .bus-details-region {

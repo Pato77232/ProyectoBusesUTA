@@ -61,7 +61,11 @@ const SERVER_FIELDS = {
 
 /** El correo de la cuenta usa el campo `adminEmail` para no confundirse con el de contacto. */
 function validateAdmin({ adminEmail, password, confirmation }) {
-  const invalid = validateAccount({ email: adminEmail, password, confirmation });
+  const invalid = validateAccount({
+    email: adminEmail,
+    password,
+    confirmation,
+  });
   if (!invalid) return null;
   return {
     ...invalid,
@@ -77,11 +81,35 @@ export function createCooperativesController({ client, view }) {
   let authorized = false;
   let busy = false;
   let uncertain = false;
+  let cooperatives = [];
+
+  function findCooperative(id) {
+    return cooperatives.find((item) => item.id === id);
+  }
+
+  function reportManagementError(error) {
+    if (error?.status === 401 || error?.status === 403) {
+      authorized = false;
+      view.deny(
+        error.status === 401
+          ? "Tu sesión terminó. Inicia sesión de nuevo."
+          : "Esta cuenta no tiene acceso.",
+      );
+      return;
+    }
+    view.notice(
+      error?.message ||
+        "No se pudo guardar el cambio. Revisa los datos e inténtalo de nuevo.",
+    );
+  }
 
   async function refresh() {
     try {
-      const cooperatives = await fetchCooperatives(client);
-      view.showCooperatives(cooperatives);
+      cooperatives = await fetchCooperatives(client);
+      view.showCooperatives(cooperatives, null, {
+        edit: loadForEdit,
+        setStatus: changeStatus,
+      });
       view.notice(
         cooperatives.length
           ? "Catálogo actualizado."
@@ -98,6 +126,77 @@ export function createCooperativesController({ client, view }) {
         view.notice(
           "No pudimos cargar el catálogo. Puedes reintentar la consulta.",
         );
+    }
+  }
+
+  async function loadForEdit(id) {
+    if (!authorized || busy || uncertain) return;
+    busy = true;
+    view.setBusy(true);
+    try {
+      const result = await client.request(`${paths.cooperatives}/${id}`);
+      if (result?.cooperative?.id !== id)
+        throw new Error("La respuesta de la cooperativa es inválida.");
+      view.showCooperativeEditor(result.cooperative, (values) =>
+        save(id, values),
+      );
+      view.notice(`Editando ${result.cooperative.name}.`);
+    } catch (error) {
+      reportManagementError(error);
+    } finally {
+      busy = false;
+      view.setBusy(false);
+    }
+  }
+
+  async function save(id, values) {
+    if (!authorized || busy || uncertain) return;
+    busy = true;
+    view.setBusy(true);
+    try {
+      await client.request(`${paths.cooperatives}/${id}`, {
+        method: "PATCH",
+        data: values,
+      });
+      view.clearCooperativeEditor();
+      await refresh();
+      view.notice("Datos de la cooperativa actualizados.");
+    } catch (error) {
+      reportManagementError(error);
+    } finally {
+      busy = false;
+      view.setBusy(false);
+    }
+  }
+
+  async function changeStatus(id, status) {
+    if (
+      !authorized ||
+      busy ||
+      uncertain ||
+      !["ACTIVE", "INACTIVE"].includes(status)
+    )
+      return;
+    const cooperative = findCooperative(id);
+    if (!cooperative || !view.confirmStatusChange(cooperative, status)) return;
+    busy = true;
+    view.setBusy(true);
+    try {
+      await client.request(`${paths.cooperatives}/${id}/status`, {
+        method: "PATCH",
+        data: { status },
+      });
+      await refresh();
+      view.notice(
+        status === "INACTIVE"
+          ? "Cooperativa inactivada. Se conservaron sus datos; sus viajes ya no se muestran y las cuentas operativas quedan bloqueadas."
+          : "Cooperativa reactivada. Sus viajes y cuentas operativas vuelven a estar disponibles.",
+      );
+    } catch (error) {
+      reportManagementError(error);
+    } finally {
+      busy = false;
+      view.setBusy(false);
     }
   }
 
@@ -176,10 +275,7 @@ export function createCooperativesController({ client, view }) {
         "adminEmail",
         "Revisa el correo y la contraseña del administrador.",
       );
-    } else if (
-      error?.status === 400 ||
-      error?.code === "CSRF_TOKEN_INVALID"
-    ) {
+    } else if (error?.status === 400 || error?.code === "CSRF_TOKEN_INVALID") {
       view.notice("Revisa los datos y vuelve a intentarlo.");
     } else {
       uncertain = true;

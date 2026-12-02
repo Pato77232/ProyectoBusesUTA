@@ -9,7 +9,9 @@ function createAuthenticate({ repository, tokens, clock = () => new Date() }) {
       session.revoked_at ||
       session.expires_at <= clock() ||
       session.role !== claims.role ||
-      session.cooperative_id !== claims.cooperative_id
+      session.cooperative_id !== claims.cooperative_id ||
+      (['COOPERATIVE_ADMIN', 'CLERK'].includes(session.role) &&
+        session.cooperative_status !== 'ACTIVE')
     ) {
       throw new AuthError('UNAUTHENTICATED');
     }

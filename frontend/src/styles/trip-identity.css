@@ -7,6 +7,11 @@
   min-width: 0;
 }
 
+/* En la tarjeta jerárquica (C-28) el espaciado lo da la cuadrícula. */
+.trip-search-card .trip-identity {
+  margin-bottom: 0;
+}
+
 .trip-identity-media {
   flex: 0 0 64px;
   width: 64px;

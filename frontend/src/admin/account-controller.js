@@ -27,7 +27,9 @@ export function createAccountController({
       authorized = true;
       view.showAccess(user);
       if (isAdmin) {
-        cooperatives = await fetchCooperatives(client);
+        cooperatives = (await fetchCooperatives(client)).filter(
+          (item) => item.status === "ACTIVE",
+        );
         const selected = cooperatives.some(
           (item) => item.id === requestedCooperativeId,
         )
@@ -37,7 +39,7 @@ export function createAccountController({
       }
       view.notice(
         isAdmin && !cooperatives.length
-          ? "No hay cooperativas registradas."
+          ? "No hay cooperativas activas para asignar cuentas."
           : "Completa los datos de la cuenta.",
       );
     } catch (error) {

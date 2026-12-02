@@ -29,8 +29,9 @@ const trip = (busId, cooperativeId, extra = {}) => ({
 });
 const cooperativeQueries = {
   findByIds: jest.fn(async () => [
-    { id: coopLogo, name: 'Cooperativa con logo', has_logo: true },
-    { id: coopPlain, name: 'Cooperativa sin logo', has_logo: false },
+    // CRF-000059: la búsqueda exige el estado de la cooperativa.
+    { id: coopLogo, name: 'Cooperativa con logo', status: 'ACTIVE', has_logo: true },
+    { id: coopPlain, name: 'Cooperativa sin logo', status: 'ACTIVE', has_logo: false },
   ]),
 };
 const busPhotos = { findBusIdsWithPhotos: jest.fn(async () => [withPhoto]) };
