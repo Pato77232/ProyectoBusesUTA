@@ -223,11 +223,22 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'bookings',
       'bus_catalog_entries',
       'bus_seat_type_assignments',
+      'place_cantons',
+      'place_provinces',
       'route_sheet_renewals',
       'seat_layout_versions',
       'seat_layouts',
       'seat_types',
       'tickets',
+    ]);
+    expect(after.data.frequencies.map(({ row }) => JSON.parse(row))).toEqual([
+      expect.objectContaining({
+        origin: 'Ambato',
+        destination: 'Quito',
+        origin_canton_code: '1801',
+        destination_canton_code: '1701',
+        bus_group_id: expect.any(String),
+      }),
     ]);
     expect(after.data.bookings).toEqual([]);
     expect(after.data.route_sheet_renewals).toEqual([]);
@@ -484,6 +495,14 @@ function comparableRows(table, rows) {
       if ('chassis_option' in value) expect(value.chassis_option).toBeNull();
       delete value.chassis_option_id;
       delete value.chassis_option;
+      return { row: JSON.stringify(value) };
+    });
+  if (table === 'frequencies')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      delete value.origin_canton_code;
+      delete value.destination_canton_code;
+      delete value.bus_group_id;
       return { row: JSON.stringify(value) };
     });
   if (table !== 'payment_proofs') return rows;

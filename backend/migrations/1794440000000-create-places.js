@@ -1,3 +1,4 @@
+const { escapeLiteral } = require('pg');
 const { provinces, cantons } = require('../src/modules/places/ecuador.json');
 
 exports.up = (pgm) => {
@@ -11,15 +12,17 @@ exports.up = (pgm) => {
     name: { type: 'text', notNull: true },
   });
 
-  for (const { code, name } of provinces) {
-    pgm.sql('INSERT INTO place_provinces (code, name) VALUES ($(code), $(name))', { code, name });
-  }
-  for (const { code, provinceCode, name } of cantons) {
-    pgm.sql(
-      'INSERT INTO place_cantons (code, province_code, name) VALUES ($(code), $(provinceCode), $(name))',
-      { code, provinceCode, name },
-    );
-  }
+  const provinceValues = provinces
+    .map(({ code, name }) => `(${escapeLiteral(code)}, ${escapeLiteral(name)})`)
+    .join(', ');
+  const cantonValues = cantons
+    .map(({ code, provinceCode, name }) =>
+      `(${escapeLiteral(code)}, ${escapeLiteral(provinceCode)}, ${escapeLiteral(name)})`,
+    )
+    .join(', ');
+
+  pgm.sql(`INSERT INTO place_provinces (code, name) VALUES ${provinceValues}`);
+  pgm.sql(`INSERT INTO place_cantons (code, province_code, name) VALUES ${cantonValues}`);
 };
 
 exports.down = (pgm) => {
