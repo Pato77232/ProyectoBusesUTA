@@ -1,5 +1,6 @@
 const SESSION = '/api/v1/auth/me';
 const FREQUENCIES = '/api/v1/frequencies';
+const PLACES = '/api/v1/places';
 const BUS_GROUPS = '/api/v1/bus-groups';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const REQUEST_FIELDS = [
@@ -36,7 +37,7 @@ function identity(user) {
 function matchesResponse(value, data, cooperativeId) {
   if (!value || !UUID.test(value.id) || value.cooperative_id !== cooperativeId)
     return false;
-  return REQUEST_FIELDS.every(
+  return Object.keys(data).every(
     (key) => JSON.stringify(value[key]) === JSON.stringify(data[key]),
   );
 }
@@ -125,6 +126,10 @@ export function createFrequencyController({ client, view }) {
               )
             )
               throw new Error('Lista de grupos no verificable.');
+            if (view.setPlaces) {
+              const places = await client.request(PLACES);
+              view.setPlaces(places);
+            }
             groups = result.busGroups;
             view.setGroups(groups);
             if (groups.length)
@@ -138,7 +143,7 @@ export function createFrequencyController({ client, view }) {
             groups = [];
             view.setGroups(groups);
             if ([401, 403].includes(error?.status)) accessError(error);
-            else show('groups-error', 'No pudimos cargar los grupos de buses. Vuelve a comprobar.');
+            else show('groups-error', 'No pudimos cargar los datos del formulario. Vuelve a comprobar.');
           }
         }
       }
@@ -162,6 +167,9 @@ export function createFrequencyController({ client, view }) {
         Array.isArray(data[key]) ? [...data[key]] : data[key],
       ]),
     );
+    for (const key of ['origin_canton_code', 'destination_canton_code']) {
+      if (data[key] !== undefined) request[key] = data[key];
+    }
     busy = true;
     show('saving', 'Verificando sesión y guardando frecuencia…');
     try {

@@ -9,8 +9,9 @@ import {
   editPrice,
   reviewDraft,
 } from './frequency-form.js';
+import { mountPlaceFields } from './place-fields.js';
 
-export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
+export function mountFrequencyForm(form, { connected = false, onValid, places = false } = {}) {
   const document = form.ownerDocument;
   let draft = createDraft();
   const find = (id) => form.querySelector(`#${id}`);
@@ -39,6 +40,8 @@ export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
     wrap.append(label, input, error);
     return { wrap, input };
   }
+  const locationFields = places ? ['origin', 'destination'].map((id) => mountPlaceFields(find(id))) : [];
+  const control = (id) => locationFields.find((fields) => fields.id === id)?.control ?? find(id);
   function clearErrors() {
     form
       .querySelectorAll('[aria-invalid]')
@@ -149,25 +152,34 @@ export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
     if (connected && !group.value)
       errors.bus_group_id = 'Selecciona el grupo de buses de la frecuencia.';
     for (const [id, message] of Object.entries(errors)) {
-      find(id).setAttribute('aria-invalid', 'true');
+      control(id).setAttribute('aria-invalid', 'true');
       const error = find(`${id}-error`);
       error.textContent = message;
       error.hidden = false;
     }
     const first = Object.keys(errors)[0];
     if (!first && connected) {
-      onValid({ ...data, bus_group_id: group.value });
+      onValid({
+        ...data,
+        bus_group_id: group.value,
+        ...Object.fromEntries(locationFields.map(({ id, code }) => [`${id}_canton_code`, code()])),
+      });
       return;
     }
     find('review-status').textContent = first
       ? `Revisa los campos indicados (${Object.keys(errors).length}). No se ha guardado ninguna frecuencia desde esta pantalla.`
       : 'Datos revisados. Esta pantalla todavía no guarda frecuencias; la conexión se incorporará después.';
-    (first ? find(first) : find('review-status')).focus();
+    (first ? control(first) : find('review-status')).focus();
   });
   renderStops();
   renderPrices();
   find('frequency-fields').disabled = connected;
   return {
+    ...(places && {
+      setPlaces(catalog) {
+        for (const fields of locationFields) fields.setPlaces(catalog);
+      },
+    }),
     setGroups(groups) {
       const selected = group.value;
       group.replaceChildren(new Option('Selecciona un grupo', ''));
@@ -177,6 +189,7 @@ export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
     reset() {
       draft = createDraft();
       form.reset();
+      for (const fields of locationFields) fields.reset();
       clearErrors();
       renderStops();
       renderPrices();
@@ -193,7 +206,7 @@ export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
       );
       find('review-status').textContent = message;
       find('check-session').textContent =
-        mode === 'groups-error' ? 'Volver a cargar los grupos' : 'Comprobar sesión';
+        mode === 'groups-error' ? 'Volver a cargar los datos' : 'Comprobar sesión';
       find('check-session').hidden = ![
         'signed-out',
         'check-error',
@@ -223,11 +236,11 @@ export function mountFrequencyForm(form, { connected = false, onValid } = {}) {
         }
       }
       if (errorField) {
-        find(errorField).setAttribute('aria-invalid', 'true');
+        control(errorField).setAttribute('aria-invalid', 'true');
         const error = find(`${errorField}-error`);
         error.textContent = message;
         error.hidden = false;
-        find(errorField).focus();
+        control(errorField).focus();
       } else find('review-status').focus();
     },
   };

@@ -20,8 +20,24 @@ async function fill(browser, hour = '00:00', stops = false) {
     `(() => {const group=document.querySelector('#bus_group_id');group.selectedIndex=1;})()`,
   );
   await browser.evaluate(
-    `(() => {for(const [id,value] of Object.entries({origin:'Ambato',destination:'Quito',departure_time:${JSON.stringify(hour)},ant_resolution_number:'ANT-QA-001'})){const node=document.getElementById(id);node.value=value;node.dispatchEvent(new Event('input',{bubbles:true}));}})()`,
+    `(() => {for(const [id,value] of Object.entries({departure_time:${JSON.stringify(hour)},ant_resolution_number:'ANT-QA-001'})){const node=document.getElementById(id);node.value=value;node.dispatchEvent(new Event('input',{bubbles:true}));}})()`,
   );
+  await browser.evaluate(`
+    for (const [id, provinceCode, cantonCode] of [['origin', '18', '1801'], ['destination', '17', '1701']]) {
+      const province = document.getElementById(id + '-province');
+      const canton = document.getElementById(id + '-canton');
+      const search = canton.previousElementSibling;
+      province.value = provinceCode;
+      province.dispatchEvent(new Event('change'));
+      const names = [...canton.options].map((option) => option.textContent);
+      if (id === 'origin' && names.includes('Quito')) throw new Error('Cantones de otra provincia');
+      search.value = id === 'origin' ? 'amb' : 'quit';
+      search.dispatchEvent(new Event('input'));
+      if (canton.options.length !== 2) throw new Error('Búsqueda de cantones incorrecta');
+      canton.value = cantonCode;
+      canton.dispatchEvent(new Event('change'));
+    }
+  `);
   if (stops)
     await browser.evaluate(
       `document.querySelector('#add-stop').click();const stop=document.querySelector('#stop-list input');stop.value='Latacunga';stop.dispatchEvent(new Event('input',{bubbles:true}));`,

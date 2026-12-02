@@ -4,11 +4,13 @@ import { createApiClient } from '../api/api-client.js';
 
 let controller;
 const form = document.querySelector('#frequency-form');
+const client = createApiClient();
 const view = mountFrequencyForm(form, {
   connected: true,
+  places: true,
   onValid: (data) => controller.submit(data),
 });
-controller = createFrequencyController({ client: createApiClient(), view });
+controller = createFrequencyController({ client, view });
 form
   .querySelector('#check-session')
   .addEventListener('click', () => controller.checkSession());
