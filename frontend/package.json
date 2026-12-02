@@ -16,6 +16,7 @@
     "test:route-sheets": "node tests/route-sheets-smoke.cjs",
     "test:seat-types": "node tests/seat-types-smoke.cjs",
     "test:bus-replacement": "node tests/bus-replacement-smoke.cjs",
-    "test:seat-categories": "node tests/seat-categories-smoke.cjs"
+    "test:seat-categories": "node tests/seat-categories-smoke.cjs",
+    "test:sale-demo": "node tests/sale-demo-smoke.cjs"
   }
 }
