@@ -1,5 +1,6 @@
 const request = require('../domain/search-request');
 const DomainError = require('../../../shared/errors/domain-error');
+const { createTripImages } = require('./trip-identity');
 const unavailable = () => {
   throw new DomainError(
     'No se pudo comprobar la oferta de viajes. Inténtalo de nuevo.',
@@ -8,7 +9,7 @@ const unavailable = () => {
   );
 };
 module.exports =
-  ({ tripSearch, cooperativeQueries, countAvailableSeats }) =>
+  ({ tripSearch, cooperativeQueries, countAvailableSeats, busPhotos }) =>
   async (input) => {
     let query;
     try {
@@ -44,33 +45,36 @@ module.exports =
         const cooperative = cooperativeById.get(trip.cooperativeId);
         if (!cooperative || !['ACTIVE', 'INACTIVE'].includes(cooperative.status)) unavailable();
       }
-      const trips = candidates
-        .filter((trip) => cooperativeById.get(trip.cooperativeId).status === 'ACTIVE')
-        .map((trip) => {
-          const cooperativeName = cooperativeById.get(trip.cooperativeId).name;
-          if (
-            typeof cooperativeName !== 'string' ||
-            !cooperativeName.trim() ||
-            trip.currency !== 'USD' ||
-            !Number.isSafeInteger(trip.amountCents) ||
-            trip.amountCents <= 0
-          )
-            unavailable();
-          // Proyección explícita: una extensión del proveedor no filtra asientos ni PII.
-          return {
-            tripId: trip.tripId,
-            cooperativeId: trip.cooperativeId,
-            cooperativeName,
-            fromPosition: trip.fromPosition,
-            toPosition: trip.toPosition,
-            boardingAt: trip.boardingAt,
-            arrivalAt: trip.arrivalAt,
-            origin: trip.origin,
-            destination: trip.destination,
-            currency: 'USD',
-            amountCents: trip.amountCents,
-          };
-        });
+      const active = candidates.filter(
+        (trip) => cooperativeById.get(trip.cooperativeId).status === 'ACTIVE',
+      );
+      const imageOf = await createTripImages({ busPhotos, trips: active, cooperatives });
+      const trips = active.map((trip) => {
+        const cooperativeName = cooperativeById.get(trip.cooperativeId).name;
+        if (
+          typeof cooperativeName !== 'string' ||
+          !cooperativeName.trim() ||
+          trip.currency !== 'USD' ||
+          !Number.isSafeInteger(trip.amountCents) ||
+          trip.amountCents <= 0
+        )
+          unavailable();
+        // Proyección explícita: una extensión del proveedor no filtra asientos ni PII.
+        return {
+          tripId: trip.tripId,
+          cooperativeId: trip.cooperativeId,
+          cooperativeName,
+          fromPosition: trip.fromPosition,
+          toPosition: trip.toPosition,
+          boardingAt: trip.boardingAt,
+          arrivalAt: trip.arrivalAt,
+          origin: trip.origin,
+          destination: trip.destination,
+          currency: 'USD',
+          amountCents: trip.amountCents,
+          image: imageOf(trip),
+        };
+      });
       trips.sort(
         (a, b) =>
           Date.parse(a.boardingAt) - Date.parse(b.boardingAt) || a.tripId.localeCompare(b.tripId),

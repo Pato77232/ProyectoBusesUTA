@@ -95,6 +95,7 @@ async function start(env = process.env) {
       tripSearch: createPublicTripSearch({ pool, tripQueries: routeSheets.tripQueries }),
       cooperativeQueries: createPublicCooperativeQueries({ pool }),
       countAvailableSeats: bookings.countAvailableSeats,
+      busPhotos: fleet.busPhotoQueries,
     });
     const paymentReceipt = createPaymentReceiptModule({
       pool,

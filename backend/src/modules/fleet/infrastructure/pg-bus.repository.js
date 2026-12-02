@@ -352,6 +352,39 @@ class PgBusRepository extends BusRepository {
       : null;
   }
 
+  // CRF-000062: buses (de su cooperativa) que tienen al menos una foto.
+  async listBusIdsWithPhotos(buses) {
+    const pairs = buses.filter(
+      ({ busId, cooperativeId }) => isUuid(busId) && isUuid(cooperativeId),
+    );
+    if (!pairs.length) return [];
+    const { rows } = await this.pool.query(
+      `SELECT DISTINCT p.bus_id
+       FROM bus_photos p
+       JOIN unnest($1::uuid[], $2::uuid[]) AS wanted(bus_id, cooperative_id)
+         ON wanted.bus_id = p.bus_id AND wanted.cooperative_id = p.cooperative_id`,
+      [pairs.map(({ busId }) => busId), pairs.map(({ cooperativeId }) => cooperativeId)],
+    );
+    return rows.map((row) => row.bus_id);
+  }
+
+  // CRF-000062: foto principal (primer orden) del bus.
+  async findPrimaryPhoto({ busId, cooperativeId }) {
+    if (!isUuid(busId) || !isUuid(cooperativeId)) return null;
+    const { rows } = await this.pool.query(
+      `SELECT storage_key, content_type, size
+       FROM bus_photos
+       WHERE bus_id = $1 AND cooperative_id = $2
+       ORDER BY sort_order, id
+       LIMIT 1`,
+      [busId, cooperativeId],
+    );
+    const photo = rows[0];
+    return photo
+      ? { fileKey: photo.storage_key, contentType: photo.content_type, size: photo.size }
+      : null;
+  }
+
   async listByBusGroup(busGroupId, cooperativeId) {
     if (!isUuid(busGroupId) || !isUuid(cooperativeId)) return [];
     const { rows } = await this.pool.query(

@@ -1,5 +1,6 @@
 const request = require('../domain/upcoming-request');
 const DomainError = require('../../../shared/errors/domain-error');
+const { createTripImages } = require('./trip-identity');
 
 // SEARCH-02: sin fecha se muestran los próximos días; la lista se acota y avisa si hay más.
 const UPCOMING_DAYS = 7;
@@ -26,7 +27,7 @@ function validTrip(trip, cooperativeName) {
 }
 
 module.exports =
-  ({ tripSearch, cooperativeQueries }) =>
+  ({ tripSearch, cooperativeQueries, busPhotos }) =>
   async (input) => {
     let query;
     try {
@@ -56,27 +57,30 @@ module.exports =
         const cooperative = cooperativeById.get(trip.cooperativeId);
         if (!cooperative || !['ACTIVE', 'INACTIVE'].includes(cooperative.status)) unavailable();
       }
-      const trips = result.trips
-        .filter((trip) => cooperativeById.get(trip.cooperativeId).status === 'ACTIVE')
-        .map((trip) => {
-          const cooperativeName = cooperativeById.get(trip.cooperativeId).name;
-          if (!validTrip(trip, cooperativeName)) unavailable();
-          // Proyección explícita: ni asientos ni datos de compradores.
-          return {
-            tripId: trip.tripId,
-            cooperativeId: trip.cooperativeId,
-            cooperativeName,
-            fromPosition: trip.fromPosition,
-            toPosition: trip.toPosition,
-            boardingAt: trip.boardingAt,
-            arrivalAt: trip.arrivalAt,
-            origin: trip.origin,
-            destination: trip.destination,
-            stopCount: trip.stopCount,
-            currency: 'USD',
-            amountCents: trip.amountCents,
-          };
-        });
+      const active = result.trips.filter(
+        (trip) => cooperativeById.get(trip.cooperativeId).status === 'ACTIVE',
+      );
+      const imageOf = await createTripImages({ busPhotos, trips: active, cooperatives });
+      const trips = active.map((trip) => {
+        const cooperativeName = cooperativeById.get(trip.cooperativeId).name;
+        if (!validTrip(trip, cooperativeName)) unavailable();
+        // Proyección explícita: ni asientos ni datos de compradores.
+        return {
+          tripId: trip.tripId,
+          cooperativeId: trip.cooperativeId,
+          cooperativeName,
+          fromPosition: trip.fromPosition,
+          toPosition: trip.toPosition,
+          boardingAt: trip.boardingAt,
+          arrivalAt: trip.arrivalAt,
+          origin: trip.origin,
+          destination: trip.destination,
+          stopCount: trip.stopCount,
+          currency: 'USD',
+          amountCents: trip.amountCents,
+          image: imageOf(trip),
+        };
+      });
       trips.sort(
         (a, b) =>
           Date.parse(a.boardingAt) - Date.parse(b.boardingAt) || a.tripId.localeCompare(b.tripId),

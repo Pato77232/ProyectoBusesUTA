@@ -7,6 +7,7 @@ import {
   stopsText,
 } from "./upcoming.js";
 import { formatTripDuration } from "./format-trip-duration.js";
+import { cooperativeIdentity } from "./cooperative-identity.js";
 const form = document.querySelector("#search-form"),
   status = document.querySelector("#search-status"),
   list = document.querySelector("#search-results");
@@ -29,9 +30,11 @@ function tripCard(trip, { highlightSearch = false } = {}) {
   const card = node("article", "");
   card.className = highlightSearch ? "form-card trip-search-card" : "form-card";
   const stops = Number.isSafeInteger(trip.stopCount)
-    ? ` · ${stopsText(trip.stopCount)}`
+    ? stopsText(trip.stopCount)
     : "";
   const route = node("h3", `${trip.origin} → ${trip.destination}`);
+  // CRF-000062: foto del bus o logo junto al nombre de la cooperativa.
+  const identity = cooperativeIdentity(trip, stops);
 
   if (highlightSearch) {
     route.className = "trip-search-route";
@@ -65,9 +68,6 @@ function tripCard(trip, { highlightSearch = false } = {}) {
 
     const supporting = node("div", "");
     supporting.className = "trip-search-supporting";
-    const operator = node("p", trip.cooperativeName + stops);
-    operator.className = "trip-search-operator";
-    supporting.append(operator);
 
     const duration = formatTripDuration(trip.boardingAt, trip.arrivalAt);
     if (duration) {
@@ -82,11 +82,15 @@ function tripCard(trip, { highlightSearch = false } = {}) {
     );
     fareNote.className = "trip-search-fare-note";
     supporting.append(fareNote);
-    card.append(route, schedule, fare, supporting);
+    // C-28: el nombre de la cooperativa conserva su jerarquía secundaria.
+    identity
+      .querySelector(".trip-identity-name")
+      .classList.add("trip-search-operator");
+    card.append(route, identity, schedule, fare, supporting);
   } else {
     card.append(
       route,
-      node("p", trip.cooperativeName + stops),
+      identity,
       node(
         "p",
         `Embarque: ${time.format(new Date(trip.boardingAt))} · Llegada: ${time.format(new Date(trip.arrivalAt))}`,
