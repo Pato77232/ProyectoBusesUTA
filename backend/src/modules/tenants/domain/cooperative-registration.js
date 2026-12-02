@@ -14,10 +14,18 @@ function readCooperativeRegistration(input) {
     !FIELDS.every((key) => key in input)
   )
     throw new CooperativeError('VALIDATION_ERROR');
-  return Object.freeze({
-    cooperative: createCooperativeData(input.cooperative),
-    admin: input.admin,
-  });
+  return Object.freeze({ cooperative: cooperativeData(input.cooperative), admin: input.admin });
+}
+
+// VALID-01: el campo se informa con su ruta en el cuerpo (`cooperative.ruc`).
+function cooperativeData(input) {
+  try {
+    return createCooperativeData(input);
+  } catch (error) {
+    if (error instanceof CooperativeError && error.field)
+      throw new CooperativeError(error.code, `cooperative.${error.field}`);
+    throw error;
+  }
 }
 
 module.exports = { readCooperativeRegistration };

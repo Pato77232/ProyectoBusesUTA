@@ -2,6 +2,7 @@ const express = require('express');
 const { FrequencyError } = require('../domain/frequency-error');
 
 const ERRORS = {
+  FREQUENCY_SCHEDULE_CONFLICT: [409, 'La frecuencia ya tiene horarios configurados.'],
   FREQUENCY_HAS_COMMITMENTS: [
     409,
     'La frecuencia tiene ciclos o servicios pendientes. Espera a que terminen sus obligaciones antes de desactivarla.',
@@ -24,6 +25,7 @@ const ERRORS = {
     'Ya existe una frecuencia con esa ruta y hora en la cooperativa.',
   ],
   FREQUENCY_NOT_FOUND: [404, 'Frecuencia no encontrada.'],
+  BUS_GROUP_NOT_FOUND: [404, 'Grupo de buses no encontrado.'],
   FORBIDDEN: [403, 'Acceso no permitido.'],
 };
 
@@ -32,11 +34,24 @@ function createRouter({
   getFrequencyUseCase,
   listFrequenciesUseCase,
   changeFrequencyStatusUseCase,
+  configureSchedule,
   auth,
 }) {
   const router = express.Router();
 
   router.use(auth.authenticate);
+  router.put(
+    '/:id/schedule',
+    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.csrfProtection,
+    async (req, res, next) => {
+      try {
+        res.json({ frequency: await configureSchedule(req.params.id, req.body, req.auth.user) });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
 
   router.post(
     '/',

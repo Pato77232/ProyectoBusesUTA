@@ -1,0 +1,25 @@
+Reproducción CRF-000068 · fallo previo dependiente del orden de las suites
+Fecha: 2026-12-01T14:26:29-05:00
+Commit probado: 12b5f050ea6d377d02f77645def95b67ea944014 (origin/main, v0.2.1)
+Base: PostgreSQL efímero docker-compose.test.yml, recreada vacía antes de empezar
+
+Paso 1 · bus-seat-immutability.test.js solo, base vacía
+Tests:       9 passed, 9 total
+Reservas en la base: ninguna
+
+Paso 2 · booking-sale-confirmation.test.js
+Tests:       3 passed, 3 total
+Reservas en la base: REJECTED=1
+
+Paso 3 · bus-seat-immutability.test.js otra vez
+    No se pudo ejecutar la migración. Verifica conexión y esquema.
+  ● la migración se revierte y reaplica sin alterar asientos
+Tests:       1 failed, 8 passed, 9 total
+
+Paso 4 · diagnóstico de reversión (scripts/diagnose-migrations.js)
+{"direction":"down","migration":"1794090000000-booking-sale-lifecycle","ok":false,"durationMs":76}
+"error":{"code":"P0001"}
+
+Guarda en migrations/1794090000000-booking-sale-lifecycle.js:
+      IF EXISTS(SELECT 1 FROM bookings WHERE status IN ('SOLD','REJECTED')) THEN
+        RAISE EXCEPTION 'La venta o rechazo persistido requiere un plan de reversión sin pérdida de datos.';

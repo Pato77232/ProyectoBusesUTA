@@ -125,3 +125,23 @@ for (const code of ["NETWORK_ERROR", "RESPONSE_INVALID", "SERVER_ERROR"]) {
     assert.equal(c.cleared, 1);
   });
 }
+
+// VALID-01 (CRF-000011): el campo que indica el servidor se marca con su mensaje.
+test("marca el campo que indica el servidor y permite corregirlo", async () => {
+  const controller = setup(async () => {
+    throw Object.assign(new Error("Correo rechazado por el servidor."), {
+      status: 400,
+      code: "VALIDATION_ERROR",
+      field: "email",
+    });
+  });
+  await controller.submit(credentials);
+  assert.deepEqual(controller.states.at(-1), {
+    mode: "form",
+    message: "Correo rechazado por el servidor.",
+    errorField: "email",
+  });
+  assert.equal(controller.cleared, 1);
+  await controller.submit(credentials);
+  assert.equal(controller.calls.length, 2);
+});

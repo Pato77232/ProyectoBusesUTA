@@ -20,6 +20,13 @@ import {
   validateProofFile,
 } from "./payment-proof.js";
 import { ApiError } from "../api/api-error.js";
+import { clearFieldErrors, showFieldError } from "../forms/field-errors.js";
+import {
+  DATE_FIELDS,
+  birthDateProblem,
+  passengerInputId,
+  todayIso,
+} from "./passenger-fields.js";
 
 const element = (id) => document.getElementById(id);
 const api = createBookingsApi(window.fetch.bind(window));
@@ -353,6 +360,11 @@ function renderPassengers() {
       });
       input.dataset.seatId = seatId;
       input.dataset.field = field;
+      // VALID-01: las fechas de nacimiento existen y no son posteriores a hoy.
+      if (DATE_FIELDS.includes(field)) {
+        input.max = todayIso();
+        input.setCustomValidity(birthDateProblem(input.value, input.max) ?? "");
+      }
       if (field === "identificationNumber") {
         input.pattern = "[0-9]{10}";
         input.maxLength = 10;
@@ -642,6 +654,12 @@ async function run(action, onSuccess) {
     handleSessionFailure(error);
     notice(message(error), "error", true);
     sync();
+    // VALID-01: el campo que indica el servidor muestra su mensaje junto a él.
+    const fieldInput = element(passengerInputId(error.field) ?? "");
+    if (fieldInput) {
+      showFieldError(fieldInput, error.message);
+      fieldInput.focus();
+    }
   }
 }
 element("seat-list").addEventListener("click", (event) => {
@@ -680,14 +698,29 @@ element("passenger-form").addEventListener("input", (event) => {
   // La cédula se comprueba como en el servidor para no enviar un dato que será rechazado.
   if (field === "identificationNumber")
     event.target.setCustomValidity(cedulaProblem(event.target.value) ?? "");
+  if (DATE_FIELDS.includes(field))
+    event.target.setCustomValidity(
+      birthDateProblem(event.target.value, todayIso()) ?? "",
+    );
+  if (event.target.hasAttribute("aria-invalid"))
+    clearFieldErrors(event.target.parentElement);
   invalidate();
   sync();
 });
 element("passenger-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  // Una cédula inválida marca su campo (setCustomValidity) y el navegador muestra el motivo.
-  if (!selected.size || flow.state.locked || !event.target.reportValidity())
+  // VALID-01: cada campo inválido muestra su motivo debajo; el foco va al primero.
+  clearFieldErrors(event.target);
+  if (!selected.size || flow.state.locked) return;
+  const invalidInputs = [...event.target.querySelectorAll("input")].filter(
+    (input) => !input.checkValidity(),
+  );
+  if (invalidInputs.length) {
+    for (const input of invalidInputs)
+      showFieldError(input, input.validationMessage);
+    invalidInputs[0].focus();
     return;
+  }
   const input = purchaseInput();
   flow.invalidate();
   element("accept-summary").checked = false;

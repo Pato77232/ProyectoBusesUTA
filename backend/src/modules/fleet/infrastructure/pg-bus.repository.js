@@ -1,3 +1,4 @@
+const { resolveBusCatalogs } = require('./pg-bus-catalog.repository');
 const { hasSeatTypes, resolveSeatTypes, descriptorSql } = require('./resolve-seat-types');
 const { SeatTypeError } = require('../domain/seat-type');
 const { randomUUID } = require('node:crypto');
@@ -114,6 +115,7 @@ function presentBus(row, photos) {
     plate: formatBusPlate(row.plate),
     vin: row.vin,
     unitNumber: Number(row.unit_number),
+    ...(row.chassis_option !== undefined && { chassisOption: row.chassis_option }),
     bodyworkBrand: row.bodywork_brand,
     color: row.color,
     busGroupId: row.bus_group_id,
@@ -171,6 +173,7 @@ function presentAdminBusDetails(row, seats, photos) {
     plate: formatBusPlate(row.plate),
     vin: row.vin,
     unitNumber: Number(row.unit_number),
+    ...(row.chassis_option !== undefined && { chassisOption: row.chassis_option }),
     bodyworkBrand: row.bodywork_brand,
     color: row.color,
     busGroup: { id: row.bus_group_id, name: row.bus_group_name },
@@ -229,7 +232,16 @@ class PgBusRepository extends BusRepository {
         request.configuration = createBusSeatConfiguration(data, input.configuration.layout, types);
       } else if (data.seatTypeAssignments !== undefined)
         throw new SeatTypeError('SEAT_TYPE_NOT_FOUND');
+      if (data.chassisOptionId) {
+        request.data = await resolveBusCatalogs(client, data);
+      }
       const row = await insertBus(client, request);
+      if (data.chassisOptionId)
+        await client.query(
+          'UPDATE buses SET chassis_option_id=$2,chassis_option=$3 WHERE id=$1 AND cooperative_id=$4',
+          [request.id, data.chassisOptionId, request.data.chassisOption, request.cooperativeId],
+        );
+      if (data.chassisOptionId) row.chassis_option = request.data.chassisOption;
       await insertSeats(client, request, this.newId);
       const response = presentBus(row, await insertPhotos(client, request));
       await beforeCommit();
@@ -300,7 +312,7 @@ class PgBusRepository extends BusRepository {
     if (!isUuid(id) || !isUuid(cooperativeId)) return null;
     const { rows } = await this.pool.query(
       `SELECT b.id, b.cooperative_id, b.bus_group_id, g.name AS bus_group_name, b.plate,
-        b.vin, b.unit_number, b.bodywork_brand, b.color, b.seat_layout_id,
+        b.vin, b.unit_number, b.bodywork_brand, b.color, b.chassis_option, b.seat_layout_id,
         b.seat_layout_version, b.seat_layout_snapshot, b.capacity, b.status
        FROM buses b
        JOIN bus_groups g ON g.id = b.bus_group_id AND g.cooperative_id = b.cooperative_id

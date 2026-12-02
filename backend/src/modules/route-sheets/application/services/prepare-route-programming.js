@@ -113,6 +113,62 @@ async function prepareRouteProgramming({
     });
   }
   const normalized = validateRoutePattern({ ...programming, cooperativeId, busGroupId, agendas });
+  if (programming.rotationCalendar) {
+    const activeBuses = await busQueryPort.findByBusGroupId(busGroupId, cooperativeId);
+    const activeFrequencies = await frequencyQueryPort.findActiveByBusGroupId(
+      busGroupId,
+      cooperativeId,
+    );
+    const sameIds = (expected, actual) =>
+      expected.length === actual.length && expected.every((id) => actual.includes(id));
+    if (
+      !sameIds(
+        activeBuses.filter(isActiveBus).map((b) => b.id),
+        agendas.map((a) => a.busId),
+      ) ||
+      !sameIds(
+        activeFrequencies.map((f) => f.id),
+        ids,
+      )
+    )
+      conflict(
+        'ROUTE_ROTATION_CATALOG_CONFLICT',
+        'Los buses o frecuencias activos del grupo cambiaron; vuelve a generar el borrador.',
+      );
+    for (const agenda of agendas)
+      for (const activity of agenda.activities) {
+        const frequency = frequencies.get(activity.frequencyId);
+        if (!frequency.schedule)
+          conflict(
+            'ROUTE_ROTATION_SCHEDULE_REQUIRED',
+            'Completa los horarios de las frecuencias antes de guardar la hoja.',
+          );
+        const localDay = new Date(
+          Date.parse(activity.departureAt) + CONTINENTAL_OFFSET_MILLISECONDS,
+        )
+          .toISOString()
+          .slice(0, 10);
+        const dayStart = Date.parse(localDay + 'T05:00:00.000Z');
+        if (
+          activity.points.some((point, index) =>
+            ['arrivalAt', 'departureAt'].some((key) => {
+              const minutes =
+                frequency.schedule.points[index]?.[
+                  key === 'arrivalAt' ? 'arrivalMinutes' : 'departureMinutes'
+                ];
+              return minutes === undefined
+                ? point[key] !== undefined
+                : point[key] !== new Date(dayStart + minutes * 60_000).toISOString();
+            }),
+          )
+        )
+          conflict(
+            'ROUTE_ROTATION_SCHEDULE_CONFLICT',
+            'Los horarios cambiaron; vuelve a generar la hoja con los horarios de Frecuencias.',
+          );
+        activity.readyAt = activity.arrivalAt;
+      }
+  }
   return {
     ...normalized,
     schemaVersion: 1,

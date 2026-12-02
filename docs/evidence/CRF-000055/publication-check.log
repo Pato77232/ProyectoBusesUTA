@@ -1,0 +1,36 @@
+
+> busesuta-backend@0.2.1 lint
+> eslint .
+
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> busesuta-backend@0.2.1 format:check
+> prettier --check "src/**/*.js" "scripts/**/*.js" "migrations/**/*.js"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> busesuta-backend@0.2.1 test:integration
+> cross-env NODE_ENV=test jest tests/integration --runInBand --runTestsByPath tests/integration/fleet/demo-fleet.test.js
+
+{"level":30,"time":1796166077939,"pid":73,"hostname":"e1b08b54b470","port":38389,"msg":"Servidor iniciado"}
+PASS tests/integration/fleet/demo-fleet.test.js (5.83 s)
+  ✓ carga ocho unidades activas 4/2/2 con asientos, imagen y VIP; repetir no duplica ni modifica (592 ms)
+  ✓ colisión en grupo o identificador demo se rechaza antes de crear buses (85 ms)
+  ✓ una unidad inactiva no se reactiva ni se considera lista para la demostración (430 ms)
+  ✓ interrupción tras un alta conserva su evidencia y permite reanudar sin duplicados (434 ms)
+  ✓ cambio de cuenta durante la preparación impide la primera escritura (85 ms)
+  ✓ las cuatro unidades del grupo permiten publicar una hoja real con cuatro servicios (423 ms)
+  ✓ colisión con un VIN o color distinto conserva íntegra la flota existente (396 ms)
+  ✓ respuesta perdida tras confirmar un bus permite reanudar leyendo el inventario real (399 ms)
+  ✓ la verificación de una carga incompleta es de solo lectura y no declara éxito (65 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        5.947 s
+Ran all test suites within paths "tests/integration", "tests/integration/fleet/demo-fleet.test.js".

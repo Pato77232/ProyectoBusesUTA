@@ -32,6 +32,8 @@ COPY src/styles/app.css /usr/share/nginx/html/src/styles/app.css
 COPY src/styles/login.css /usr/share/nginx/html/src/styles/login.css
 COPY src/styles/admin.css /usr/share/nginx/html/src/styles/admin.css
 COPY src/api /usr/share/nginx/html/src/api
+# VALID-01: reglas y mensajes de campo compartidos por los formularios.
+COPY src/forms /usr/share/nginx/html/src/forms
 COPY assets /usr/share/nginx/html/assets
 
 USER nginx
@@ -70,3 +72,8 @@ COPY pages/mi-cuenta.html /usr/share/nginx/html/pages/mi-cuenta.html
 # CRF-000051: editor y estilos de plantillas privadas.
 COPY pages/plantillas-asientos.html /usr/share/nginx/html/pages/plantillas-asientos.html
 COPY src/styles/seat-layouts.css /usr/share/nginx/html/src/styles/seat-layouts.css
+
+COPY pages/horarios-frecuencias.html /usr/share/nginx/html/pages/horarios-frecuencias.html
+# CRF-000053: administración de catálogos compartidos de buses.
+COPY pages/catalogos-buses.html /usr/share/nginx/html/pages/catalogos-buses.html
+COPY pages/catalogo-geografico.html /usr/share/nginx/html/pages/catalogo-geografico.html

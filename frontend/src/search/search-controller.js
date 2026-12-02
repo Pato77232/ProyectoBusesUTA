@@ -11,6 +11,7 @@ export function createSearchController({ client, view }) {
           origin: input.origin.trim(),
           destination: input.destination.trim(),
           date: input.date,
+          passengers: input.passengers || '1',
         });
         const result = await client.request('/api/v1/trips?' + query);
         if (
@@ -45,7 +46,7 @@ export function createSearchController({ client, view }) {
             ? 'Se alcanzó el límite de resultados. Precisa la fecha o las ciudades.'
             : result.trips.length
               ? 'Elige un viaje para consultar sus asientos.'
-              : 'No hay viajes comercializables para esa búsqueda.',
+              : 'No encontramos viajes con suficientes asientos disponibles para esa búsqueda.',
           result.trips,
         );
       } catch {

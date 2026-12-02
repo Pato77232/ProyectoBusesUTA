@@ -1,5 +1,6 @@
 const { FrequencyError } = require('../domain/frequency-error');
 const { createFrequencyStatus } = require('../domain/frequency-status');
+const { createBusGroupId } = require('../domain/bus-group-id');
 
 function normalizeText(value) {
   if (value === undefined || value === null || value === '') return undefined;
@@ -26,6 +27,9 @@ function listFrequenciesUseCase({ repository }) {
     const normalizedFilters = {};
     if (filters.status !== undefined) {
       normalizedFilters.status = createFrequencyStatus(filters.status);
+    }
+    if (filters.bus_group_id !== undefined) {
+      normalizedFilters.bus_group_id = createBusGroupId(filters.bus_group_id);
     }
     const origin = normalizeText(filters.origin);
     if (origin !== undefined) {

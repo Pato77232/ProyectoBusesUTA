@@ -45,7 +45,7 @@ test('transporta espacios accesibles explícitos sin inferirlos por piso ni marc
 
 test('acepta datos completos sin importar mayúsculas de la placa', () => {
   assert.deepEqual(validateBusFields(VALID), {});
-  assert.deepEqual(validateBusFields({ ...VALID, plate: 'TBM2213' }), {});
+  assert.deepEqual(validateBusFields({ ...VALID, plate: 'TBM-2213' }), {});
 });
 
 test('señala cada campo obligatorio ausente', () => {
@@ -56,7 +56,7 @@ test('señala cada campo obligatorio ausente', () => {
 });
 
 test('rechaza placas fuera del formato acordado', () => {
-  for (const plate of ['TB-2213', 'TBM-221', 'TBM 2213', '1234567']) {
+  for (const plate of ['TB-2213', 'TBM-221', 'TBM2213', 'TBM 2213', '1234567']) {
     assert.ok(validateBusFields({ ...VALID, plate }).plate, plate);
   }
 });

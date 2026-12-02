@@ -21,13 +21,11 @@ function readAdminCredentials(input) {
     throw new AuthError('ADMIN_VALIDATION_ERROR');
   const email = normalizeEmail(input.email);
   const length = [...input.password].length;
-  if (
-    email.length > MAX_EMAIL ||
-    !EMAIL_PATTERN.test(email) ||
-    length < MIN_PASSWORD ||
-    length > MAX_PASSWORD
-  )
-    throw new AuthError('ADMIN_VALIDATION_ERROR');
+  // VALID-01: se informa el primer campo inválido.
+  if (email.length > MAX_EMAIL || !EMAIL_PATTERN.test(email))
+    throw new AuthError('ADMIN_VALIDATION_ERROR', 'email');
+  if (length < MIN_PASSWORD || length > MAX_PASSWORD)
+    throw new AuthError('ADMIN_VALIDATION_ERROR', 'password');
   return Object.freeze({ email, password: input.password });
 }
 

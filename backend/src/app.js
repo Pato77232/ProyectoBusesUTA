@@ -2,6 +2,8 @@ const express = require('express');
 const notFoundHandler = require('./shared/middlewares/not-found-handler');
 const errorHandler = require('./shared/middlewares/error-handler');
 
+const createPlacesRouter = require('./modules/places/router');
+
 const API_PREFIX = '/api/v1';
 
 /**
@@ -39,6 +41,7 @@ function createApp({
       next();
     });
   // El alta de Fleet autentica antes de consumir cualquier cuerpo, incluido JSON inválido.
+  if (fleet?.busCatalogRouter) app.use(`${API_PREFIX}/bus-catalogs`, fleet.busCatalogRouter);
   if (fleet?.busRouter) app.use(`${API_PREFIX}/buses`, fleet.busRouter);
   app.use(express.json());
 
@@ -46,6 +49,8 @@ function createApp({
     if (pool) await pool.query('SELECT 1');
     res.json({ status: 'ok' });
   });
+
+  if (pool) app.use(API_PREFIX + '/places', createPlacesRouter(pool));
 
   if (auth) app.use(`${API_PREFIX}/auth`, auth.router);
 

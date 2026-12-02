@@ -1,14 +1,17 @@
+const { assertBusPlateFormat } = require('../domain/bus-plate');
 const { createBusRegistrationData } = require('../domain/bus-registration');
 const { SeatLayoutError } = require('../domain/custom-seat-layout');
 const { createBusSeatConfiguration } = require('../domain/bus-seat-configuration');
 const { BusRegistrationForbiddenError } = require('../domain/bus-registration-error');
 
-function createBus({ catalog, persist, newId, layoutRepository }) {
+function createBus({ catalog, persist, newId, layoutRepository, busCatalogRepository }) {
   return async ({ data: input, photos }, actor) => {
     if (actor?.role !== 'COOPERATIVE_ADMIN' || !actor?.cooperative_id) {
       throw new BusRegistrationForbiddenError();
     }
-    const data = createBusRegistrationData(input);
+    assertBusPlateFormat(input?.plate);
+    let data = createBusRegistrationData(input);
+    if (busCatalogRepository) data = await busCatalogRepository.resolve(data);
     const layouts = await catalog.list();
     let layout = layouts.find(
       (entry) => entry.id === data.seatLayoutId && entry.version === data.seatLayoutVersion,

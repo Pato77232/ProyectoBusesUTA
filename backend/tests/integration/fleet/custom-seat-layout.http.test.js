@@ -87,7 +87,7 @@ beforeEach(async () => {
   await pool.query(
     'TRUNCATE auth_sessions, users, bus_photos, bus_seats, buses, bus_groups, cooperatives CASCADE',
   );
-  fixtures = await fleetFixtures(pool);
+  fixtures = await fleetFixtures(pool, { catalogs: true });
   await fs.rm(root, { recursive: true, force: true });
   await fs.mkdir(root);
   for (const role of ['COOPERATIVE_ADMIN', 'CLERK', 'CUSTOMER', 'SYSTEM_ADMIN']) {

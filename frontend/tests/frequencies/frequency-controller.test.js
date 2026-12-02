@@ -8,7 +8,9 @@ const user = () => ({
   cooperative_id: '20000000-0000-4000-8000-000000000001',
   role: 'COOPERATIVE_ADMIN',
 });
+const group = { id: '50000000-0000-4000-8000-000000000001', name: 'Grupo QA' };
 const input = () => ({
+  bus_group_id: group.id,
   origin: 'Ambato',
   destination: 'Quito',
   departure_time: '00:00',
@@ -23,6 +25,8 @@ function setup() {
     calls: [],
     renders: [],
     resets: 0,
+    groups: [group],
+    groupError: null,
     error: null,
     post: null,
   };
@@ -30,6 +34,10 @@ function setup() {
     async request(path, options) {
       state.calls.push({ path, options });
       if (path.endsWith('/me')) return { user: state.user };
+      if (path.endsWith('/bus-groups')) {
+        if (state.groupError) throw state.groupError;
+        return { busGroups: state.groups };
+      }
       if (state.error) throw state.error;
       if (state.post) return state.post(options.data);
       return {
@@ -46,6 +54,7 @@ function setup() {
     view: {
       render: (value) => state.renders.push(value),
       reset: () => state.resets++,
+      setGroups: (groups) => { state.options = groups; },
     },
   });
   return {
@@ -66,8 +75,35 @@ test('comprueba sesión y revalida antes del POST; devuelve alta verificada sin 
   assert.deepEqual(f.posts()[0].options.data, input());
   assert.deepEqual(
     f.state.calls.map((call) => call.path),
-    ['/api/v1/auth/me', '/api/v1/auth/me', '/api/v1/frequencies'],
+    ['/api/v1/auth/me', '/api/v1/bus-groups', '/api/v1/auth/me', '/api/v1/frequencies'],
   );
+});
+test('carga los grupos y exige elegir uno disponible antes de enviar', async () => {
+  const f = setup();
+  await f.controller.checkSession();
+  assert.deepEqual(f.state.options, [group]);
+  for (const id of ['', '50000000-0000-4000-8000-000000000002']) {
+    await f.controller.submit({ ...input(), bus_group_id: id });
+    assert.equal(f.last().errorField, 'bus_group_id');
+  }
+  assert.equal(f.posts().length, 0);
+  await f.controller.submit(input());
+  assert.equal(f.posts()[0].options.data.bus_group_id, group.id);
+});
+test('sin grupos o con fallo de carga se puede reintentar y se impide enviar', async () => {
+  const f = setup();
+  f.state.groups = [];
+  await f.controller.checkSession();
+  assert.equal(f.last().mode, 'groups-error');
+  f.state.groupError = new Error('Sin conexión');
+  await f.controller.checkSession();
+  assert.equal(f.last().mode, 'groups-error');
+  await f.controller.submit(input());
+  assert.equal(f.posts().length, 0);
+  f.state.groupError = null;
+  f.state.groups = [group];
+  await f.controller.checkSession();
+  assert.equal(f.last().mode, 'ready');
 });
 test('no permite enviar antes de verificar sesión', async () => {
   const f = setup();

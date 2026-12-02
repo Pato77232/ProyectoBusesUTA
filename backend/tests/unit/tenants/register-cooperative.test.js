@@ -4,7 +4,8 @@ const { readAdminCredentials } = require('../../../src/modules/auth/domain/admin
 const createCooperativeAdminAccounts = require('../../../src/modules/auth/application/cooperative-admin-accounts');
 
 const ACTOR = { role: 'SYSTEM_ADMIN' };
-const cooperative = { name: 'Cooperativa UTA', ruc: '0012345678901' };
+// VALID-01 (CRF-000011): RUC con dígito verificador válido; las altas por la API ya lo exigen.
+const cooperative = { name: 'Cooperativa UTA', ruc: '1791000013001' };
 const admin = { email: ' Admin@Example.EC ', password: 'contraseña larga de prueba' };
 
 function setup() {
@@ -113,5 +114,26 @@ describe('credenciales del administrador', () => {
     const prepared = await accounts.prepare(admin);
     expect(prepared).toEqual({ email: 'admin@example.ec', passwordHash: 'hash-seguro' });
     expect(hasher.hash).toHaveBeenCalledWith(admin.password);
+  });
+});
+
+// VALID-01 (CRF-000011): el campo del administrador llega con su ruta en el cuerpo.
+describe('campo informado del administrador', () => {
+  test.each([
+    [{ email: 'sin-arroba', password: admin.password }, 'email'],
+    [{ email: 'admin@example.ec', password: 'corta' }, 'password'],
+  ])('%j informa %s', (input, field) => {
+    expect(() => readAdminCredentials(input)).toThrow(expect.objectContaining({ field }));
+  });
+
+  test('el caso de uso antepone admin. al campo', async () => {
+    const { adminAccounts, execute } = setup();
+    adminAccounts.prepare.mockRejectedValue(
+      Object.assign(new Error('x'), { code: 'ADMIN_VALIDATION_ERROR', field: 'password' }),
+    );
+    await expect(execute({ cooperative, admin }, ACTOR)).rejects.toMatchObject({
+      code: 'ADMIN_VALIDATION_ERROR',
+      field: 'admin.password',
+    });
   });
 });

@@ -1,6 +1,8 @@
 import { createApiClient } from "../api/api-client.js";
+import { clearFieldErrors, showFieldError } from "../forms/field-errors.js";
 import { createAccountController } from "./account-controller.js";
 import { createCooperativesController } from "./cooperatives-controller.js";
+import { canExportCooperatives } from "./admin-core.js";
 
 const mode = document.body.dataset.adminMode;
 const form = document.querySelector("#admin-form");
@@ -11,6 +13,7 @@ const list = document.querySelector("#admin-list");
 const result = document.querySelector("#admin-result");
 const login = document.querySelector("#admin-login");
 const refresh = document.querySelector("#admin-refresh");
+const exportLink = document.querySelector("#admin-export");
 let denied = false;
 
 function notice(message) {
@@ -23,6 +26,7 @@ function deny(message) {
   form.hidden = true;
   fields.disabled = true;
   login.hidden = false;
+  if (exportLink) exportLink.hidden = true;
   notice(message);
 }
 
@@ -33,6 +37,7 @@ function showAccess(user) {
       : `Sesión: ${user.email}`;
   form.hidden = false;
   login.hidden = true;
+  if (exportLink) exportLink.hidden = !canExportCooperatives(mode, user);
 }
 
 function setBusy(busy) {
@@ -40,14 +45,11 @@ function setBusy(busy) {
   document.querySelector("main").setAttribute("aria-busy", String(busy));
 }
 
+// VALID-01: el mensaje queda junto al campo; el aviso general también lo anuncia.
 function invalid(field, message) {
   notice(message);
   const input = form.elements.namedItem(field);
-  input?.setAttribute("aria-invalid", "true");
-  input?.setAttribute(
-    "aria-describedby",
-    field === "password" ? "admin-password-help admin-status" : "admin-status",
-  );
+  showFieldError(input, message);
   input?.focus();
 }
 
@@ -176,12 +178,7 @@ const controller =
       });
 
 function clearInvalid() {
-  for (const input of form.querySelectorAll("[aria-invalid]")) {
-    input.removeAttribute("aria-invalid");
-    if (input.name === "password")
-      input.setAttribute("aria-describedby", "admin-password-help");
-    else input.removeAttribute("aria-describedby");
-  }
+  clearFieldErrors(form);
 }
 
 form.addEventListener("submit", (event) => {

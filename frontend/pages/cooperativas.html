@@ -37,6 +37,7 @@
         </div>
       </div>
     </header>
+    <nav class="container pt-3" aria-label="Administración General"><a href="/pages/catalogos-buses.html">Catálogos de marcas y chasis</a> · <a href="/pages/catalogo-geografico.html">Catálogo geográfico</a></nav>
     <main id="contenido" class="container admin-layout" tabindex="-1">
       <p class="eyebrow">ADMINISTRACIÓN DEL SISTEMA</p>
       <h1>Cooperativas</h1>
@@ -115,7 +116,12 @@
                   id="admin-phone"
                   name="phone"
                   type="tel"
+                  autocomplete="tel"
+                  aria-describedby="admin-phone-help"
                 />
+                <p id="admin-phone-help" class="form-text">
+                  Celular 09XXXXXXXX o fijo 0[2-7]XXXXXXX.
+                </p>
               </div>
               <div class="mb-3">
                 <label class="form-label" for="admin-address"
@@ -207,7 +213,14 @@
         </section>
         <section class="admin-card" aria-labelledby="catalog-title">
           <h2 id="catalog-title">Cooperativas registradas</h2>
-          <p>Elige una para añadir otro administrador.</p>
+          <p>Elige una para asignar su administrador principal.</p>
+          <a
+            id="admin-export"
+            class="btn btn-outline-dark mb-3"
+            href="/api/v1/cooperatives/export.csv"
+            hidden
+            >Exportar listado CSV</a
+          >
           <button
             id="admin-refresh"
             class="btn btn-outline-dark mb-3"

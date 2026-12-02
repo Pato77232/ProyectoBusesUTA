@@ -16,12 +16,34 @@ async function wait(browser, expression) {
   throw new Error('No se alcanzó el estado QA esperado.');
 }
 async function fill(browser, hour = '00:00', stops = false) {
+  const arrival = String(Number(hour.slice(0, 2)) + 3).padStart(2, '0') + ':00';
   await browser.evaluate(
-    `(() => {for(const [id,value] of Object.entries({origin:'Ambato',destination:'Quito',departure_time:${JSON.stringify(hour)},ant_resolution_number:'ANT-QA-001'})){const node=document.getElementById(id);node.value=value;node.dispatchEvent(new Event('input',{bubbles:true}));}})()`,
+    `(() => {const group=document.querySelector('#bus_group_id');group.selectedIndex=1;})()`,
   );
+  await browser.evaluate(
+    `(() => {for(const [id,value] of Object.entries({departure_time:${JSON.stringify(hour)},arrival_time:${JSON.stringify(arrival)},ant_resolution_number:'ANT-QA-001'})){const node=document.getElementById(id);node.value=value;node.dispatchEvent(new Event('input',{bubbles:true}));}})()`,
+  );
+  await browser.evaluate(`
+    for (const [id, provinceCode, cantonCode] of [['origin', '18', '1801'], ['destination', '17', '1701']]) {
+      const province = document.getElementById(id + '-province');
+      const canton = document.getElementById(id + '-canton');
+      const search = canton.previousElementSibling;
+      province.value = provinceCode;
+      province.dispatchEvent(new Event('change'));
+      const names = [...canton.options].map((option) => option.textContent);
+      if (id === 'origin' && names.includes('Quito')) throw new Error('Cantones de otra provincia');
+      search.value = id === 'origin' ? 'amb' : 'quit';
+      search.dispatchEvent(new Event('input'));
+      if (canton.options.length >= names.length || ![...canton.options].some((option) => option.value === cantonCode)) {
+        throw new Error('Búsqueda de cantones incorrecta');
+      }
+      canton.value = cantonCode;
+      canton.dispatchEvent(new Event('change'));
+    }
+  `);
   if (stops)
     await browser.evaluate(
-      `document.querySelector('#add-stop').click();const stop=document.querySelector('#stop-list input');stop.value='Latacunga';stop.dispatchEvent(new Event('input',{bubbles:true}));`,
+      `document.querySelector('#add-stop').click();const stop=document.querySelector('#stop-list input:not([type=time])');stop.value='Latacunga';stop.dispatchEvent(new Event('input',{bubbles:true}));for(const [input,time] of Array.from(document.querySelectorAll('#stop-list input[type=time]')).map((node,index)=>[node,['08:00','08:15'][index]])){input.value=time;input.dispatchEvent(new Event('input',{bubbles:true}));}`,
     );
   await browser.evaluate(
     `document.querySelectorAll('#price-list input').forEach((node,index)=>{node.value=String(index+2);node.dispatchEvent(new Event('input',{bubbles:true}));})`,
@@ -70,7 +92,7 @@ async function main() {
     assert.equal(runtime.exists(), false);
     owned = true;
     runtime.compose(['up', '-d', '--build', '--wait', '--wait-timeout', '120']);
-    const seed = `(async()=>{const {Pool}=require('pg');const {createHasher}=require('./src/modules/auth/infrastructure/password-hasher');const pool=new Pool({connectionString:process.env.DATABASE_URL});try{const creds=${JSON.stringify(credentials)};const hasher=await createHasher();const coops=(await pool.query("INSERT INTO cooperatives(name,ruc) VALUES('QA A','0011111111111'),('QA B','0022222222222') RETURNING id")).rows;for(const [index,key] of ['adminA','adminB','customer'].entries()){await pool.query('INSERT INTO users(email,password_hash,role,cooperative_id) VALUES($1,$2,$3,$4)',[creds[key].email,await hasher.hash(creds[key].password),key==='customer'?'CUSTOMER':'COOPERATIVE_ADMIN',index<2?coops[index].id:null]);}process.stdout.write(JSON.stringify(coops.map(row=>row.id)));}finally{await pool.end();}})().catch(()=>{process.stderr.write('Falló preparación QA.');process.exitCode=1;});`;
+    const seed = `(async()=>{const {Pool}=require('pg');const {createHasher}=require('./src/modules/auth/infrastructure/password-hasher');const pool=new Pool({connectionString:process.env.DATABASE_URL});try{const creds=${JSON.stringify(credentials)};const hasher=await createHasher();const coops=(await pool.query("INSERT INTO cooperatives(name,ruc) VALUES('QA A','0011111111111'),('QA B','0022222222222') RETURNING id")).rows;for(const coop of coops){await pool.query("INSERT INTO bus_groups(cooperative_id,name,category) VALUES($1,'Grupo QA','CANTONAL')",[coop.id]);}for(const [index,key] of ['adminA','adminB','customer'].entries()){await pool.query('INSERT INTO users(email,password_hash,role,cooperative_id) VALUES($1,$2,$3,$4)',[creds[key].email,await hasher.hash(creds[key].password),key==='customer'?'CUSTOMER':'COOPERATIVE_ADMIN',index<2?coops[index].id:null]);}process.stdout.write(JSON.stringify(coops.map(row=>row.id)));}finally{await pool.end();}})().catch(()=>{process.stderr.write('Falló preparación QA.');process.exitCode=1;});`;
     const cooperativeIds = JSON.parse(
       runtime.compose(['exec', '-T', 'backend', 'node', '-e', seed]),
     );
@@ -99,7 +121,9 @@ async function main() {
       );
       await wait(
         browser,
-        `document.querySelector('#login-status')?.textContent==='Sesión iniciada.'`,
+        `fetch('/api/v1/auth/me', { cache: 'no-store' }).then(async (response) =>
+          response.ok && (await response.json()).user?.email === ${JSON.stringify(credentials[role].email)}
+        ).catch(() => false)`,
       );
     }
     async function capture(name, width = 1280, zoom = 1) {
@@ -167,6 +191,14 @@ async function main() {
     await open();
     await ready(browser);
     await fill(browser);
+    await browser.evaluate(`document.querySelector('#bus_group_id').value='';`);
+    await submit(browser);
+    assert.equal(await browser.evaluate(`document.querySelector('#bus_group_id-error').hidden`), false);
+    assert.equal(
+      await browser.evaluate(`qaCalls.filter(call=>call.url==='/api/v1/frequencies'&&call.method==='POST').length`),
+      0,
+    );
+    await browser.evaluate(`document.querySelector('#bus_group_id').selectedIndex=1;`);
     await submit(browser);
     await success(browser);
     const firstId = await browser.evaluate(
@@ -186,7 +218,13 @@ async function main() {
     );
     const first = (await api(browser, '/api/v1/frequencies/' + firstId)).data
       .frequency;
+    const ownGroups = (await api(browser, '/api/v1/bus-groups')).data.busGroups;
+    assert.equal(ownGroups.length, 1);
+    assert.equal(first.bus_group_id, ownGroups[0].id);
+    assert.equal(first.origin_canton_code, '1801');
+    assert.equal(first.destination_canton_code, '1701');
     assert.equal(first.departure_time, '00:00');
+    assert.equal(first.schedule.arrivalTime, '03:00');
     assert.equal(first.cooperative_id, cooperativeIds[0]);
     assert.deepEqual(first.segment_prices, [2]);
     await capture('alta-directa');
@@ -203,6 +241,8 @@ async function main() {
       await api(browser, '/api/v1/frequencies')
     ).data.frequencies.find((row) => row.departure_time === '07:00');
     assert.deepEqual(withStops.stops, ['Latacunga']);
+    assert.equal(withStops.schedule.arrivalTime, '10:00');
+    assert.deepEqual(withStops.schedule.points[1], { position: 1, arrivalMinutes: 480, departureMinutes: 495 });
     assert.deepEqual(withStops.segment_prices, [2, 3]);
     console.log('ok alta con parada y precios reales');
     await another(browser);

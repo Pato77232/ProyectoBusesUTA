@@ -11,6 +11,7 @@ import {
 import { mountSeatEditor } from './bus-seat-editor.js';
 
 const FIELD_NAMES = [
+  'chassisOptionId',
   'plate',
   'vin',
   'unitNumber',
@@ -237,6 +238,13 @@ export function createBusFormView(form) {
     },
     replaceSeatTypes: (types) => mounted?.replaceSeatTypes(types),
     status: (text, tone) => showFormStatus(form, text, tone),
+    // VALID-01: marca un campo indicado por el servidor; false si no es un campo del formulario.
+    fieldError(name, message) {
+      if (!FIELD_NAMES.includes(name)) return false;
+      setFieldError(form, name, message);
+      form.elements[name].focus();
+      return true;
+    },
     busy(active) {
       submitButton.textContent = active ? 'Registrando…' : submitLabel;
       fields.disabled = active || locked;

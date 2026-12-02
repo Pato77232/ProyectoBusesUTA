@@ -1,7 +1,10 @@
 const SESSION = '/api/v1/auth/me';
 const FREQUENCIES = '/api/v1/frequencies';
+const PLACES = '/api/v1/places';
+const BUS_GROUPS = '/api/v1/bus-groups';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const REQUEST_FIELDS = [
+  'bus_group_id',
   'origin',
   'destination',
   'departure_time',
@@ -14,6 +17,8 @@ const REJECTIONS = {
   VALIDATION_ERROR:
     'Revisa los datos de la frecuencia. El servidor no pudo aceptarlos.',
   FREQUENCY_REQUIRES_ANT_RESOLUTION: 'Introduce el número de resolución ANT.',
+  BUS_GROUP_NOT_FOUND:
+    'El grupo ya no está disponible. Vuelve a cargar los grupos.',
   FREQUENCY_SEGMENT_PRICES_MISMATCH:
     'Revisa que cada tramo del recorrido tenga su valor.',
   FREQUENCY_ALREADY_EXISTS:
@@ -33,8 +38,26 @@ function identity(user) {
 function matchesResponse(value, data, cooperativeId) {
   if (!value || !UUID.test(value.id) || value.cooperative_id !== cooperativeId)
     return false;
-  return REQUEST_FIELDS.every(
-    (key) => JSON.stringify(value[key]) === JSON.stringify(data[key]),
+  const { arrival_time, stop_times, ...fields } = data;
+  if (arrival_time !== undefined) {
+    const schedule = value.schedule;
+    if (schedule?.arrivalTime !== arrival_time || !Array.isArray(schedule.points))
+      return false;
+    const stops = schedule.points.slice(1, -1);
+    const minutes = (time) => {
+      const [hours, mins] = time.split(':').map(Number);
+      return hours * 60 + mins;
+    };
+    if (
+      stops.length !== stop_times.length ||
+      !stops.every((point, index) =>
+        point?.arrivalMinutes % 1440 === minutes(stop_times[index].arrival_time) &&
+        point?.departureMinutes % 1440 === minutes(stop_times[index].departure_time),
+      )
+    ) return false;
+  }
+  return Object.keys(fields).every(
+    (key) => JSON.stringify(value[key]) === JSON.stringify(fields[key]),
   );
 }
 
@@ -43,6 +66,7 @@ export function createFrequencyController({ client, view }) {
     mode = 'checking',
     actor = null,
     ambiguous = false;
+  let groups = [];
   function show(next, message, extra = {}) {
     mode = next;
     view.render({ mode, message, ...extra });
@@ -108,11 +132,42 @@ export function createFrequencyController({ client, view }) {
             'uncertain',
             'La sesión es válida, pero no se pudo confirmar el registro anterior. No lo reenvíes sin comprobar antes si ya existe.',
           );
-        else
-          show(
-            'ready',
-            'Sesión verificada. Completa los datos para crear la frecuencia.',
-          );
+        else {
+          try {
+            const result = await client.request(BUS_GROUPS);
+            if (
+              !Array.isArray(result?.busGroups) ||
+              !result.busGroups.every(
+                (group) =>
+                  UUID.test(group?.id) &&
+                  typeof group.name === 'string' &&
+                  group.name.trim(),
+              )
+            )
+              throw new Error('Lista de grupos no verificable.');
+            if (view.setPlaces) {
+              const places = await client.request(PLACES);
+              view.setPlaces(places);
+            }
+            groups = result.busGroups;
+            view.setGroups(groups);
+            if (groups.length)
+              show(
+                'ready',
+                'Sesión verificada. Completa los datos para crear la frecuencia.',
+              );
+            else
+              show(
+                'groups-error',
+                'Aún no hay grupos de buses. Crea un grupo y vuelve a comprobar.',
+              );
+          } catch (error) {
+            groups = [];
+            view.setGroups(groups);
+            if ([401, 403].includes(error?.status)) accessError(error);
+            else show('groups-error', 'No pudimos cargar los datos del formulario. Vuelve a comprobar.');
+          }
+        }
       }
     } catch (error) {
       accessError(error);
@@ -122,12 +177,25 @@ export function createFrequencyController({ client, view }) {
   }
   async function submit(data) {
     if (busy || mode !== 'ready' || ambiguous) return;
+    if (!groups.some(({ id }) => id === data.bus_group_id)) {
+      show('ready', 'Selecciona un grupo de buses disponible.', {
+        errorField: 'bus_group_id',
+      });
+      return;
+    }
     const request = Object.fromEntries(
       REQUEST_FIELDS.map((key) => [
         key,
         Array.isArray(data[key]) ? [...data[key]] : data[key],
       ]),
     );
+    for (const key of ['origin_canton_code', 'destination_canton_code']) {
+      if (data[key] !== undefined) request[key] = data[key];
+    }
+    if (data.arrival_time !== undefined) {
+      request.arrival_time = data.arrival_time;
+      request.stop_times = data.stop_times ?? [];
+    }
     busy = true;
     show('saving', 'Verificando sesión y guardando frecuencia…');
     try {
@@ -155,6 +223,8 @@ export function createFrequencyController({ client, view }) {
         (error?.status === 403 && error?.code !== 'CSRF_TOKEN_INVALID')
       )
         accessError(error);
+      else if (error?.status === 404 && error?.code === 'BUS_GROUP_NOT_FOUND')
+        show('groups-error', REJECTIONS.BUS_GROUP_NOT_FOUND);
       else if (
         [400, 409, 429].includes(error?.status) ||
         error?.code === 'CSRF_TOKEN_INVALID'

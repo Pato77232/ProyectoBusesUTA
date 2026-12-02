@@ -72,11 +72,13 @@
                   class="form-control"
                   id="plate"
                   name="plate"
+                  autocapitalize="characters"
+                  spellcheck="false"
                   autocomplete="off"
                   aria-describedby="plate-hint plate-error"
                   required
                 />
-                <p class="field-hint" id="plate-hint">Ejemplo: TBM-2213</p>
+                <p class="field-hint" id="plate-hint">Formato obligatorio: ABC-1234. Usa el guion y cuatro dígitos.</p>
                 <p class="field-error" id="plate-error" hidden></p>
               </div>
               <div class="col-sm-6">
@@ -93,7 +95,7 @@
                 <p class="field-error" id="unitNumber-error" hidden></p>
               </div>
               <div class="col-12">
-                <label class="form-label" for="vin">Chasis</label>
+                <label class="form-label" for="vin">Número de chasis / VIN de esta unidad</label>
                 <input
                   class="form-control"
                   id="vin"
@@ -106,16 +108,15 @@
               </div>
               <div class="col-sm-6">
                 <label class="form-label" for="bodyworkBrand">Marca de carrocería</label>
-                <input
-                  class="form-control"
-                  id="bodyworkBrand"
-                  name="bodyworkBrand"
-                  autocomplete="off"
-                  aria-describedby="bodyworkBrand-error"
-                  required
-                />
+                <select class="form-select" id="bodyworkBrand" name="bodyworkBrand" aria-describedby="bodyworkBrand-error" required><option value="">Elige una marca</option></select>
                 <p class="field-error" id="bodyworkBrand-error" hidden></p>
               </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="chassisOptionId">Modelo / opción de chasis</label>
+                <select class="form-select" id="chassisOptionId" name="chassisOptionId" aria-describedby="chassisOptionId-error" required><option value="">Elige una opción de chasis</option></select>
+                <p class="field-error" id="chassisOptionId-error" hidden></p>
+              </div>
+              <div class="col-12"><button type="button" class="btn btn-outline-dark" id="reload-bus-catalogs">Actualizar marcas y chasis</button><p>Si falta una opción, solicítala a Administración General. El VIN identifica esta unidad y se escribe por separado.</p></div>
               <div class="col-sm-6">
                 <label class="form-label" for="color">Color</label>
                 <input

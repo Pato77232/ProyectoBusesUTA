@@ -115,7 +115,27 @@ function parseProgrammingRequest({ expectedRevision, programming }) {
     expectedRevision > MAX_REVISION
   )
     invalid('La revisión esperada debe ser un entero no negativo válido.');
-  fields(programming, ['cycleStartDate', 'cycleLengthDays', 'requiredServices', 'agendas']);
+  const hasCalendar = Object.hasOwn(programming ?? {}, 'rotationCalendar');
+  fields(programming, [
+    'cycleStartDate',
+    'cycleLengthDays',
+    'requiredServices',
+    'agendas',
+    ...(hasCalendar ? ['rotationCalendar'] : []),
+  ]);
+  let rotationCalendar;
+  if (hasCalendar) {
+    fields(programming.rotationCalendar, ['rows']);
+    rotationCalendar = {
+      rows: list(programming.rotationCalendar.rows, (row) => {
+        fields(row, ['frequencyId', 'busIds']);
+        return {
+          frequencyId: row.frequencyId === null ? null : uuid(row.frequencyId),
+          busIds: list(row.busIds, uuid),
+        };
+      }),
+    };
+  }
   const requiredServices = list(programming.requiredServices, (value) => {
     fields(value, ['id', 'frequencyId', 'departureAt']);
     return {
@@ -140,6 +160,7 @@ function parseProgrammingRequest({ expectedRevision, programming }) {
       cycleLengthDays: programming.cycleLengthDays,
       requiredServices,
       agendas,
+      ...(hasCalendar && { rotationCalendar }),
     },
   };
 }

@@ -1,5 +1,7 @@
 import { isUuid } from "./contracts.js";
 import { createLifecycleActions } from "./lifecycle-actions.js";
+import { swapCalendarBus } from "./calendar-cell-swap.js";
+import { createDailyProgramming, dailyCalendar } from "./daily-programming.js";
 import {
   readEditor,
   programModel,
@@ -12,6 +14,7 @@ import {
   removeRequired,
   addActivity,
 } from "./editor-model.js";
+
 export function createEditorController({
   client,
   sheetId,
@@ -31,6 +34,8 @@ export function createEditorController({
     review: null,
     uncertain: null,
     destination: null,
+    fleetWarning: "",
+    calendar: null,
   };
   let actor;
   const root = `/api/v1/route-sheets/${sheetId}`;
@@ -44,6 +49,8 @@ export function createEditorController({
     state.models = null;
     state.review = null;
     state.destination = null;
+    state.fleetWarning = "";
+    state.calendar = null;
   }
   async function verify() {
     const { user } = await client.request("/api/v1/auth/me");
@@ -106,11 +113,14 @@ export function createEditorController({
   }
   function install(context) {
     state.destination = null;
+    state.fleetWarning = "";
+    state.calendar = null;
     state.context = context;
     state.models = {
       programming: programModel(context),
       tariff: tariffModel(context),
     };
+    state.calendar = dailyCalendar(state.models.programming, context);
     state.dirty = { programming: false, tariff: false };
     state.review = null;
     state.conflict = false;
@@ -129,6 +139,18 @@ export function createEditorController({
       const context = await fetchContext();
       if (!context) return;
       install(context);
+      if (
+        !context.programming.programming &&
+        context.sheet.status === "DRAFT"
+      ) {
+        try {
+          state.models.programming = createDailyProgramming(context, newId);
+          state.calendar = dailyCalendar(state.models.programming, context);
+          state.dirty.programming = true;
+        } catch (error) {
+          state.fleetWarning = error.message;
+        }
+      }
       if (lifecycle.restore()) return;
       show(
         "ready",
@@ -164,6 +186,7 @@ export function createEditorController({
     if (!editable()) return;
     try {
       change(state.models[kind]);
+      if (kind === "programming") state.calendar = null;
       state.dirty[kind] = true;
       state.mode = "editing";
       state.message =
@@ -250,9 +273,69 @@ export function createEditorController({
       show("invalid", error.message);
     }
   }
+  async function generate() {
+    if (!editable()) return;
+    state.busy = true;
+    show("loading", "Consultando frecuencias y buses activos del grupo…");
+    try {
+      const fresh = await fetchContext();
+      if (!fresh) return;
+      if (
+        fresh.sheet.status !== "DRAFT" ||
+        fresh.programming.revision !== state.context.programming.revision
+      ) {
+        state.conflict = true;
+        show("conflict", "La hoja cambió. Recarga antes de generar.");
+        return;
+      }
+      state.context = fresh;
+      state.models.programming = createDailyProgramming(fresh, newId);
+      state.dirty.programming = true;
+      state.calendar = dailyCalendar(state.models.programming, fresh);
+      state.fleetWarning = "";
+      show(
+        "editing",
+        "Borrador generado. Puedes intercambiar buses por día y guardar antes de confirmar la hoja.",
+      );
+    } catch (error) {
+      if (!accessError(error))
+        show("invalid", error.message || "No se pudo generar el calendario.");
+    } finally {
+      state.busy = false;
+      view.touch(state);
+    }
+  }
+  function swapDaily(rowIndex, day, busId) {
+    if (!editable() || !state.models.programming.rotationCalendar) return;
+    const previous = state.models.programming;
+    try {
+      const rotationCalendar = swapCalendarBus(previous.rotationCalendar, {
+        row: rowIndex,
+        day,
+        unit: busId,
+      });
+      if (rotationCalendar === previous.rotationCalendar) return;
+      state.models.programming = createDailyProgramming(state.context, newId, {
+        ...previous,
+        rotationCalendar,
+      });
+      state.dirty.programming = true;
+      state.calendar = dailyCalendar(state.models.programming, state.context);
+      show(
+        "editing",
+        "Intercambio aplicado solo a ese día. Al guardar se valida la cobertura del ciclo.",
+      );
+    } catch (error) {
+      show("invalid", error.message);
+    }
+  }
   function cancel() {
     if (state.busy) return;
     state.review = null;
+    state.fleetWarning = "";
+    state.calendar = state.models
+      ? dailyCalendar(state.models.programming, state.context)
+      : null;
     show("editing", "Guardado cancelado. Tus cambios locales siguen aquí.");
   }
   function reload() {
@@ -281,6 +364,7 @@ export function createEditorController({
       state.dirty.tariff = false;
     }
     state.review = null;
+    state.fleetWarning = "";
     state.uncertain = null;
   }
   async function confirm() {
@@ -471,6 +555,8 @@ export function createEditorController({
     activity,
     block,
     review,
+    generate,
+    swapDaily,
     cancel,
     confirm,
     reconcile,

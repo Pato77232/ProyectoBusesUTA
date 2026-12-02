@@ -246,3 +246,24 @@ test('confirmación exige CSRF, contraseña válida y solo permite un consumo co
  const responses=await Promise.all([browser.request(route,'POST',body),browser.request(route,'POST',body)]);
  expect(responses.map(res=>res.status).sort()).toEqual([204,400]);
 });
+// VALID-01 (CRF-000011): el registro indica el campo inválido; el login sigue siendo genérico.
+test.each([
+ [{email:'sin-arroba',password},'email','Introduce un correo electrónico válido.'],
+ [{email:'nuevo@example.ec',password:'corta'},'password','La contraseña debe tener entre 15 y 128 caracteres.'],
+])('registro rechaza %j indicando %s sin crear la cuenta',async(body,field,message)=>{
+ const browser=new Browser();await browser.token();
+ const res=await browser.request('/api/v1/auth/register','POST',body);
+ expect(res.status).toBe(400);
+ expect((await res.json()).error).toEqual({code:'VALIDATION_ERROR',message,field});
+ expect((await pool.query("SELECT id FROM users WHERE email IN ('sin-arroba','nuevo@example.ec')")).rows).toHaveLength(0);
+});
+test('un campo extra en el registro no se atribuye a un campo',async()=>{
+ const browser=new Browser();await browser.token();
+ const res=await browser.request('/api/v1/auth/register','POST',{email:'nuevo@example.ec',password,role:'SYSTEM_ADMIN'});
+ expect((await res.json()).error).toEqual({code:'VALIDATION_ERROR',message:'Datos de acceso inválidos.'});
+});
+test('el login no indica qué campo falló',async()=>{
+ const browser=new Browser();await browser.token();
+ const res=await browser.request('/api/v1/auth/login','POST',{email:'client@example.ec',password:'corta'});
+ expect((await res.json()).error).toEqual({code:'VALIDATION_ERROR',message:'Datos de acceso inválidos.'});
+});
