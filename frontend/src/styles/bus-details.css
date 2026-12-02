@@ -1,0 +1,50 @@
+/* CRF-000064: detalle desplegable del bus en los resultados. */
+.bus-details {
+  margin-bottom: 1rem;
+}
+
+.bus-details-region {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.bus-details-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.bus-details-list dt {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.bus-details-list dd {
+  margin: 0;
+  color: var(--color-heading);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bus-details-status,
+.bus-details-error {
+  margin: 0;
+}
+
+.bus-details-error {
+  color: var(--color-error);
+}
+
+@media (max-width: 400px) {
+  .bus-details-list {
+    grid-template-columns: 1fr;
+  }
+
+  .bus-details-list dd {
+    margin-bottom: 0.5rem;
+  }
+}

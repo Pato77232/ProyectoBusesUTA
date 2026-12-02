@@ -1,6 +1,7 @@
 import { createApiClient } from '../api/api-client.js';
 import { createSearchController } from './search-controller.js';
 import { cooperativeIdentity } from './cooperative-identity.js';
+import { busDetails } from './bus-details.js';
 import { createUpcomingController, ecuadorDate, groupByDay, stopsText } from './upcoming.js';
 const form = document.querySelector('#search-form'),
   status = document.querySelector('#search-status'),
@@ -43,7 +44,8 @@ function tripCard(trip) {
       fromPosition: trip.fromPosition,
       toPosition: trip.toPosition,
     });
-  card.append(link);
+  // CRF-000064: detalle del bus desplegable antes de elegir asientos.
+  card.append(busDetails(trip, { client }), link);
   return card;
 }
 const client = createApiClient();
