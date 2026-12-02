@@ -92,7 +92,8 @@ activos del grupo, descansos variables, edición del borrador, guardado y recarg
 validación en backend y confirmación comercial. Incorporé los horarios faltantes
 de Frecuencias mediante su contrato público. Las pruebas específicas y el
 recorrido de Chrome están documentados en docs/evidence/CRF-000041/README.md.
-La suite general presenta fallos que siguen pendientes; no se declara superada.
+La nueva ejecución general está superada: 2.421 unitarias, 827 integraciones y
+586 pruebas frontend, con lint y formato aprobados; véase regression-results.json.
 
 ## Rollout
 
@@ -100,7 +101,7 @@ La suite general presenta fallos que siguen pendientes; no se declara superada.
 2. Aplicar la nueva migración en un entorno de pruebas aislado. Completar horarios
    de las frecuencias con datos reales, sin rellenarlos automáticamente.
 3. Verificar generación, edición, guardado/recarga y confirmación; conservar las
-   evidencias y resolver o tramitar los fallos de regresión antes de integrar.
+   evidencias de la regresión superada antes de integrar.
 4. Actualizar PR #174 hacia develop con el commit final y obtener revisión humana
    independiente. David no debe aprobar su propio trabajo como desarrollador.
 5. Integrar y desplegar en QA según el proceso aprobado, después de la revisión
@@ -121,8 +122,12 @@ Abrir o actualizar la ronda que corresponda después de registrar el alcance,
 conservando las ejecuciones anteriores. Adjuntar evidencia del nuevo incremento,
 sin presentarla como prueba de la versión previa.
 
-**Resultado general que puede registrarse con la evidencia actual:** Existen
-fallos, porque la regresión general no está superada. Las pruebas específicas y
-de navegador sí están superadas. La revisión Conforme y la aprobación de la PR
-quedan pendientes de otro integrante y de resolver o tramitar esos resultados
-conforme al proceso del equipo; este documento no concede una excepción.
+**Resultado general que puede registrarse con la evidencia actual:** Pruebas
+superadas en la versión local verificada. Registrar una nueva ejecución o ronda,
+sin convertir los fallos históricos en resultados aprobados. La tercera prueba
+de regresión terminó con `npm test` en código 0: 2.421/2.421 unitarias y 827/827
+integraciones; frontend 586/586; lint backend/frontend y formato backend superados.
+Adjuntar regression-results.json y regression-backend-final.txt.
+
+La revisión Conforme y la aprobación de la PR quedan pendientes de otro
+integrante, porque David participa como desarrollador. El portal no se modificó.

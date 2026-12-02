@@ -1,0 +1,50 @@
+
+
+> busesuta-backend@0.2.1 test
+> npm run test:unit && npm run test:integration
+
+
+> busesuta-backend@0.2.1 test:unit
+> jest tests/unit
+
+{"level":50,"time":1796170603211,"pid":13716,"hostname":"LAPTOP-K7S6GMHK","errorType":"Error","msg":"Error no controlado"}
+
+Test Suites: 140 passed, 140 total
+Tests:       2421 passed, 2421 total
+Snapshots:   0 total
+Time:        22.989 s
+Ran all test suites matching tests/unit.
+
+> busesuta-backend@0.2.1 test:integration
+> cross-env NODE_ENV=test jest tests/integration --runInBand
+
+{"level":30,"time":1796170674172,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":52030,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170692992,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":50569,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170711082,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":50586,"msg":"Servidor iniciado"}
+{"level":50,"time":1796170727410,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","code":"BOOKING_LIFECYCLE_UNAVAILABLE","phase":"batch","msg":"No se pudo completar la expiración de reservas."}
+{"level":30,"time":1796170747645,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":52342,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170765184,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":52398,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170776316,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":52409,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170784024,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":52425,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170803759,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":52458,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170810454,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":52468,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170816677,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":52476,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170822170,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":62913,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170825815,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":53250,"msg":"Servidor iniciado"}
+{"level":30,"time":1796170829919,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":53260,"msg":"Servidor iniciado"}
+{"level":30,"time":1796171070273,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":50105,"msg":"Servidor iniciado"}
+{"level":30,"time":1796171097985,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":50152,"msg":"Servidor iniciado"}
+{"level":50,"time":1796171106233,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","errorType":"Error","msg":"Error no controlado"}
+{"level":30,"time":1796171187218,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":51911,"msg":"Servidor iniciado"}
+{"level":30,"time":1796171196695,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":51966,"msg":"Servidor iniciado"}
+{"level":50,"time":1796171198470,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","errorType":"InvalidSeatLayoutError","msg":"Error no controlado"}
+{"level":50,"time":1796171201296,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","errorType":"Error","msg":"Error no controlado"}
+{"level":30,"time":1796171201617,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":51985,"msg":"Servidor iniciado"}
+{"level":30,"time":1796171212385,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":52034,"msg":"Servidor iniciado"}
+{"level":30,"time":1796171224204,"pid":11168,"hostname":"LAPTOP-K7S6GMHK","port":52081,"msg":"Servidor iniciado"}
+
+Test Suites: 80 passed, 80 total
+Tests:       827 passed, 827 total
+Snapshots:   0 total
+Time:        647.443 s
+Ran all test suites matching tests/integration.

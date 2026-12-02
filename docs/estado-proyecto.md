@@ -5,18 +5,18 @@
 David asume el desarrollo y confirma el calendario diario básico: B >= F + 2,
 B días, F frecuencias registradas y B - F descansos. Incluye todos los recursos
 activos del grupo, edición del borrador, persistencia y confirmación comercial.
-Autoriza completar los horarios faltantes en Frecuencias. Implementado localmente
-en `feature/CRF-000041-cobertura-hoja-ruta`, base `a826b61`; no se hizo commit,
-push, integración ni despliegue. El expediente sigue pendiente de actualización
-por David/CCC y requiere revisión humana independiente.
+Autoriza completar los horarios faltantes en Frecuencias. El calendario consta
+en `101707f`, rama `feature/CRF-000041-cobertura-hoja-ruta`; las correcciones de
+regresión posteriores permanecen locales, sin nuevo commit, push o merge
+ejecutados por Codex. Registro del expediente y revisión humana independiente
+pendientes. No se verificó una nueva integración o despliegue.
 
-Verificación específica: 191/191; frontend 586/586; Chrome con API y PostgreSQL
-reales comprobó matriz exacta, edición, guardado/recarga, tarifas, publicación de
-ocho viajes comerciales y horarios de frecuencias. La regresión general no está
-superada: unitarias 2.420/2.421 e integración ejecutada 565/823, con fallos de
-fixtures de Frecuencias sin grupo, migraciones y otros detallados en el informe.
-Se reprodujeron en la base el fallo unitario del servidor y 28 fallos de dos
-archivos de integración; no se atribuyen todos los demás fallos a esa misma causa.
+Regresión final superada: `npm test` con código 0, 2.421/2.421 unitarias y
+827/827 integraciones; frontend 586/586; lint backend/frontend y formato backend
+aprobados. Se corrigieron fixtures y contratos de prueba, preparación de
+reversiones, comparación binaria y comprobación del reloj, conservando las
+validaciones de integridad. La verificación específica y Chrome del incremento
+anterior permanecen documentados.
 [Evidencia y límites](evidence/CRF-000041/README.md).
 [Campos para actualizar el expediente](evidence/CRF-000041/campos-ccc.md).
 

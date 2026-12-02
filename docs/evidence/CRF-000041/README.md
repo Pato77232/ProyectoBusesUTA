@@ -4,8 +4,10 @@ Implementación solicitada por David el 1 de diciembre de 2026, America/Guayaqui
 en `feature/CRF-000041-cobertura-hoja-ruta`, sobre `a826b61`. David confirmó el
 ejemplo y asumió el desarrollo. La ampliación a horarios de Frecuencias también
 fue autorizada por él en la conversación; su registro formal en el portal sigue
-pendiente. Implementación y pruebas asistidas por Codex, sin aprobación humana
-independiente, commit, push, merge ni despliegue.
+pendiente. Implementación y pruebas asistidas por Codex. El calendario ya consta
+en el commit `101707f`; la corrección posterior de regresión se prepara sobre ese
+commit, sin crear otro commit ni ejecutar push, merge o despliegue. La revisión
+humana independiente sigue pendiente.
 
 ## Resultado funcional comprobado
 
@@ -60,9 +62,9 @@ y, en Windows, `BROWSER_BIN` con la ruta del Chrome instalado. Desde la raíz:
 node frontend/tests/route-rotation-smoke.cjs
 ```
 
-## Regresión general: no está superada
+## Antecedentes de la regresión general
 
-La última ejecución unitaria completa registró **2.420/2.421**, con un fallo en
+Antes de esta corrección, la ejecución unitaria completa registró **2.420/2.421**, con un fallo en
 `tests/unit/server.test.js`: espera una composición de Frecuencias sin el puerto
 de grupos que ya utiliza el servidor de la base. El mismo fallo se reprodujo
 extrayendo `HEAD` original `a826b61` a un directorio temporal, sin modificarlo.
@@ -91,10 +93,37 @@ propia de actualización que conserva exactamente una frecuencia histórica.
 
 La regresión completa de integración anterior precede a las cuatro últimas
 integraciones propias y al ajuste de comparación del campo nuevo del catálogo.
-No se volvió a ejecutar toda la integración después: se ejecutó la verificación
+En ese incremento no se volvió a ejecutar toda la integración después: se ejecutó la verificación
 específica final de 191 pruebas y el recorrido completo en Chrome. No presentar
 los 565/823 como una ejecución final de toda la versión actual ni declarar CI
-en verde. Los fallos y la revisión humana siguen pendientes antes de integrar.
+en verde a partir de esa ejecución anterior. La revisión humana sigue pendiente.
+
+## Corrección posterior de la tercera prueba
+
+David solicitó corregir la regresión general. Se adaptaron los fixtures para
+asociar cada frecuencia al grupo de su cooperativa y se completaron los puertos
+públicos de los proveedores de prueba. La actualización del catálogo comprueba
+explícitamente el grupo histórico asignado y la ausencia de horarios inventados,
+manteniendo la comparación de los demás datos.
+
+Las pruebas de reversión identifican su migración por nombre y reutilizan el
+diagnóstico con el migrador real en un único proceso. Cada down conserva su
+transacción y sus protecciones; se comprueban todos los pasos y el historial
+restante. Esto elimina el coste de iniciar Node decenas de veces sin aumentar
+timeouts ni eludir rechazos por datos reales. Las tablas, asientos y datos
+históricos se siguen comprobando antes y después de revertir y reaplicar.
+
+La vigencia del token se contrasta entre dos lecturas del reloj de PostgreSQL,
+que calcula la expiración, evitando comparar relojes distintos. En fotos se usa
+`Buffer.equals` para comprobar exactamente todos los bytes del archivo de cinco
+millones de bytes, en lugar de convertirlos en millones de propiedades para una
+comparación de objetos. Sus 18 casos se comprobaron en 1,589 segundos.
+
+No se modifica código de negocio ni migraciones existentes, ni se eliminan casos
+o comprobaciones de integridad. El diagnóstico inicial de este incremento se
+interrumpió después de identificar los problemas de preparación; no constituye
+una ejecución completa ni un resultado aprobado. La ejecución final parte de
+una base nueva `crf41_regression_final_test` en PostgreSQL efímero.
 
 ## Alcance de la verificación y límites
 
@@ -115,3 +144,17 @@ archivos de evidencia con fixtures ficticios. La revisión final del CCC debe
 realizarla otro integrante porque David participa ahora como desarrollador.
 Los [campos preparados para el expediente](campos-ccc.md) no fueron registrados
 automáticamente en el sistema de Control de Cambios.
+
+## Resultado final de la regresión — 1 de diciembre de 2026
+
+**Tercera prueba: Superada en la versión local verificada.** `npm test` terminó
+con código 0: 2.421/2.421 unitarias (140 suites) y 827/827 integraciones
+(80 suites, 647,443 segundos). Frontend: 586/586. Lint backend/frontend y
+formato backend superados. No hay pruebas omitidas en la ejecución completa.
+
+[Salida completa del backend](regression-backend-final.txt) y
+[resultado y huellas de los archivos comprobados](regression-results.json).
+La ejecución incluye arranque real de la API en las integraciones; no se repitió
+el recorrido de Chrome del incremento anterior porque solo cambiaron pruebas.
+Estos resultados reemplazan el estado pendiente de regresión, conservando sus
+antecedentes. Revisión humana, registro en el portal e integración pendientes.

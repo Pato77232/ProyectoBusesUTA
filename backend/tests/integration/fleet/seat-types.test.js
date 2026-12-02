@@ -1,6 +1,7 @@
 const { randomUUID } = require('node:crypto');
 const { setTimeout } = require('node:timers');
 const { runMigration, testPool } = require('../../helpers/database');
+const { rollbackBefore } = require('../../helpers/migration-target');
 const { assertTestDatabase } = require('../../../scripts/test-database');
 const { fleetFixtures, busRequest } = require('../../helpers/fleet-bus');
 const {
@@ -139,6 +140,7 @@ test('fallo del inicializador revierte cooperativa y tipos creados por la misma 
 test('migración se revierte y reaplica, preserva asientos; down rechaza personalizados', async () => {
   await buses.create(busRequest(fixtures.first));
   const before = (await pool.query('SELECT * FROM bus_seats ORDER BY id')).rows;
+  await rollbackBefore(pool, '1794410000000-cooperative-seat-types');
   runMigration('down');
   runMigration();
   expect((await pool.query('SELECT * FROM bus_seats ORDER BY id')).rows).toEqual(before);
@@ -147,6 +149,7 @@ test('migración se revierte y reaplica, preserva asientos; down rechaza persona
       .count,
   ).toBe(before.length);
   await custom();
+  await rollbackBefore(pool, '1794410000000-cooperative-seat-types');
   expect(() => runMigration('down')).toThrow();
   expect((await repository.list(actor.cooperative_id)).some((t) => t.name === 'Ejecutivo')).toBe(
     true,
@@ -279,6 +282,7 @@ test('down no pierde el nombre congelado aunque el catálogo vuelva a su nombre 
   await management.update(normal.id, { name: 'Confort' }, actor);
   await buses.create(busRequest(fixtures.first));
   await management.update(normal.id, { name: 'Normal' }, actor);
+  await rollbackBefore(pool, '1794410000000-cooperative-seat-types');
   const before = (await pool.query('SELECT name FROM pgmigrations ORDER BY id')).rows;
   expect(() => runMigration('down')).toThrow();
   expect((await pool.query('SELECT name FROM pgmigrations ORDER BY id')).rows).toEqual(before);
