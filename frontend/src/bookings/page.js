@@ -6,6 +6,12 @@ import { createBookingsApi, readTripContext } from "./api.js";
 import { createAttemptStore, createBookingFlow } from "./flow.js";
 import { combineSeatMap, groupByDeck, seatName } from "./seat-map.js";
 import { bookingOutcome } from "./booking-outcome.js";
+import {
+  paintSeatCategory,
+  renderCategoryLegend,
+  selectionSummary,
+  seatWithCategory,
+} from "./seat-categories.js";
 import { cedulaProblem } from "./cedula.js";
 import {
   isUploadedProof,
@@ -222,7 +228,8 @@ function message(error) {
 }
 function seatTitle(seatId) {
   const seat = seats.find((candidate) => candidate.seatId === seatId);
-  return seat ? seatName(seat) : "Asiento elegido";
+  // CRF-000022: el pasajero ve la categoría del asiento que eligió.
+  return seat ? seatWithCategory(seat) : "Asiento elegido";
 }
 function seatButton(seat) {
   const chosen = selected.has(seat.seatId);
@@ -257,6 +264,7 @@ function seatButton(seat) {
       button.getAttribute("aria-label") + ", tipo " + type.name,
     );
   }
+  paintSeatCategory(button, seat);
   return button;
 }
 function renderSeats() {
@@ -295,10 +303,9 @@ function renderSeats() {
     section.append(grid);
     list.append(section);
   }
-  element("selection-count").textContent = selected.size
-    ? selected.size +
-      (selected.size === 1 ? " asiento elegido." : " asientos elegidos.")
-    : "Aún no has elegido un asiento.";
+  // CRF-000022: leyenda de categorías del viaje y categoría de cada asiento elegido.
+  renderCategoryLegend(element("seat-category-legend"), seats);
+  element("selection-count").textContent = selectionSummary(seats, selected);
 }
 function renderPassengers() {
   const container = element("passenger-fields");
