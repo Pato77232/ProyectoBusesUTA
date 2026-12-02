@@ -43,7 +43,7 @@ async function fill(browser, hour = '00:00', stops = false) {
   `);
   if (stops)
     await browser.evaluate(
-      `document.querySelector('#add-stop').click();const stop=document.querySelector('#stop-list input:not([type=time])');stop.value='Latacunga';stop.dispatchEvent(new Event('input',{bubbles:true}));for(const [input,time] of Array.from(document.querySelectorAll('#stop-list input[type=time]')).map((node,index)=>[node,['08:00','08:15'][index]])){input.value=time;input.dispatchEvent(new Event('input',{bubbles:true}));}`,
+      `(() => {document.querySelector('#has-stops').click();const stop=document.querySelector('#stop-list input:not([type=time])');stop.value='Latacunga';stop.dispatchEvent(new Event('input',{bubbles:true}));for(const [input,time] of Array.from(document.querySelectorAll('#stop-list input[type=time]')).map((node,index)=>[node,['08:00','08:15'][index]])){input.value=time;input.dispatchEvent(new Event('input',{bubbles:true}));}})()`,
     );
   await browser.evaluate(
     `document.querySelectorAll('#price-list input').forEach((node,index)=>{node.value=String(index+2);node.dispatchEvent(new Event('input',{bubbles:true}));})`,
@@ -190,6 +190,9 @@ async function main() {
     await login('adminA');
     await open();
     await ready(browser);
+    assert.equal(await browser.evaluate(`document.querySelector('#stop-fields').hidden`), true);
+    await browser.evaluate(`(() => {document.querySelector('#has-stops').click(); const stop=document.querySelector('#stop-1');stop.value='Latacunga';stop.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#has-stops').click();})()`);
+    assert.equal(await browser.evaluate(`document.querySelectorAll('#stop-list li').length`), 0);
     await fill(browser);
     await browser.evaluate(`document.querySelector('#bus_group_id').value='';`);
     await submit(browser);
@@ -224,6 +227,8 @@ async function main() {
     assert.equal(first.origin_canton_code, '1801');
     assert.equal(first.destination_canton_code, '1701');
     assert.equal(first.departure_time, '00:00');
+    assert.deepEqual(first.stops, []);
+    assert.equal(first.schedule.points.length, 2);
     assert.equal(first.schedule.arrivalTime, '03:00');
     assert.equal(first.cooperative_id, cooperativeIds[0]);
     assert.deepEqual(first.segment_prices, [2]);
