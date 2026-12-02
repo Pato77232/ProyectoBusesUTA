@@ -1,0 +1,22 @@
+{
+  "modo": "defecto",
+  "fecha": "2026-12-01T19:43:56.233Z",
+  "pasos": [
+    "Hoja de ruta Ambato → Quito publicada para el 2030-01-01",
+    "Buscador con defecto: /api/v1/trips → HTTP 503, sin resultados; próximas salidas → HTTP 503"
+  ],
+  "busqueda": {
+    "mode": "error",
+    "message": "No se pudo comprobar la oferta. Revisa los datos y vuelve a buscar.",
+    "results": 0,
+    "href": null,
+    "path": "/api/v1/trips",
+    "status": 503,
+    "code": "SEARCH_UNAVAILABLE"
+  },
+  "proximasSalidas": {
+    "mode": "error",
+    "message": "No se pudieron consultar las próximas salidas. Pulsa «Actualizar».",
+    "status": 503
+  }
+}
