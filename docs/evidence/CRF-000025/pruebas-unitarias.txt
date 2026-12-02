@@ -1,0 +1,13 @@
+ℹ tests 645
+ℹ pass 645
+ℹ fail 0
+✔ criterio 1: ningún rol recibe páginas de otro rol (3.0043ms)
+✔ un rol desconocido o sin sesión no ve opciones (0.1572ms)
+✔ criterio 2: cada página interna ofrece volver al panel del rol (0.3026ms)
+✔ el administrador de cooperativa ve las opciones del tema actual (0.1891ms)
+✔ programar una hoja pertenece a Hojas de ruta sin enlace directo (0.1307ms)
+✔ el oficinista y el cliente no duplican su panel (0.1205ms)
+✔ criterio 3: Administración General agrupa sus opciones por tema (0.1431ms)
+✔ renderiza enlaces y marca la página actual (0.3482ms)
+✔ sin sesión el menú queda oculto (0.3248ms)
+✔ con sesión monta el menú del rol autenticado (1.0451ms)

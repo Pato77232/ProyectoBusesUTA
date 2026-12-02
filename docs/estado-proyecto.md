@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000025 / C-25 — implementación local, 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| Organización del contenido, la interfaz y la experiencia de usuario (issue #147) | Edwin | En `feature/CRF-000025-organizacion-contenidos-interfaz`, desde `develop` a4ce8d6; sin commit. Menú compartido por rol (`frontend/src/shell/role-nav.js`) en 21 páginas internas, Administración General agrupada en Cooperativas, Usuarios y Catálogos, «Horarios de frecuencias» y «Mis boletos» a un clic desde su panel; la imagen sirve `perfil-cooperativa.html`. Frontend 645/645 y lint limpio; prueba de humo por rol en navegador aprobada a 1280 y 375 px. Sin cambios en backend. | Registrar actividades en el expediente, commit y PR hacia `develop`. [Evidencia](evidence/CRF-000025/). |
+
 ## CRF-000023 / C-23 — implementación local, 2 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |

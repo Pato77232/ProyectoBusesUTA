@@ -1,0 +1,40 @@
+# CRF-000025 (C-25) · Organización del contenido, la interfaz y la experiencia de usuario
+
+- **Solicitud:** issue #147. Módulo autorizado: «Configuración de la aplicación». Responsable: Edwin.
+- **Rama:** `feature/CRF-000025-organizacion-contenidos-interfaz`, desde `develop` `a4ce8d6`.
+- **Decisiones aprobadas por Edwin (02/12/2026):** D1 menú compartido por rol; D2 Administración General agrupada por tema; D3 tareas frecuentes a un clic; D4 verificación con pruebas unitarias y prueba de humo en navegador por rol.
+
+## Qué cambió
+
+| Cambio | Archivos |
+|---|---|
+| Menú único por rol (`ROLE_MENUS`): panel, temas y opciones de cada rol. En una página del rol muestra el panel y las opciones de su tema; en una página ajena solo ofrece volver al propio panel; sin sesión queda oculto. | `frontend/src/shell/role-nav.js`, `frontend/src/shell/role-nav-page.js` |
+| El menú sustituye a los enlaces ad hoc de 21 páginas internas, por ejemplo «Iniciar sesión» en Mis boletos, «Mi cuenta» hacia el login en Tipos de asiento, o la navegación copiada del oficinista. | `frontend/pages/*.html` |
+| Administración General: título propio y tres temas (Cooperativas, Usuarios, Catálogos). | `frontend/pages/cooperativas.html` |
+| A un clic: «Horarios de frecuencias» en el panel de operaciones; «Mis boletos» en Mi cuenta. | `operaciones-cooperativa.html`, `mi-cuenta.html` |
+| La imagen sirve `src/shell` y `perfil-cooperativa.html`. Antes, el panel enlazaba a esa página pero el contenedor respondía 404. | `frontend/Dockerfile` |
+| Lint, pruebas y script `test:role-nav`. | `frontend/eslint.config.js`, `frontend/package.json`, `frontend/tests/shell/role-nav.test.js`, `frontend/tests/role-nav-smoke.cjs` |
+
+No cambia el backend ni los permisos: el menú es solo presentación y cada API sigue validando el rol y la cooperativa.
+
+## Resultados
+
+| Verificación | Resultado |
+|---|---|
+| `npm test` (frontend) | 645/645, incluidas 10 nuevas del menú ([pruebas-unitarias.txt](pruebas-unitarias.txt)) |
+| `npm run lint` (frontend) | Sin errores |
+| Prettier sobre los archivos nuevos | Sin avisos. Las páginas que ya no cumplían el formato en `develop` se dejaron igual. |
+| `npm run test:role-nav` con la pila completa de `docker-compose.yml`, credenciales efímeras y Edge | Aprobado ([informe-navegador.json](informe-navegador.json)) |
+
+Resultados de la prueba en navegador por criterio:
+
+1. **Cada rol ve solo sus opciones.** Se recorrieron 3 páginas de Administración General, 11 del administrador de cooperativa, 3 del oficinista y 4 del cliente. Ningún enlace del menú pertenece a otro rol. En una página ajena, por ejemplo Mis boletos para un administrador, el menú solo ofrece «Panel: …» del rol propio. Sin sesión, el menú queda oculto y la página muestra su acceso al inicio de sesión.
+2. **Tareas frecuentes a un clic.** Cada opción del menú del rol aparece como enlace en su panel, y todas las páginas internas incluyen el enlace al panel.
+3. **Administración General por tema.** Tiene tres secciones: Cooperativas (registrar y cooperativas registradas), Usuarios (administradores) y Catálogos (marcas y chasis, catálogo geográfico).
+
+Capturas en `capturas/`, a 1280 y 375 px, del panel y de una página interna de cada rol. No hay desborde horizontal en ninguna.
+
+## Hallazgos fuera de alcance (no corregidos)
+
+- H1. La imagen no copia `src/styles/cooperative-branding.css` (lo usan comprobantes, operaciones y perfil de la cooperativa) ni `src/styles/place-combobox.css` (portada y Buscar viajes). En el contenedor esos estilos responden 404.
+- H2. `programar-hoja.html` solo se abre desde una hoja concreta (`?id=`). Por eso no tiene enlace directo en el menú, aunque se reconoce como parte de «Hojas de ruta».
