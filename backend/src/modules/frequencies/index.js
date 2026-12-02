@@ -17,6 +17,7 @@ function createFrequenciesModule({ pool, auth, commitmentQueries, busGroupQuerie
       getFrequencyUseCase: getFrequencyUseCase({ repository }),
       listFrequenciesUseCase: listFrequenciesUseCase({ repository }),
       changeFrequencyStatusUseCase: changeFrequencyStatusUseCase({ repository }),
+      configureSchedule: require('./application/configure-frequency-schedule')({ repository }),
       auth,
     }),
     findActiveByRoute,
@@ -26,6 +27,7 @@ function createFrequenciesModule({ pool, auth, commitmentQueries, busGroupQuerie
         const scopedRepository = new PgFrequencyRepository(executor);
         const scopedQueries = createFrequencyQueries({ repository: scopedRepository });
         return Object.freeze({
+          ...scopedQueries,
           async findWithStops(id, cooperativeId) {
             await scopedRepository.lockForRead(id, cooperativeId);
             return scopedQueries.findWithStops(id, cooperativeId);

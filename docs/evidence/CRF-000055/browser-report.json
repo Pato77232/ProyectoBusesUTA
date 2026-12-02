@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "checks": [
+    "Inventario real de ocho unidades; todas activas.",
+    "Filtros de grupos verificados con 4/2/2 unidades.",
+    "Detalle con ilustración ficticia y asientos persistidos."
+  ],
+  "viewports": [
+    1280,
+    360
+  ],
+  "fleet": {
+    "id": "CRF-000055",
+    "groups": [
+      {
+        "key": "long",
+        "id": "a1913ec3-a599-458a-b21f-231c5bcd5c40",
+        "name": "DEMO C55 · Rutas largas",
+        "base": 2,
+        "additional": 2,
+        "activeDemoBuses": 4,
+        "totalVisibleBuses": 4,
+        "busIds": [
+          "661f2e20-d5b2-4178-b08f-7967fafba332",
+          "d4bef3f5-3a51-462e-a23a-215be5a4fa97",
+          "01aa06c5-caa2-4ea8-a81e-e826d5e3717d",
+          "7a2a878a-2830-4202-b97b-8a4d48e37416"
+        ]
+      },
+      {
+        "key": "cantonal",
+        "id": "4853395a-2f49-4312-b9c4-71c99681565f",
+        "name": "DEMO C55 · Cantonales",
+        "base": 2,
+        "additional": 0,
+        "activeDemoBuses": 2,
+        "totalVisibleBuses": 2,
+        "busIds": [
+          "8f223eef-eb08-47ee-a21f-2d7840ba0053",
+          "c268cc35-a135-4a53-8837-e5e291ad6263"
+        ]
+      },
+      {
+        "key": "urban",
+        "id": "162c36df-1318-4117-81bf-b0296cf1dc70",
+        "name": "DEMO C55 · Urbanos y rurales",
+        "base": 2,
+        "additional": 0,
+        "activeDemoBuses": 2,
+        "totalVisibleBuses": 2,
+        "busIds": [
+          "ebc894b2-a7af-4bc2-8512-e0da17e86135",
+          "2c0c0afa-6432-4bf8-b4dc-877c1595bb3b"
+        ]
+      }
+    ],
+    "totalDemoBuses": 8,
+    "verified": true,
+    "created": {
+      "layouts": 2,
+      "groups": 3,
+      "buses": 8
+    },
+    "catalogMode": "required"
+  },
+  "limits": "Inventario existente; no se acredita una nueva interfaz ni la carga del entorno de demostración."
+}

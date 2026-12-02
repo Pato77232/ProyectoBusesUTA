@@ -1,5 +1,6 @@
 const express = require('express');
 const CooperativeError = require('../domain/cooperative-error');
+const createCooperativesCsv = require('./cooperatives-csv');
 const ERRORS = {
   VALIDATION_ERROR: [400, 'Datos de cooperativa inválidos.'],
   ADMIN_VALIDATION_ERROR: [400, 'Datos del administrador inválidos.'],
@@ -21,8 +22,18 @@ function errorBody(error) {
   const message = FIELD_MESSAGES[error.field] ?? ERRORS[error.code][1];
   return { code: error.code, message, ...(FIELD_MESSAGES[error.field] && { field: error.field }) };
 }
-function createRouter({ registerCooperative, listCooperatives, auth }) {
+function createRouter({ registerCooperative, listCooperatives, listCooperativesForExport, auth }) {
   const router = express.Router();
+  router.get('/export.csv', auth.authenticate, auth.authorize('SYSTEM_ADMIN'), async (req, res) => {
+    const cooperatives = await listCooperativesForExport(req.auth.user);
+    res
+      .set({
+        'Cache-Control': 'no-store',
+        'Content-Disposition': 'attachment; filename="cooperativas.csv"',
+        'Content-Type': 'text/csv; charset=utf-8',
+      })
+      .send(createCooperativesCsv(cooperatives));
+  });
   router.get('/', auth.authenticate, auth.authorize('SYSTEM_ADMIN'), async (req, res) => {
     const cooperatives = await listCooperatives(req.auth.user);
     res.set('Cache-Control', 'no-store').json({ cooperatives });

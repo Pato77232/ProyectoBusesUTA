@@ -1,0 +1,37 @@
+{
+  "id": "CRF-000055",
+  "purpose": "DEMONSTRATION_ONLY",
+  "groups": [
+    {
+      "name": "DEMO C55 · Rutas largas",
+      "category": "LONG_ROUTE",
+      "base": 2,
+      "additional": 2,
+      "total": 4
+    },
+    {
+      "name": "DEMO C55 · Cantonales",
+      "category": "CANTONAL",
+      "base": 2,
+      "additional": 0,
+      "total": 2
+    },
+    {
+      "name": "DEMO C55 · Urbanos y rurales",
+      "category": "URBAN_RURAL",
+      "base": 2,
+      "additional": 0,
+      "total": 2
+    }
+  ],
+  "totalBuses": 8,
+  "requiredCatalogs": {
+    "brand": "DEMO C55 Carrocería ficticia",
+    "chassis": [
+      "DEMO C55 Modelo dos pisos",
+      "DEMO C55 Modelo cantonal",
+      "DEMO C55 Modelo urbano rural"
+    ]
+  },
+  "writesDatabase": false
+}

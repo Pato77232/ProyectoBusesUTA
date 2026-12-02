@@ -7,6 +7,10 @@
  * solo lectura y cruza cooperativas.
  */
 class FrequencyRepository {
+  /** Completa una sola vez los horarios de una frecuencia de la cooperativa. */
+  async setSchedule() {
+    throw new Error('FrequencyRepository.setSchedule debe implementarse.');
+  }
   /** Transacción de desactivación: resuelve compromisos y decide antes de escribir. */
   async withDeactivation() {
     throw new Error('FrequencyRepository.withDeactivation debe implementarse.');

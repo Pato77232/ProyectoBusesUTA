@@ -68,6 +68,7 @@ describe('server startup', () => {
     bookings = {
       router: {},
       paymentQueries: {},
+      countAvailableSeats: jest.fn(),
       saleConfirmer: {},
       maintenance: {
         startExpirationWorker: jest.fn(() => ({ stop: jest.fn().mockResolvedValue() })),
@@ -112,6 +113,7 @@ describe('server startup', () => {
       pool,
       auth,
       commitmentQueries: createFrequencyCommitmentQueries.mock.results[0].value,
+      busGroupQueries: fleet.busGroupQueries,
     });
     expect(createRouteSheetsModule).toHaveBeenCalledWith({
       pool,

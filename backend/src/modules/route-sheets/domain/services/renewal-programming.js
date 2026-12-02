@@ -71,6 +71,7 @@ function shiftRenewalProgramming(programming, allocateId) {
   return {
     cycleStartDate: new Date(period.endMs + CONTINENTAL_OFFSET_MS).toISOString().slice(0, 10),
     cycleLengthDays: period.cycleLengthDays,
+    ...(programming.rotationCalendar && { rotationCalendar: programming.rotationCalendar }),
     requiredServices: programming.requiredServices.map((entry) => ({
       ...entry,
       id: requiredIds.get(entry.id),

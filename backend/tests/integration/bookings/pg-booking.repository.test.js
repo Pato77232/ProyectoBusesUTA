@@ -1,6 +1,7 @@
 const { randomUUID } = require('node:crypto');
 const { setTimeout: delay } = require('node:timers/promises');
 const { runMigration, testPool } = require('../../helpers/database');
+const { rollbackBefore } = require('../../helpers/migration-target');
 const { assertTestDatabase } = require('../../../scripts/test-database');
 const PgBookingRepository = require('../../../src/modules/bookings/infrastructure/pg-booking.repository');
 const {
@@ -242,13 +243,7 @@ test('la migración es reversible y reaplicable sin editar migraciones anteriore
   const target = '1793820000000-install-bookings';
   const { rows: applied } = await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC');
   expect(applied.map(({ name }) => name)).toContain(target);
-  for (const { name } of applied) {
-    if (name === target) break;
-    runMigration('down');
-    expect(
-      (await pool.query('SELECT name FROM pgmigrations')).rows.map((row) => row.name),
-    ).not.toContain(name);
-  }
+  await rollbackBefore(pool, target);
   runMigration('down');
   try {
     const { rows } = await pool.query(

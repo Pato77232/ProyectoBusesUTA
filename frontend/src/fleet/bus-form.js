@@ -25,6 +25,8 @@ function isUnitNumber(value) {
 export function validateBusFields(values) {
   const errors = {};
   if (!isBusPlate(values.plate)) errors.plate = BUS_PLATE_MESSAGE;
+  if (Object.hasOwn(values, 'chassisOptionId') && isBlank(values.chassisOptionId))
+    errors.chassisOptionId = 'Elige una opción de chasis.';
   if (isBlank(values.vin)) errors.vin = 'Escribe el número de chasis.';
   if (!isUnitNumber(values.unitNumber))
     errors.unitNumber = 'Escribe un número de unidad entero mayor que cero.';
@@ -77,6 +79,9 @@ export function buildBusData(
   accessibleSeatKeys = [],
 ) {
   return {
+    ...(values.chassisOptionId !== undefined && {
+      chassisOptionId: values.chassisOptionId,
+    }),
     plate: values.plate.trim(),
     vin: values.vin.trim(),
     unitNumber: Number(String(values.unitNumber).trim()),
@@ -88,6 +93,8 @@ export function buildBusData(
     disabledSeatKeys: [...disabledSeatKeys],
     // FLEET-07: el campo es opcional; sin asientos VIP el alta conserva su forma anterior.
     ...(vipSeatKeys.length > 0 && { vipSeatKeys: [...vipSeatKeys] }),
-    ...(accessibleSeatKeys.length > 0 && { accessibleSeatKeys: [...accessibleSeatKeys] }),
+    ...(accessibleSeatKeys.length > 0 && {
+      accessibleSeatKeys: [...accessibleSeatKeys],
+    }),
   };
 }

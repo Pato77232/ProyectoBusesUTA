@@ -1,0 +1,153 @@
+{
+  "base": "a826b61c9328c3b3a3bce731df357e490f71ec05",
+  "files": [
+    {
+      "path": "backend/scripts/migration-catalog.js",
+      "sha256": "f3a6e833970e22f65eefbc94af2c3d0a539f3cfe01ebbd621704d2c583a714ca"
+    },
+    {
+      "path": "backend/src/modules/frequencies/application/create-frequency-queries.js",
+      "sha256": "5a57abf4770b2ef828099195317242f8b2bf314229f1be2487326edfc65d371d"
+    },
+    {
+      "path": "backend/src/modules/frequencies/domain/frequency.js",
+      "sha256": "e013a5b16b8387d82e232f4d84ea995055c9102808820945a52794adffe0fcdd"
+    },
+    {
+      "path": "backend/src/modules/frequencies/domain/frequency.repository.js",
+      "sha256": "bfedf1786ac384133095766cc8f6dff72019431ca3a554180e76fe67eecfd64a"
+    },
+    {
+      "path": "backend/src/modules/frequencies/index.js",
+      "sha256": "4a619eeb64c583dbac1bc416a928c18376c7e4276e0373bb7184662cb2be48d6"
+    },
+    {
+      "path": "backend/src/modules/frequencies/infrastructure/pg-frequency.repository.js",
+      "sha256": "927e19a3736cac7abc58108b052a54deec97d2721d514e5762ba88aef8619527"
+    },
+    {
+      "path": "backend/src/modules/frequencies/interfaces/frequency-router.js",
+      "sha256": "f84303af0feb3b1dc0912509e41d77bea4de882e6e22ffaff9e788d348e4334d"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/application/services/prepare-route-programming.js",
+      "sha256": "ad4368dce920b9e1693ef940f3aefa6627263e18449960a2054e304c71665c4c"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/domain/services/renewal-programming.js",
+      "sha256": "56b4d34c7b233a7adbda353c250ac08669d0c822370d6d29c099833438588e2e"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/domain/services/validate-programming-commitments.js",
+      "sha256": "d745db063906484ca0b1de778ebb03ed031d8b1a04029bda6e27edb979165337"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/domain/services/validate-route-pattern.js",
+      "sha256": "6df079f34f4bc2ca35f58a2eed72a53ce79695f9c65362f549660b30580036fb"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/domain/value-objects/programming-edit-input.js",
+      "sha256": "a2f18ca818a3176ff33e276ae2933ce4b85d28a0a573e63f68baeffc98c791e4"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/domain/value-objects/programming-request.js",
+      "sha256": "741b01a0541deb171956e42a6298ad8236876dd8aeb74233510cb96c0dd4c7fc"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/domain/value-objects/restore-commercial-trip.js",
+      "sha256": "059ace38563ef69306f7886512ec2ce6b8fe06f042db8eb6232268eb6b774472"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/infrastructure/repositories/pg-commercial-trip-query-repository.js",
+      "sha256": "6f17ac1f8790246e63e8f86d80c18a5b0e9aafdaca74ad97328a73feb26c37dd"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/infrastructure/repositories/programming-records.js",
+      "sha256": "42ab6f520fa1da836e550dffa71bdcb804ecf41f0ef2a604de66cd9bed89a0e4"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/infrastructure/repositories/renewal-records.js",
+      "sha256": "ea94f5fbcd33ab4ac83e4b938e8398d98e74985fe26a89450377f72c822cabbe"
+    },
+    {
+      "path": "frontend/Dockerfile",
+      "sha256": "bd31a49eed66fe079565523382b1879c4de452ec5afff363f5b5ed19d8a135e7"
+    },
+    {
+      "path": "frontend/pages/frecuencias.html",
+      "sha256": "91d089fab4402cf47dd93629f49b2551eb20eb383bada9336621dccc82f174ab"
+    },
+    {
+      "path": "frontend/pages/programar-hoja.html",
+      "sha256": "71fc13ed7f87ccf046f87f5a2da9e17aa0c48544ee5f65c2bf3ccc9e39b83d7c"
+    },
+    {
+      "path": "frontend/src/frequencies/frequency-controller.js",
+      "sha256": "7555bb3504dcc099d49ed70b9f6d1bcbc3778420db754704e46bcff05dc9f63a"
+    },
+    {
+      "path": "frontend/src/frequencies/frequency-form-view.js",
+      "sha256": "373d15df4b5b5a552665cd14e2d4e7815fddd0e622f66ca3d54f7fcdac55848e"
+    },
+    {
+      "path": "frontend/src/frequencies/list-contracts.js",
+      "sha256": "a899bfa36f04498dc60980fbb76c933efccd1124b084f7ac24206420b6000737"
+    },
+    {
+      "path": "frontend/src/frequencies/list-view.js",
+      "sha256": "082fc6b0ea928aa149c08da1766b9d6c8e46c7d35dd6d6e84310d8f4594834c5"
+    },
+    {
+      "path": "frontend/src/route-sheets/editor-controller.js",
+      "sha256": "8de95a3abb3b7386c8f8f661b3a34ed1609ff643d2358ca47bfcd354f1881ad3"
+    },
+    {
+      "path": "frontend/src/route-sheets/editor-model.js",
+      "sha256": "e5a6d4c3ef4481a30c6543897541883b07753366dfec8e74b858d7d77fedf922"
+    },
+    {
+      "path": "frontend/src/route-sheets/editor-page.js",
+      "sha256": "7bda1e6aed5e29f24dea2387b2eb1bd124cfd23a0583615cb7bf5f37d79ad056"
+    },
+    {
+      "path": "frontend/src/route-sheets/editor-view.js",
+      "sha256": "ff464fae32da3e0087006de8a144ae9e14db98c33677994693314b32d21346ab"
+    },
+    {
+      "path": "frontend/src/route-sheets/rotation-calendar.js",
+      "sha256": "f7cef3abf4aa26fdbaac712edf775896f7fa15c7f6e2d2366bb699881fd1e7f9"
+    },
+    {
+      "path": "frontend/src/styles/route-sheet-editor.css",
+      "sha256": "8543a912de5a96d7732e525825be155b0bcb004ce86550c1e13c23221c5f2ec4"
+    },
+    {
+      "path": "backend/migrations/1794430000000-daily-route-rotation.js",
+      "sha256": "7355ce919590d4494de2c366a5580e92c4a8f1fa727a9432683b10872fa38d55"
+    },
+    {
+      "path": "backend/src/modules/frequencies/application/configure-frequency-schedule.js",
+      "sha256": "a0453969a0675c28ce7ffe9a505f51766b604c01f3bc34abe707b327489b9aee"
+    },
+    {
+      "path": "backend/src/modules/frequencies/domain/frequency-schedule.js",
+      "sha256": "b6d2005a44074eb4e1c4453ea065c4eb5f428d4f649c946e7d9d6f7cab660458"
+    },
+    {
+      "path": "backend/src/modules/route-sheets/domain/services/validate-daily-rotation.js",
+      "sha256": "451c05fce6aa9e26d756626438b160577ec911e3f6085614875ee3f9e317b884"
+    },
+    {
+      "path": "frontend/pages/horarios-frecuencias.html",
+      "sha256": "f9e08f7016113145e49056144d35c270e21bd6c5d4dd77d096d0018d6a5e4545"
+    },
+    {
+      "path": "frontend/src/frequencies/schedule-page.js",
+      "sha256": "2aa4e16baec2823f95055371d48f43f6bf10ad97bae946fdba414ba90372201a"
+    },
+    {
+      "path": "frontend/src/route-sheets/daily-programming.js",
+      "sha256": "f005b5f5c42c23d1f14964a90ce31b2eb0232f491f7eeebbe901dfa4fd6e8fe9"
+    }
+  ]
+}

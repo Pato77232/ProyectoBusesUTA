@@ -6,11 +6,16 @@ class SearchValidationError extends Error {
     this.code = 'SEARCH_INVALID';
   }
 }
+const MIN_PASSENGERS = 1;
+const MAX_PASSENGERS = 10;
 function invalid() {
   throw new SearchValidationError();
 }
 module.exports = (input) => {
-  if (!input || Object.keys(input).some((key) => !['origin', 'destination', 'date'].includes(key)))
+  if (
+    !input ||
+    Object.keys(input).some((key) => !['origin', 'destination', 'date', 'passengers'].includes(key))
+  )
     invalid();
   const text = (value) => {
     if (
@@ -33,5 +38,26 @@ module.exports = (input) => {
     new Date(date + 'T00:00:00Z').toISOString().slice(0, 10) !== date
   )
     invalid();
-  return Object.freeze({ origin, destination, date });
+  const passengerInput = input.passengers;
+  const passengers =
+    passengerInput === undefined
+      ? undefined
+      : typeof passengerInput === 'string'
+        ? Number(passengerInput)
+        : passengerInput;
+  if (
+    input.passengers !== undefined &&
+    ((typeof passengerInput === 'string' && String(passengers) !== passengerInput) ||
+      (typeof passengerInput !== 'string' && typeof passengerInput !== 'number') ||
+      !Number.isSafeInteger(passengers) ||
+      passengers < MIN_PASSENGERS ||
+      passengers > MAX_PASSENGERS)
+  )
+    invalid();
+  return Object.freeze({
+    origin,
+    destination,
+    date,
+    ...(passengers === undefined ? {} : { passengers }),
+  });
 };
