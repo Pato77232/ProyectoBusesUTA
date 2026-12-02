@@ -1,6 +1,7 @@
 const searchTrips = require('./application/search-trips');
 const listUpcoming = require('./application/list-upcoming');
 const getTripImage = require('./application/get-trip-image');
+const getTripBus = require('./application/get-trip-bus');
 const createRouter = require('./interfaces/search-router');
 module.exports = {
   createSearchModule: (ports) => ({
@@ -8,6 +9,7 @@ module.exports = {
       search: searchTrips(ports),
       upcoming: listUpcoming(ports),
       tripImage: getTripImage(ports),
+      tripBus: getTripBus(ports),
     }),
   }),
 };
