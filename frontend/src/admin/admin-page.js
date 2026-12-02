@@ -12,7 +12,9 @@ const list = document.querySelector("#admin-list");
 const result = document.querySelector("#admin-result");
 const login = document.querySelector("#admin-login");
 const refresh = document.querySelector("#admin-refresh");
+const cooperativeEditor = document.querySelector("#cooperative-editor");
 let denied = false;
+let cooperativeActions = {};
 
 function notice(message) {
   status.textContent = message;
@@ -61,7 +63,7 @@ function lockUncertain() {
   if (refresh) refresh.hidden = mode !== "cooperatives";
 }
 
-function showCooperatives(cooperatives, selectedId = null) {
+function showCooperatives(cooperatives, selectedId = null, actions = {}) {
   if (mode === "administrator") {
     const select = form.elements.namedItem("cooperative");
     select.replaceChildren();
@@ -69,25 +71,138 @@ function showCooperatives(cooperatives, selectedId = null) {
     prompt.value = "";
     prompt.textContent = "Selecciona una cooperativa";
     select.append(prompt);
-    for (const cooperative of cooperatives) {
+    const activeCooperatives = cooperatives.filter(
+      (cooperative) => cooperative.status === "ACTIVE",
+    );
+    for (const cooperative of activeCooperatives) {
       const option = document.createElement("option");
       option.value = cooperative.id;
       option.textContent = `${cooperative.name} · RUC ${cooperative.ruc}`;
       select.append(option);
     }
-    select.value = selectedId || "";
+    select.value = activeCooperatives.some((item) => item.id === selectedId)
+      ? selectedId
+      : "";
     return;
   }
+  cooperativeActions = actions;
   list.replaceChildren();
   for (const cooperative of cooperatives) {
     const item = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = `/pages/administrador-cooperativa.html?cooperativeId=${encodeURIComponent(cooperative.id)}`;
-    link.textContent = `${cooperative.name} · RUC ${cooperative.ruc}`;
-    item.append(link);
+    const name = document.createElement("strong");
+    name.textContent = `${cooperative.name} · RUC ${cooperative.ruc}`;
+    const state = document.createElement("span");
+    state.className = "cooperative-status";
+    state.textContent = cooperative.status === "ACTIVE" ? "Activa" : "Inactiva";
+    item.append(name, state);
+
+    const controls = document.createElement("div");
+    controls.className = "cooperative-actions";
+    if (cooperative.status === "ACTIVE") {
+      const link = document.createElement("a");
+      link.href = `/pages/administrador-cooperativa.html?cooperativeId=${encodeURIComponent(cooperative.id)}`;
+      link.textContent = "Añadir administrador";
+      controls.append(link);
+    }
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "btn btn-outline-dark btn-sm";
+    edit.dataset.action = "edit";
+    edit.dataset.cooperativeId = cooperative.id;
+    edit.textContent = "Editar";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "btn btn-outline-dark btn-sm";
+    toggle.dataset.action = "status";
+    toggle.dataset.cooperativeId = cooperative.id;
+    toggle.dataset.status =
+      cooperative.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+    toggle.textContent =
+      cooperative.status === "ACTIVE" ? "Inactivar" : "Reactivar";
+    controls.append(edit, toggle);
+    item.append(controls);
     list.append(item);
   }
+  if (!cooperatives.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "Todavía no hay cooperativas registradas.";
+    list.append(empty);
+  }
   refresh.hidden = false;
+}
+
+function showCooperativeEditor(cooperative, onSave) {
+  cooperativeEditor.replaceChildren();
+  const heading = document.createElement("h3");
+  heading.textContent = `Editar ${cooperative.name}`;
+  const form = document.createElement("form");
+  form.className = "cooperative-editor-form";
+  const fields = [
+    ["name", "Nombre", "text"],
+    ["ruc", "RUC", "text"],
+    ["email", "Correo de contacto", "email"],
+    ["phone", "Teléfono", "tel"],
+    ["address", "Dirección", "text"],
+  ];
+  for (const [name, labelText, type] of fields) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "mb-3";
+    const label = document.createElement("label");
+    label.className = "form-label";
+    label.htmlFor = `cooperative-${name}`;
+    label.textContent = labelText;
+    const input = document.createElement("input");
+    input.className = "form-control";
+    input.id = label.htmlFor;
+    input.name = name;
+    input.type = type;
+    input.value = cooperative[name] || "";
+    input.required = name === "name" || name === "ruc";
+    if (name === "ruc") {
+      input.inputMode = "numeric";
+      input.maxLength = 13;
+    }
+    wrapper.append(label, input);
+    form.append(wrapper);
+  }
+  const controls = document.createElement("div");
+  controls.className = "cooperative-actions";
+  const save = document.createElement("button");
+  save.type = "submit";
+  save.className = "btn btn-dark";
+  save.textContent = "Guardar cambios";
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "btn btn-outline-dark";
+  cancel.textContent = "Cancelar";
+  cancel.addEventListener("click", clearCooperativeEditor);
+  controls.append(save, cancel);
+  form.append(controls);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const values = Object.fromEntries(
+      fields.map(([name]) => [name, form.elements.namedItem(name).value]),
+    );
+    onSave(values);
+  });
+  cooperativeEditor.append(heading, form);
+  cooperativeEditor.hidden = false;
+  heading.tabIndex = -1;
+  heading.focus();
+}
+
+function clearCooperativeEditor() {
+  cooperativeEditor.replaceChildren();
+  cooperativeEditor.hidden = true;
+}
+
+function confirmStatusChange(cooperative, status) {
+  const message =
+    status === "INACTIVE"
+      ? `¿Inactivar ${cooperative.name}? La cooperativa y todos sus datos se conservarán. Sus viajes dejarán de mostrarse y las cuentas de administradores y oficinistas quedarán bloqueadas hasta reactivarla.`
+      : `¿Reactivar ${cooperative.name}? Sus viajes y las cuentas operativas volverán a estar disponibles.`;
+  return document.defaultView.confirm(message);
 }
 
 const value = (name) => form.elements.namedItem(name)?.value || "";
@@ -154,6 +269,9 @@ const view = {
   clearSecrets,
   lockUncertain,
   showCooperatives,
+  showCooperativeEditor,
+  clearCooperativeEditor,
+  confirmStatusChange,
   showCreated,
   showStep,
   showResult,
@@ -195,12 +313,21 @@ form.addEventListener("submit", (event) => {
   }
 });
 refresh?.addEventListener("click", () => controller.refresh?.());
-document
-  .querySelector("#admin-next")
-  ?.addEventListener("click", () => {
-    clearInvalid();
-    controller.next(cooperativeValues());
-  });
+list?.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  if (button.dataset.action === "edit")
+    cooperativeActions.edit?.(button.dataset.cooperativeId);
+  if (button.dataset.action === "status")
+    cooperativeActions.setStatus?.(
+      button.dataset.cooperativeId,
+      button.dataset.status,
+    );
+});
+document.querySelector("#admin-next")?.addEventListener("click", () => {
+  clearInvalid();
+  controller.next(cooperativeValues());
+});
 document
   .querySelector("#admin-back")
   ?.addEventListener("click", () => controller.back());
