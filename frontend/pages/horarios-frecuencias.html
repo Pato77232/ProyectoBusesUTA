@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Horarios de frecuencias · transViaje</title>
+    <link
+      rel="stylesheet"
+      href="/assets/vendor/bootstrap-5.3.8/bootstrap.min.css"
+    />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+  </head>
+  <body>
+    <main class="container py-4">
+      <h1>Horarios de frecuencias</h1>
+      <p><a href="/pages/hojas-ruta.html">Volver a hojas de ruta</a></p>
+      <p>
+        Completa una sola vez la llegada y las paradas. La hoja de ruta
+        reutilizará estos horarios. Si una hora es anterior a la previa,
+        corresponde al día siguiente; el recorrido debe durar menos de 24 horas.
+      </p>
+      <a href="/pages/crear-frecuencia.html">Registrar frecuencia</a>
+      <p id="schedule-status" role="status">Comprobando sesión…</p>
+      <form id="schedule-form">
+        <fieldset id="schedule-fields" disabled>
+          <legend>Frecuencia registrada</legend>
+          <label class="form-label" for="frequency-id">Frecuencia</label
+          ><select class="form-select mb-3" id="frequency-id" required></select>
+          <div id="schedule-times"></div>
+          <button class="btn btn-dark mt-3" type="submit">
+            Guardar horarios
+          </button>
+        </fieldset>
+      </form>
+      <p class="mt-3">
+        Después vuelve al borrador de la hoja y pulsa «Generar borrador
+        automático».
+      </p>
+    </main>
+    <script type="module" src="/src/frequencies/schedule-page.js"></script>
+  </body>
+</html>

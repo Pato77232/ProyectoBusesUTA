@@ -4,6 +4,7 @@ const { runMigration, testPool } = require('../../helpers/database');
 
 let pool;
 let cooperativeId;
+const groups = new Map();
 
 function anyRuc() {
   return randomUUID().replace(/\D/g, '').slice(0, 13).padStart(13, '7');
@@ -21,7 +22,13 @@ async function createCooperative(name = 'Cooperativa de prueba') {
     'INSERT INTO cooperatives(name, ruc) VALUES ($1, $2) RETURNING id',
     [name, anyRuc()],
   );
-  return result.rows[0].id;
+  const id = result.rows[0].id;
+  const group = await pool.query(
+    "INSERT INTO bus_groups(cooperative_id,name,category) VALUES($1,'Interprovincial','LONG_ROUTE') RETURNING id",
+    [id],
+  );
+  groups.set(id, group.rows[0].id);
+  return id;
 }
 
 async function insertFrequency(overrides = {}) {
@@ -35,8 +42,8 @@ async function insertFrequency(overrides = {}) {
     ...overrides,
   };
   return pool.query(
-    `INSERT INTO frequencies(cooperative_id, origin, destination, departure_time, ant_resolution_number, status)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    `INSERT INTO frequencies(cooperative_id, origin, destination, departure_time, ant_resolution_number, status, bus_group_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
     [
       row.cooperative_id,
       row.origin,
@@ -44,6 +51,7 @@ async function insertFrequency(overrides = {}) {
       row.departure_time,
       row.ant_resolution_number,
       row.status,
+      groups.get(row.cooperative_id) || groups.get(cooperativeId),
     ],
   );
 }
@@ -68,6 +76,7 @@ beforeAll(() => {
 });
 beforeEach(async () => {
   await clean();
+  groups.clear();
   cooperativeId = await createCooperative();
 });
 afterAll(async () => {

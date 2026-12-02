@@ -98,8 +98,16 @@ beforeEach(async () => {
   ).rows[0].id;
   for (const v of f.frequencies)
     await pool.query(
-      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
-      [v.id, f.cooperativeId, v.origin, v.destination, v.departureTime, v.antResolutionNumber],
+      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
+      [
+        v.id,
+        f.cooperativeId,
+        v.origin,
+        v.destination,
+        v.departureTime,
+        v.antResolutionNumber,
+        f.busGroupId,
+      ],
     );
   admin = new Browser(url);
   other = new Browser(url);
@@ -393,8 +401,8 @@ test('lectura conserva una única revisión aunque se confirme una edición entr
 test('PUT y GET conservan fechas nocturnas, embarques intermedios y mantenimiento', async () => {
   const frequencyId = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,'Ambato','Quito','23:00','ANT-NOCTURNA')",
-    [frequencyId, f.cooperativeId],
+    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,'Ambato','Quito','23:00','ANT-NOCTURNA',$3)",
+    [frequencyId, f.cooperativeId, f.busGroupId],
   );
   await pool.query(
     "INSERT INTO frequency_stops(frequency_id,position,place) VALUES($1,1,'Latacunga')",
@@ -452,8 +460,8 @@ test('cambio de frecuencia exige reconfigurar matriz sin alterar la tarifa anter
   const oldTariff = (await row()).tariff_draft;
   const id = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,'Ambato','Latacunga','06:00','ANT-OTRA')",
-    [id, f.cooperativeId],
+    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,'Ambato','Latacunga','06:00','ANT-OTRA',$3)",
+    [id, f.cooperativeId, f.busGroupId],
   );
   f.frequencies[0].id = id;
   const a = f.body.programming.agendas[0].activities[0];

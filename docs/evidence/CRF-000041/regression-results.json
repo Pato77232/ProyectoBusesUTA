@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-01",
+  "timezone": "America/Guayaquil",
+  "base": "101707fc5d8df321f23ff86e98594de4ab364b80",
+  "node": "v24.22.2",
+  "database": "crf41_regression_final_test",
+  "postgres": "16.13",
+  "backendCommand": "npm test",
+  "exitCode": 0,
+  "unit": {
+    "passed": 2421,
+    "total": 2421
+  },
+  "integration": {
+    "passed": 827,
+    "total": 827
+  },
+  "frontend": {
+    "passed": 586,
+    "total": 586
+  },
+  "backendLint": "passed",
+  "backendFormat": "passed",
+  "frontendLint": "passed",
+  "productionFilesChanged": false,
+  "files": [
+    {
+      "path": "backend/tests/helpers/migration-target.js",
+      "sha256": "43e57f63873168e8bcfb5fb22a1184b34c96b2440b9a0a44d93d3e25c89ee4b8"
+    },
+    {
+      "path": "backend/tests/helpers/migration-worker.js",
+      "sha256": "af8e0fd1927eecb58592b3568d4772a2b004ffd0f1566d2d0f9ff83bbb73b48b"
+    },
+    {
+      "path": "backend/tests/integration/bookings/benefit-requests.http.test.js",
+      "sha256": "56ceade10156ad26f18f4194a623ea9035f1ded9d3ed20867c4257ea61412511"
+    },
+    {
+      "path": "backend/tests/integration/bookings/commercial-purchase.test.js",
+      "sha256": "80998faec6f4d107eb0a6d69765655691aab039875465a2b949a4fc4b80822b1"
+    },
+    {
+      "path": "backend/tests/integration/bookings/counter-sales.http.test.js",
+      "sha256": "46896cd8827e08be9f002f2c2fa601a98f532e4b33d44ba6886b6e2e481774d6"
+    },
+    {
+      "path": "backend/tests/integration/bookings/pg-booking.repository.test.js",
+      "sha256": "932512be00df8b1ea8d3bcbcbe16866ff6a16dda5fdaa2168fea11e189a3dc4c"
+    },
+    {
+      "path": "backend/tests/integration/bookings/real-availability.test.js",
+      "sha256": "f4cbf24de39be691f63eb98bc92943622ca86a92c2bdfbf766bd32198d74afe6"
+    },
+    {
+      "path": "backend/tests/integration/bookings/seat-map.http.test.js",
+      "sha256": "bd092cac33bc6c2f4742ee7ec6da9de875d7a50ceafc00bfb09233bbcfedf40f"
+    },
+    {
+      "path": "backend/tests/integration/cooperative-admin.test.js",
+      "sha256": "794c3d7d6e88baeab2ee6ca53da98d2d8845cb1d58c3208881df9e1c28d828d8"
+    },
+    {
+      "path": "backend/tests/integration/database.test.js",
+      "sha256": "d9d4142520d056bf224b76fff755aae5c6075e04442a9cb440ba124666881e55"
+    },
+    {
+      "path": "backend/tests/integration/fleet/bus-group.repository.test.js",
+      "sha256": "0ce7141c8599b993242c07d3b1452b3b283bff1d749225985bbde163eee9a884"
+    },
+    {
+      "path": "backend/tests/integration/fleet/bus-photo-storage.test.js",
+      "sha256": "068a9b3d23c293a55d6e2f384f2969491a8713307b27cfe811396f6944658eb7"
+    },
+    {
+      "path": "backend/tests/integration/fleet/bus-vip-seats.test.js",
+      "sha256": "f574126d34429c76ab5ab7116936194c41be5c00cd387114741e4683bb9c9d85"
+    },
+    {
+      "path": "backend/tests/integration/fleet/bus.migration.test.js",
+      "sha256": "91e0ed5e6602b7e86b6375aa53ce8f355ee19873a861a7dc933d47c9f7b2e653"
+    },
+    {
+      "path": "backend/tests/integration/fleet/route-sheet-buses.test.js",
+      "sha256": "c3a07c921e74fe3553ab6e1b531e477f0c8570dc816cf6f10dba276d86d5fc24"
+    },
+    {
+      "path": "backend/tests/integration/fleet/seat-types-develop-upgrade.test.js",
+      "sha256": "0908ed96845517863aefa8fb77c597b308413efbff07d195b407a2370f8f61ef"
+    },
+    {
+      "path": "backend/tests/integration/fleet/seat-types.test.js",
+      "sha256": "6589eb242226ce70474135f18f5517775ee4f8cd4021b152d23237b6a48c50fe"
+    },
+    {
+      "path": "backend/tests/integration/frequencies/guarded-deactivation.test.js",
+      "sha256": "ccbd470f39242d86497de3d161ff31d5ecdaef6c3e22b323b5486e4f8c10f443"
+    },
+    {
+      "path": "backend/tests/integration/frequencies/http.test.js",
+      "sha256": "f27dffcb6391b5e6fab500746de3f422b5c94851195388e8c942415abf5c8099"
+    },
+    {
+      "path": "backend/tests/integration/frequencies/migration.test.js",
+      "sha256": "d00d231ccb53b21a4d94390ef4c555809f0be44116d0fb8fcb18dac8603662be"
+    },
+    {
+      "path": "backend/tests/integration/frequencies/pg-frequency.repository.test.js",
+      "sha256": "54e1b7236ad099f24f7046f3be52b4b05a519f3a8dce1b7bee3c9e8ec9015158"
+    },
+    {
+      "path": "backend/tests/integration/migration-catalog.test.js",
+      "sha256": "a6d7e167a3b5431dacfa7e27be186b307b6e6a9e2075a59c3b276eccbea0758b"
+    },
+    {
+      "path": "backend/tests/integration/password-reset-worker.test.js",
+      "sha256": "f6b50c9b22e490dc6d1e7f298cc544238f6960f0add8ee47e228a04a96149443"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/commercial-trips.test.js",
+      "sha256": "3600907a196ca23392701033d17401c822eb8f954f9ae42be5efd2a42bb60cb3"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/editor-query.test.js",
+      "sha256": "d0b0be7e40a7485d895a50890fe2a351651d4bbe1908b224c8dda5ee43ec7883"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/frozen-route-sheet-tariff.test.js",
+      "sha256": "5ba1ced637557346802bbafd7420c6d839d5d7ab4ea3fe8a5f015ef5624fbea8"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/modification-audit-server.test.js",
+      "sha256": "e640af8393cfc806c0c580b15fb45077ab9fb629fd7db1bfdad077e6b02fa19b"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/occupancy-server.test.js",
+      "sha256": "6fb55cd1ccfd1907c2dd9a9236e5668e58c4ee8a3a38a7418f4267ded79431a6"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/renewals.test.js",
+      "sha256": "8db81d9ad4429e3a3a5bf33739d44482769ffcc9b85f985e6c37cbfa680ce2a0"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/route-sheet-modification-logs.http.test.js",
+      "sha256": "97543d31cdaa4c32c5e61d6f68a2dc0b9a2474a86278b00ae3991f52451155c4"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/route-sheet-programming.http.test.js",
+      "sha256": "f2ab7a7349a8c6b4cdfbf3f8e3c1033725db1b16775b874933a9a3ea77322dd1"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/route-sheet-programming.test.js",
+      "sha256": "6c3c350ab2b04a32b38cda33a1fd23780be926f58d3b076b25647fec51777f75"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/route-sheet-routes.test.js",
+      "sha256": "89632a891ad7c678e94f9271065a44b5a38138d09f775eaff153269231566df4"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/route-sheet-tariff.test.js",
+      "sha256": "d0d855a134ad25a9803a81d2fa0d465c6c01398f39d7d40ea9d776a4ab7af6e8"
+    },
+    {
+      "path": "backend/tests/integration/route-sheets/trip-queries.test.js",
+      "sha256": "ca1eaefa71814fc559b3e9b833c6ccd6abc44f0868ee76213109a0efcbc97c2e"
+    },
+    {
+      "path": "backend/tests/integration/user-cooperative-integrity.test.js",
+      "sha256": "edaa5245aa94926ba0b2d61129b6f0bb223985fb31eabb22ab517fc307032e7c"
+    },
+    {
+      "path": "backend/tests/unit/server.test.js",
+      "sha256": "28752ee8fe86bf7b0b129cc5e4124c83da7d7878d7d7f4959aa35b594e59a17c"
+    }
+  ]
+}

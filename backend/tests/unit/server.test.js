@@ -113,6 +113,7 @@ describe('server startup', () => {
       pool,
       auth,
       commitmentQueries: createFrequencyCommitmentQueries.mock.results[0].value,
+      busGroupQueries: fleet.busGroupQueries,
     });
     expect(createRouteSheetsModule).toHaveBeenCalledWith({
       pool,

@@ -85,8 +85,8 @@ beforeEach(async () => {
   );
   frequencyId = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,'Ambato','Quito','07:00','ANT-QA-AUDITORIA')",
-    [frequencyId, owner.cooperativeId],
+    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,'Ambato','Quito','07:00','ANT-QA-AUDITORIA',$3)",
+    [frequencyId, owner.cooperativeId, owner.busGroupId],
   );
   for (const [email, cooperativeId] of [
     ['audit-owner@example.ec', owner.cooperativeId],
