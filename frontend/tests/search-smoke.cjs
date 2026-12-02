@@ -11,6 +11,7 @@ const output = process.env.QA_OUTPUT_DIR || path.join(os.tmpdir(), 'transviaje-s
 const tripId = 'aaaaaaaa-0000-4000-8000-000000000001';
 let fail = false;
 const methods = [];
+const passengerQueries = [];
 const mime = {
   '.js': 'application/javascript',
   '.html': 'text/html',
@@ -23,6 +24,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   if (url.pathname === '/api/v1/trips') {
     methods.push(req.method);
+    passengerQueries.push(url.searchParams.get('passengers'));
     res.writeHead(fail ? 503 : 200, { 'Content-Type': 'application/json' });
     res.end(
       JSON.stringify(
@@ -81,13 +83,26 @@ async function main() {
         deviceScaleFactor: 1,
         mobile: false,
       });
-      await browser.send('Page.navigate', { url: origin + '/pages/buscar-viajes.html' });
+      await browser.send('Page.navigate', { url: origin + '/' });
       await wait(
         browser,
-        'document.querySelector("#search-form") && document.readyState === "complete"',
+        'document.querySelector("#home-origin") && document.readyState === "complete"',
       );
+      await wait(browser, 'document.querySelector("#home-date").value !== ""');
+      const homeDate = await browser.evaluate(
+        '({date:document.querySelector("#home-date").value,min:document.querySelector("#home-date").min,maxPassengers:document.querySelector("#home-passengers").max})',
+      );
+      assert.match(homeDate.date, /^\d{4}-\d{2}-\d{2}$/);
+      assert.equal(homeDate.date, homeDate.min);
+      assert.equal(homeDate.maxPassengers, '10');
       await browser.evaluate(
-        `document.querySelector('#origin').value='Salcedo';document.querySelector('#destination').value='Latacunga';document.querySelector('#date').value='2030-01-01';document.querySelector('#search-form').requestSubmit()`,
+        `document.querySelector('#home-origin').value='Salcedo';document.querySelector('#home-destination').value='Latacunga';document.querySelector('#home-date').value='2030-01-01';document.querySelector('#home-passengers').value='5';document.querySelector('.hero form').requestSubmit()`,
+      );
+      await wait(browser, 'document.querySelector("#search-form")');
+      await wait(browser, 'document.querySelector("#search-status").dataset.mode === "ready"');
+      assert.equal(await browser.evaluate('document.querySelector("#passengers").value'), '5');
+      await browser.evaluate(
+        `document.querySelector('#origin').value='Salcedo';document.querySelector('#destination').value='Latacunga';document.querySelector('#date').value='2030-01-01';document.querySelector('#passengers').value='5';document.querySelector('#search-form').requestSubmit()`,
       );
       await wait(browser, 'document.querySelector("#search-status").dataset.mode === "ready"');
       const result = await browser.evaluate(
@@ -116,6 +131,7 @@ async function main() {
       0,
     );
     assert.ok(methods.every((method) => method === 'GET'));
+    assert.ok(passengerQueries.includes('5'));
     process.stdout.write(
       'Búsqueda: enlaces por tramo, DOM seguro, móvil y fallo sin resultados antiguos aprobados.\n',
     );

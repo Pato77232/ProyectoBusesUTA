@@ -2,6 +2,7 @@ import { createApiClient } from "../api/api-client.js";
 import { clearFieldErrors, showFieldError } from "../forms/field-errors.js";
 import { createAccountController } from "./account-controller.js";
 import { createCooperativesController } from "./cooperatives-controller.js";
+import { canExportCooperatives } from "./admin-core.js";
 
 const mode = document.body.dataset.adminMode;
 const form = document.querySelector("#admin-form");
@@ -13,6 +14,7 @@ const result = document.querySelector("#admin-result");
 const login = document.querySelector("#admin-login");
 const refresh = document.querySelector("#admin-refresh");
 const cooperativeEditor = document.querySelector("#cooperative-editor");
+const exportLink = document.querySelector("#admin-export");
 let denied = false;
 let cooperativeActions = {};
 
@@ -26,6 +28,7 @@ function deny(message) {
   form.hidden = true;
   fields.disabled = true;
   login.hidden = false;
+  if (exportLink) exportLink.hidden = true;
   notice(message);
 }
 
@@ -36,6 +39,7 @@ function showAccess(user) {
       : `Sesión: ${user.email}`;
   form.hidden = false;
   login.hidden = true;
+  if (exportLink) exportLink.hidden = !canExportCooperatives(mode, user);
 }
 
 function setBusy(busy) {

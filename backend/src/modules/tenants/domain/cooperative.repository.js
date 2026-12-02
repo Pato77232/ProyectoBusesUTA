@@ -27,5 +27,9 @@ class CooperativeRepository {
   async setStatus() {
     throw new Error('CooperativeRepository.setStatus debe implementarse.');
   }
+
+  async listForExport() {
+    throw new Error('CooperativeRepository.listForExport debe implementarse.');
+  }
 }
 module.exports = CooperativeRepository;

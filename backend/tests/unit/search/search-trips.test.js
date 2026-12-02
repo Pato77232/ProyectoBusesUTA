@@ -78,3 +78,45 @@ test('falta de fuente no es ausencia de viajes', async () => {
     message: expect.not.stringContaining('SQL'),
   });
 });
+
+test('para cinco pasajeros solo conserva viajes con cinco asientos disponibles', async () => {
+  const secondTrip = {
+    ...trip,
+    tripId: 'bbbbbbbb-0000-4000-8000-000000000002',
+    passengers: undefined,
+  };
+  const countAvailableSeats = jest.fn().mockResolvedValueOnce(4).mockResolvedValueOnce(5);
+  const result = await searchTrips({
+    tripSearch: {
+      find: jest.fn().mockResolvedValue({ trips: [trip, secondTrip], truncated: false }),
+    },
+    cooperativeQueries: {
+      findByIds: jest
+        .fn()
+        .mockResolvedValue([{ id: cooperativeId, name: 'Cooperativa QA', status: 'ACTIVE' }]),
+    },
+    countAvailableSeats,
+  })({ ...query, passengers: '5' });
+
+  expect(result.trips.map(({ tripId }) => tripId)).toEqual([secondTrip.tripId]);
+  expect(countAvailableSeats).toHaveBeenNthCalledWith(1, {
+    tripId: trip.tripId,
+    fromPosition: trip.fromPosition,
+    toPosition: trip.toPosition,
+  });
+  expect(countAvailableSeats).toHaveBeenNthCalledWith(2, {
+    tripId: secondTrip.tripId,
+    fromPosition: secondTrip.fromPosition,
+    toPosition: secondTrip.toPosition,
+  });
+});
+
+test('un error al consultar disponibilidad no se presenta como búsqueda vacía', async () => {
+  await expect(
+    searchTrips({
+      tripSearch: { find: jest.fn().mockResolvedValue({ trips: [trip], truncated: false }) },
+      cooperativeQueries: { findByIds: jest.fn() },
+      countAvailableSeats: jest.fn().mockRejectedValue(new Error('private booking data')),
+    })({ ...query, passengers: 2 }),
+  ).rejects.toMatchObject({ code: 'SEARCH_UNAVAILABLE', httpStatus: 503 });
+});

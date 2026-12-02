@@ -46,6 +46,10 @@ export async function fetchCooperatives(client) {
   return result.cooperatives;
 }
 
+export function canExportCooperatives(mode, user) {
+  return mode === "cooperatives" && user?.role === "SYSTEM_ADMIN";
+}
+
 export function validateAccount({ email, password, confirmation }) {
   const normalizedEmail = typeof email === "string" ? email.trim() : "";
   if (normalizedEmail.length > 254 || !EMAIL_PATTERN.test(normalizedEmail)) {
