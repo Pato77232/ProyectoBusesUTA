@@ -1,5 +1,6 @@
 import { createApiClient } from '../api/api-client.js';
 import { createSearchController } from './search-controller.js';
+import { cooperativeIdentity } from './cooperative-identity.js';
 import { createUpcomingController, ecuadorDate, groupByDay, stopsText } from './upcoming.js';
 const form = document.querySelector('#search-form'),
   status = document.querySelector('#search-status'),
@@ -19,10 +20,11 @@ const node = (tag, text) => {
 function tripCard(trip) {
   const card = node('article', '');
   card.className = 'form-card';
-  const stops = Number.isSafeInteger(trip.stopCount) ? ` · ${stopsText(trip.stopCount)}` : '';
+  const stops = Number.isSafeInteger(trip.stopCount) ? stopsText(trip.stopCount) : '';
   card.append(
     node('h3', `${trip.origin} → ${trip.destination}`),
-    node('p', trip.cooperativeName + stops),
+    // CRF-000062: foto del bus o logo junto al nombre de la cooperativa.
+    cooperativeIdentity(trip, stops),
     node(
       'p',
       `Embarque: ${time.format(new Date(trip.boardingAt))} · Llegada: ${time.format(new Date(trip.arrivalAt))}`,
