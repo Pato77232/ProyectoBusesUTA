@@ -1,0 +1,11 @@
+{
+  "result": "passed",
+  "checks": [
+    "Boletería: leyenda con VIP Plus (tarifa VIP) y Normal, franja del color del tipo en los asientos VIP, nombre del tipo en el asiento y su etiqueta accesible, categoría del asiento elegido en el resumen y en el pasajero, sin desplazamiento a 375 px",
+    "Venta en línea: leyenda con VIP Plus (tarifa VIP), franja del color del tipo en los asientos VIP, categoría del asiento elegido en el resumen y en el pasajero, sin desplazamiento a 375 px"
+  ],
+  "limits": [
+    "Selección y presentación del mapa; la venta y el cobro completos los cubren las suites existentes",
+    "Sin lector de pantalla ni otros navegadores"
+  ]
+}

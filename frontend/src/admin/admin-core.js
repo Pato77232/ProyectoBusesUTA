@@ -36,6 +36,7 @@ export async function fetchCooperatives(client) {
       !cooperative.name.trim() ||
       typeof cooperative.ruc !== "string" ||
       !/^\d{13}$/u.test(cooperative.ruc) ||
+      !["ACTIVE", "INACTIVE"].includes(cooperative.status) ||
       ids.has(cooperative.id)
     ) {
       throw new Error("Catálogo inválido.");
@@ -89,6 +90,12 @@ export function accountError(error) {
     return {
       message:
         "No se pudo crear la cuenta: el correo o el cargo ya están ocupados.",
+    };
+  }
+  if (error?.code === "COOPERATIVE_INACTIVE") {
+    return {
+      message:
+        "La cooperativa está inactiva. Reactívala antes de crear cuentas.",
     };
   }
   if (error?.status === 400)

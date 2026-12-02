@@ -6,6 +6,12 @@ import { createBookingsApi, readTripContext } from "./api.js";
 import { createAttemptStore, createBookingFlow } from "./flow.js";
 import { combineSeatMap, groupByDeck, seatName } from "./seat-map.js";
 import { bookingOutcome } from "./booking-outcome.js";
+import {
+  paintSeatCategory,
+  renderCategoryLegend,
+  selectionSummary,
+  seatWithCategory,
+} from "./seat-categories.js";
 import { cedulaProblem } from "./cedula.js";
 import {
   isUploadedProof,
@@ -21,6 +27,11 @@ import {
   passengerInputId,
   todayIso,
 } from "./passenger-fields.js";
+import {
+  passengerFromProfile,
+  requireCompleteProfile,
+  seatWithIdentification,
+} from "../auth/customer-profile.js";
 
 const element = (id) => document.getElementById(id);
 const api = createBookingsApi(window.fetch.bind(window));
@@ -99,6 +110,30 @@ async function benefitAction(refresh = false) {
 
 let loginRequired = false;
 let hasCustomerSession = false;
+// CRF-000023: datos de la cuenta del cliente para «Usar mis datos».
+let account = null;
+let accountCheck = null;
+function forgetAccount() {
+  account = null;
+  accountCheck = null;
+}
+// D4: con la sesión de cliente confirmada, un perfil incompleto se completa antes de seguir.
+function ensureAccount() {
+  if (account || accountCheck) return accountCheck;
+  accountCheck = requireCompleteProfile({
+    client: { request: () => api.profile() },
+    location: window.location,
+    next: window.location.pathname + window.location.search,
+  })
+    .then((result) => {
+      account = result;
+      if (result) renderPassengers();
+    })
+    .catch(() => {
+      accountCheck = null;
+    });
+  return accountCheck;
+}
 const context = readTripContext(window.location.search);
 const reservationReturn =
   "/pages/reservas.html" + (context ? "?" + new URLSearchParams(context) : "");
@@ -173,6 +208,7 @@ function forgetPrivateView() {
 }
 function handleSessionFailure(error) {
   if (!flow || !["UNAUTHENTICATED", "FORBIDDEN"].includes(error.code)) return;
+  forgetAccount();
   loginRequired = true;
   hasCustomerSession = false;
   forgetPrivateView();
@@ -222,7 +258,8 @@ function message(error) {
 }
 function seatTitle(seatId) {
   const seat = seats.find((candidate) => candidate.seatId === seatId);
-  return seat ? seatName(seat) : "Asiento elegido";
+  // CRF-000022: el pasajero ve la categoría del asiento que eligió.
+  return seat ? seatWithCategory(seat) : "Asiento elegido";
 }
 function seatButton(seat) {
   const chosen = selected.has(seat.seatId);
@@ -257,6 +294,7 @@ function seatButton(seat) {
       button.getAttribute("aria-label") + ", tipo " + type.name,
     );
   }
+  paintSeatCategory(button, seat);
   return button;
 }
 function renderSeats() {
@@ -295,10 +333,9 @@ function renderSeats() {
     section.append(grid);
     list.append(section);
   }
-  element("selection-count").textContent = selected.size
-    ? selected.size +
-      (selected.size === 1 ? " asiento elegido." : " asientos elegidos.")
-    : "Aún no has elegido un asiento.";
+  // CRF-000022: leyenda de categorías del viaje y categoría de cada asiento elegido.
+  renderCategoryLegend(element("seat-category-legend"), seats);
+  element("selection-count").textContent = selectionSummary(seats, selected);
 }
 function renderPassengers() {
   const container = element("passenger-fields");
@@ -318,6 +355,23 @@ function renderPassengers() {
     const draft = drafts.get(seatId);
     const fieldset = node("fieldset", undefined, "booking-passenger");
     fieldset.append(node("legend", seatTitle(seatId)));
+    // CRF-000023: cada asiento ofrece copiar los datos de la cuenta; siguen editables.
+    const useMine = node(
+      "button",
+      "Usar mis datos",
+      "btn btn-outline-dark btn-sm mb-2",
+    );
+    Object.assign(useMine, {
+      id: "passenger-" + index + "-use-profile",
+      type: "button",
+      disabled: !account,
+    });
+    useMine.dataset.useProfile = seatId;
+    useMine.setAttribute(
+      "aria-label",
+      "Usar mis datos en el " + seatTitle(seatId),
+    );
+    fieldset.append(useMine);
     const grid = node("div", undefined, "booking-field-grid");
     for (const [field, label, type] of [
       ["fullName", "Nombre completo", "text"],
@@ -597,6 +651,7 @@ async function loadSeats() {
     const map = await api.seatMap(context);
     loginRequired = false;
     hasCustomerSession = true;
+    ensureAccount();
     element("booking-login").open = false;
     seats = combineSeatMap(map, result.seats);
     for (const seatId of selected) {
@@ -670,6 +725,38 @@ element("seat-list").addEventListener("click", (event) => {
     .forEach((next) => {
       if (next.dataset.seatId === seatId) next.focus();
     });
+});
+element("passenger-form").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-use-profile]");
+  if (!button || button.disabled || !account || flow.state.locked) return;
+  const seatId = button.dataset.useProfile;
+  if (!drafts.has(seatId)) return;
+  const other = seatWithIdentification(
+    drafts,
+    account.profile.identificationNumber,
+    seatId,
+  );
+  if (other) {
+    notice(
+      "Tus datos ya están en el " +
+        seatTitle(other) +
+        ". Cada pasajero necesita su propia cédula.",
+      "error",
+      true,
+    );
+    return;
+  }
+  drafts.set(seatId, passengerFromProfile(drafts.get(seatId), account));
+  invalidate();
+  renderPassengers();
+  sync();
+  notice(
+    "Llenamos el " +
+      seatTitle(seatId) +
+      " con tus datos. Puedes editarlos antes de continuar.",
+    "success",
+  );
+  element(button.id.replace("-use-profile", "-fullName"))?.focus();
 });
 element("passenger-form").addEventListener("input", (event) => {
   const { seatId, field } = event.target.dataset;
@@ -810,6 +897,7 @@ element("login-form").addEventListener("submit", async (event) => {
   };
   element("login-password").value = "";
   forgetPrivateView();
+  forgetAccount();
   loginRequired = true;
   hasCustomerSession = false;
   notice("Verificando tu acceso de cliente…");
@@ -821,6 +909,7 @@ element("login-form").addEventListener("submit", async (event) => {
     hasCustomerSession = true;
     element("booking-login").open = false;
     sync();
+    await ensureAccount();
     await resumeAfterAccess();
   } catch (error) {
     handleSessionFailure(error);

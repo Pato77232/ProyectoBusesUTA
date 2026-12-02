@@ -1,0 +1,16 @@
+{
+  "result": "passed",
+  "checks": [
+    "Cuenta de cliente anterior a C-23: al iniciar sesión se le obliga a completar cédula, nombre y fecha de nacimiento (sin «Continuar»), se rechaza un menor de edad y al guardar vuelve a la reserva que pedía",
+    "Venta en línea: «Usar mis datos» llena nombre, cédula y fecha de nacimiento del pasajero con el perfil de la cuenta y los deja editables",
+    "Registro: pide nombre, cédula y fecha de nacimiento; una cédula ya registrada no crea la cuenta; tras iniciar sesión ofrece el paso 2 de facturación (omisible), marca la facturación incompleta, «Usar mis datos personales» copia cédula y nombre y guarda los cinco datos"
+  ],
+  "widths": [
+    1280,
+    375
+  ],
+  "limits": [
+    "El pago y la emisión de boletos los cubren las suites existentes",
+    "Sin lector de pantalla ni otros navegadores"
+  ]
+}

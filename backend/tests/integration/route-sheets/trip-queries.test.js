@@ -393,6 +393,12 @@ test('búsqueda nocturna usa la fecha local de cada embarque y su tarifa explíc
       }),
     ],
   });
+  await pool.query("UPDATE cooperatives SET status='INACTIVE' WHERE id=$1", [owner.cooperativeId]);
+  expect(await search('2030-01-01', 'Ambato')).toEqual(empty);
+  await pool.query("UPDATE cooperatives SET status='ACTIVE' WHERE id=$1", [owner.cooperativeId]);
+  expect(await search('2030-01-01', 'Ambato')).toMatchObject({
+    trips: [expect.objectContaining({ tripId })],
+  });
   expect(await Promise.all(TABLES.map(count))).toEqual(before);
   await pool.query("UPDATE frequencies SET status='INACTIVE' WHERE id=$1", [frequencyId]);
   expect(await search('2030-01-02')).toEqual(empty);
@@ -515,6 +521,10 @@ test('SEARCH-02: próximas salidas listan el recorrido completo por fecha y coop
   expect((await upcoming()).body.trips).toEqual([]);
   expect((await upcoming('?date=2030-02-30')).status).toBe(400);
   expect((await upcoming('?origin=Ambato')).status).toBe(400);
+  await pool.query("UPDATE cooperatives SET status='INACTIVE' WHERE id=$1", [owner.cooperativeId]);
+  expect((await upcoming('?date=2030-01-01')).body.trips).toEqual([]);
+  await pool.query("UPDATE cooperatives SET status='ACTIVE' WHERE id=$1", [owner.cooperativeId]);
+  expect((await upcoming('?date=2030-01-01')).body.trips).toHaveLength(1);
   await pool.query("UPDATE frequencies SET status='INACTIVE' WHERE id=$1", [frequencyId]);
   expect((await upcoming('?date=2030-01-01')).body.trips).toEqual([]);
 });

@@ -5,6 +5,10 @@ import {
   readReservationReturn,
   takeRegistrationEmail,
 } from "./registration-navigation.js";
+import { PROFILE_PATH, profilePagePath } from "./customer-profile.js";
+import { takeBillingStep } from "./billing-step.js";
+
+const client = createApiClient();
 
 let registeredEmail = null;
 try {
@@ -17,9 +21,32 @@ if (registeredEmail)
 const next = readReservationReturn(document.defaultView.location.search);
 
 const controller = createLoginController({
-  client: createApiClient(),
+  client,
   view: createLoginView(document),
-  onAuthenticated(user, { afterLogin = false } = {}) {
+  async onAuthenticated(user, { afterLogin = false } = {}) {
+    // CRF-000023 (D4): un cliente completa su perfil antes de seguir; tras registrarse
+    // se le ofrece el paso 2 (facturación).
+    if (user?.role === "CUSTOMER") {
+      const destination = next ?? loginDestination(user.role)?.href;
+      let complete = true;
+      try {
+        complete = (await client.request(PROFILE_PATH))?.complete === true;
+      } catch {
+        // Si no se puede comprobar, la venta y Mi cuenta lo vuelven a comprobar.
+      }
+      if (!complete) {
+        document.defaultView.location.assign(
+          profilePagePath({ next: destination, required: true }),
+        );
+        return;
+      }
+      if (takeBillingStep(document.defaultView.sessionStorage)) {
+        document.defaultView.location.assign(
+          profilePagePath({ next: destination, billing: true }),
+        );
+        return;
+      }
+    }
     if (next) {
       document.defaultView.location.assign(next);
       return;

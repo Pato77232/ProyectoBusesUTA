@@ -15,7 +15,9 @@ const cooperative = {
   id: cooperativeId,
   name: "Cooperativa UTA",
   ruc: "1791000013001",
+  status: "ACTIVE",
 };
+const inactiveCooperative = { ...cooperative, id: otherId, status: "INACTIVE" };
 const password = "contraseña segura de prueba";
 const credentials = {
   email: "nuevo@example.ec",
@@ -44,9 +46,15 @@ function view() {
     "showCreated",
     "showStep",
     "clearResult",
+    "showCooperativeEditor",
+    "clearCooperativeEditor",
   ]) {
     result[method] = (...args) => calls.push([method, ...args]);
   }
+  result.confirmStatusChange = (...args) => {
+    calls.push(["confirmStatusChange", ...args]);
+    return true;
+  };
   return result;
 }
 
@@ -100,6 +108,112 @@ test("SYSTEM_ADMIN selecciona cooperativa existente y envía solo credenciales a
   ]);
   assert(rendered.calls.some(([method]) => method === "showResult"));
   assert(rendered.calls.some(([method]) => method === "clearSecrets"));
+});
+
+test("SYSTEM_ADMIN solo ofrece cooperativas activas para asignar administradores", async () => {
+  const rendered = view();
+  const controller = createAccountController({
+    client: {
+      request: async (path) =>
+        path.endsWith("/me")
+          ? { user: { email: "global@example.ec", role: "SYSTEM_ADMIN" } }
+          : { cooperatives: [cooperative, inactiveCooperative] },
+    },
+    view: rendered,
+    kind: "administrator",
+  });
+  await controller.start();
+  assert.deepEqual(
+    rendered.calls.find(([method]) => method === "showCooperatives")[1],
+    [cooperative],
+  );
+  await controller.submit({ cooperativeId: otherId, ...credentials });
+  assert(
+    rendered.calls.some(
+      ([method, field]) => method === "invalid" && field === "cooperative",
+    ),
+  );
+});
+
+test("la administración edita ficha y cambia estado con confirmación", async () => {
+  const calls = [];
+  let active = true;
+  const client = {
+    request: async (path, options) => {
+      calls.push([path, options]);
+      if (path.endsWith("/me"))
+        return { user: { email: "global@example.ec", role: "SYSTEM_ADMIN" } };
+      if (path === "/api/v1/cooperatives" && !options)
+        return {
+          cooperatives: [
+            { ...cooperative, status: active ? "ACTIVE" : "INACTIVE" },
+          ],
+        };
+      if (path === `/api/v1/cooperatives/${cooperativeId}` && !options)
+        return {
+          cooperative: { ...cooperative, email: "contacto@example.ec" },
+        };
+      if (
+        path === `/api/v1/cooperatives/${cooperativeId}` &&
+        options?.method === "PATCH"
+      )
+        return { cooperative: { ...cooperative, ...options.data } };
+      if (path.endsWith("/status") && options?.method === "PATCH") {
+        active = options.data.status === "ACTIVE";
+        return {
+          cooperative: { id: cooperativeId, status: options.data.status },
+        };
+      }
+      throw new Error(`Ruta inesperada: ${path}`);
+    },
+  };
+  const rendered = view();
+  const controller = createCooperativesController({ client, view: rendered });
+  await controller.start();
+  let actions = rendered.calls.find(
+    ([method]) => method === "showCooperatives",
+  )[3];
+  await actions.edit(cooperativeId);
+  const editor = rendered.calls.find(
+    ([method]) => method === "showCooperativeEditor",
+  );
+  await editor[2]({ name: "Cooperativa UTA editada" });
+  assert(
+    calls.some(
+      ([path, options]) =>
+        path === `/api/v1/cooperatives/${cooperativeId}` &&
+        options?.method === "PATCH",
+    ),
+  );
+  assert(
+    rendered.calls.some(([method]) => method === "clearCooperativeEditor"),
+  );
+
+  actions = rendered.calls
+    .filter(([method]) => method === "showCooperatives")
+    .at(-1)[3];
+  await actions.setStatus(cooperativeId, "INACTIVE");
+  assert(
+    rendered.calls.some(
+      ([method, item, status]) =>
+        method === "confirmStatusChange" &&
+        item.id === cooperativeId &&
+        status === "INACTIVE",
+    ),
+  );
+  assert(
+    calls.some(
+      ([path, options]) =>
+        path.endsWith("/status") && options?.data?.status === "INACTIVE",
+    ),
+  );
+  assert(
+    rendered.calls.some(
+      ([method, message]) =>
+        method === "notice" &&
+        message.includes("datos; sus viajes ya no se muestran"),
+    ),
+  );
 });
 
 test("administrador no usa un ID manipulado que no conste en el catálogo", async () => {
@@ -266,7 +380,10 @@ test("cooperativa usa catálogo protegido y no repite alta con resultado inciert
         if (fail) throw new Error("network");
         return {
           cooperative: { ...cooperative },
-          admin: { email: "principal@example.ec", cooperative_id: cooperativeId },
+          admin: {
+            email: "principal@example.ec",
+            cooperative_id: cooperativeId,
+          },
         };
       }
       return { cooperatives: [cooperative] };
@@ -351,6 +468,32 @@ test("validación de cuenta comprueba correo, longitud y confirmación", () => {
     "confirmation",
   );
   assert.equal(validateAccount(credentials), null);
+});
+
+test("el alta explica cuando la cooperativa quedó inactiva", async () => {
+  const rendered = view();
+  const controller = createAccountController({
+    client: {
+      request: async (path) => {
+        if (path.endsWith("/me"))
+          return { user: { email: "global@example.ec", role: "SYSTEM_ADMIN" } };
+        if (path === "/api/v1/cooperatives")
+          return { cooperatives: [cooperative] };
+        throw { status: 409, code: "COOPERATIVE_INACTIVE" };
+      },
+    },
+    view: rendered,
+    kind: "administrator",
+  });
+  await controller.start();
+  await controller.submit({ cooperativeId, ...credentials });
+  assert(
+    rendered.calls.some(
+      ([method, message]) =>
+        method === "notice" &&
+        message.includes("Reactívala antes de crear cuentas"),
+    ),
+  );
 });
 
 // VALID-01 (CRF-000011): el campo que indica el servidor se marca con su mensaje.

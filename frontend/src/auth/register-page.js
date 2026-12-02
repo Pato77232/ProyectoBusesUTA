@@ -6,8 +6,12 @@ import {
   readReservationReturn,
   saveRegistrationEmail,
 } from "./registration-navigation.js";
+import { latestAdultBirthDate, localToday } from "./customer-profile.js";
+import { markBillingStep } from "./billing-step.js";
 
 const next = readReservationReturn(document.defaultView.location.search);
+document.querySelector("#register-birth-date").max =
+  latestAdultBirthDate(localToday());
 
 const controller = createRegisterController({
   client: createApiClient(),
@@ -15,6 +19,8 @@ const controller = createRegisterController({
   onRegistered(email) {
     try {
       saveRegistrationEmail(document.defaultView.sessionStorage, email);
+      // CRF-000023: tras iniciar sesión se ofrece el paso 2 (facturación).
+      markBillingStep(document.defaultView.sessionStorage);
     } catch {
       // El navegador puede bloquear sessionStorage; el login sigue disponible.
     }
@@ -25,6 +31,12 @@ const controller = createRegisterController({
 document.querySelector("form").addEventListener("submit", (event) => {
   event.preventDefault();
   controller.submit({
+    profile: {
+      fullName: document.querySelector("#register-full-name").value,
+      identificationNumber: document.querySelector("#register-identification")
+        .value,
+      birthDate: document.querySelector("#register-birth-date").value,
+    },
     email: document.querySelector("#register-email").value,
     password: document.querySelector("#register-password").value,
     confirmation: document.querySelector("#register-confirmation").value,
