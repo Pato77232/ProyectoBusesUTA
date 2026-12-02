@@ -110,6 +110,12 @@ test('persiste la frecuencia con sus paradas y precios, y la devuelve en el cont
   await expect(repository.findById(cooperativeId, created.id)).resolves.toEqual(created);
 });
 
+test('distingue cantones homónimos con la provincia', async () => {
+  const { rows } = await pool.query("SELECT code FROM place_cantons WHERE name = 'Bolívar'");
+  const names = await repository.findCantons(rows.map(({ code }) => code));
+  expect([...names.values()].sort()).toEqual(['Bolívar (Carchi)', 'Bolívar (Manabí)']);
+});
+
 test('guarda las paradas desde la posición 1 y los tramos consecutivos desde la posición 0', async () => {
   // Arrange / Act
   const created = await createFrequencyFor(cooperativeId, {

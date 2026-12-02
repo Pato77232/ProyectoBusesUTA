@@ -34,9 +34,11 @@ export function mountPlaceFields(input) {
   function render({ search, select }, rows, placeholder) {
     const previous = select.value;
     select.replaceChildren(new document.defaultView.Option(placeholder, ''));
-    for (const { code, name } of rows) {
+    for (const { code, name, route_name } of rows) {
       if (code === previous || normalize(name).includes(normalize(search.value))) {
-        select.add(new document.defaultView.Option(name, code));
+        const option = new document.defaultView.Option(name, code);
+        option.dataset.routeName = route_name ?? name;
+        select.add(option);
       }
     }
     select.value = previous;
@@ -44,7 +46,7 @@ export function mountPlaceFields(input) {
   }
 
   function updateValue() {
-    input.value = canton.select.value ? canton.select.selectedOptions[0].textContent : '';
+    input.value = canton.select.value ? canton.select.selectedOptions[0].dataset.routeName : '';
     input.dispatchEvent(new document.defaultView.Event('input'));
   }
 

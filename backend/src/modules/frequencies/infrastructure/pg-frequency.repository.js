@@ -1,4 +1,5 @@
 const FrequencyRepository = require('../domain/frequency.repository');
+const cantonColumns = require('../../places/canton-query');
 const {
   FrequencyError,
   FrequencyAlreadyExistsError,
@@ -122,10 +123,10 @@ class PgFrequencyRepository extends FrequencyRepository {
 
   async findCantons(codes) {
     const { rows } = await this.pool.query(
-      'SELECT code, name FROM place_cantons WHERE code = ANY($1::text[])',
+      `SELECT ${cantonColumns} WHERE c.code = ANY($1::text[])`,
       [codes],
     );
-    return new Map(rows.map(({ code, name }) => [code, name]));
+    return new Map(rows.map(({ code, route_name }) => [code, route_name]));
   }
 
   async create(cooperativeId, data) {
