@@ -52,6 +52,7 @@ const activeNames = Object.freeze([
   '1794420000000-link-frequencies-to-bus-groups',
   '1794430000000-bus-catalogs',
   '1794440000000-create-places',
+  '1794440000001-link-frequency-cantons',
 ]);
 const migrationsDirectory = path.join(__dirname, '../migrations');
 // node-pg-migrate ancla este patrón; preservar explícitamente su exclusión de ocultos.

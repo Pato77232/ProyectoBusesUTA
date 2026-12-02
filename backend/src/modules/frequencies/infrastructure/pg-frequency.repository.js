@@ -8,15 +8,16 @@ const {
 // `departure_time` se lee como `HH:mm` (contrato de la API) y no como el `HH:mm:ss` de PostgreSQL.
 const FREQUENCY_COLUMNS = `id, cooperative_id, bus_group_id, origin, destination,
   to_char(departure_time, 'HH24:MI') AS departure_time,
-  ant_resolution_number, status, created_at, updated_at`;
+  ant_resolution_number, status, created_at, updated_at, origin_canton_code, destination_canton_code`;
 const ROUTE_UNIQUE_CONSTRAINT = 'frequencies_cooperative_route_unique';
 const UNIQUE_VIOLATION = '23505';
 // Un id con formato inválido no puede existir: se trata como no encontrado (FREQ-01 §8).
 const INVALID_TEXT_REPRESENTATION = '22P02';
 
 const INSERT_FREQUENCY = `INSERT INTO frequencies(
-    cooperative_id, bus_group_id, origin, destination, departure_time, ant_resolution_number, status)
-  VALUES ($1, $2, $3, $4, $5, $6, $7)
+    cooperative_id, bus_group_id, origin, destination, departure_time, ant_resolution_number, status,
+    origin_canton_code, destination_canton_code)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
   RETURNING ${FREQUENCY_COLUMNS}`;
 // Las paradas se guardan desde la posición 1: las posiciones 0 y N+1 son el origen y el destino.
 const INSERT_STOPS = `INSERT INTO frequency_stops(frequency_id, position, place)
@@ -62,7 +63,9 @@ async function hydrate(executor, frequencies) {
   const ids = frequencies.map((frequency) => frequency.id);
   const stops = await stopsByFrequency(executor, ids);
   const segmentPrices = await segmentPricesByFrequency(executor, ids);
-  return frequencies.map(({ ...frequency }) => ({
+  return frequencies.map(({ origin_canton_code, destination_canton_code, ...frequency }) => ({
+    ...(origin_canton_code && { origin_canton_code }),
+    ...(destination_canton_code && { destination_canton_code }),
     ...frequency,
     stops: stops.get(frequency.id) ?? [],
     segment_prices: segmentPrices.get(frequency.id) ?? [],
@@ -117,6 +120,14 @@ class PgFrequencyRepository extends FrequencyRepository {
     );
   }
 
+  async findCantons(codes) {
+    const { rows } = await this.pool.query(
+      'SELECT code, name FROM place_cantons WHERE code = ANY($1::text[])',
+      [codes],
+    );
+    return new Map(rows.map(({ code, name }) => [code, name]));
+  }
+
   async create(cooperativeId, data) {
     const client = await this.pool.connect();
     try {
@@ -129,6 +140,8 @@ class PgFrequencyRepository extends FrequencyRepository {
         data.departure_time,
         data.ant_resolution_number,
         data.status,
+        data.origin_canton_code ?? null,
+        data.destination_canton_code ?? null,
       ]);
       const frequencyId = rows[0].id;
       if (data.stops?.length) {
