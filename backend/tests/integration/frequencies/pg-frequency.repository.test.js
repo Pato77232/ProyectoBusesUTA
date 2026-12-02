@@ -85,7 +85,11 @@ test('persiste la frecuencia con sus paradas y precios, y la devuelve en el cont
   });
 
   // Act
-  const created = await repository.create(cooperativeId, data);
+  const created = await repository.create(cooperativeId, {
+    ...data,
+    origin_canton_code: '1701',
+    destination_canton_code: '1101',
+  });
 
   // Assert
   expect(created).toMatchObject({
@@ -98,10 +102,18 @@ test('persiste la frecuencia con sus paradas y precios, y la devuelve en el cont
     stops: ['Latacunga', 'Riobamba', 'Cuenca'],
     segment_prices: [1.25, 2.5, 3.75, 5],
   });
+  expect(created.origin_canton_code).toBe('1701');
+  expect(created.destination_canton_code).toBe('1101');
   expect(created.id).toEqual(expect.any(String));
   expect(created.created_at).toBeInstanceOf(Date);
   expect(created.updated_at).toBeInstanceOf(Date);
   await expect(repository.findById(cooperativeId, created.id)).resolves.toEqual(created);
+});
+
+test('distingue cantones homónimos con la provincia', async () => {
+  const { rows } = await pool.query("SELECT code FROM place_cantons WHERE name = 'Bolívar'");
+  const names = await repository.findCantons(rows.map(({ code }) => code));
+  expect([...names.values()].sort()).toEqual(['Bolívar (Carchi)', 'Bolívar (Manabí)']);
 });
 
 test('guarda las paradas desde la posición 1 y los tramos consecutivos desde la posición 0', async () => {
