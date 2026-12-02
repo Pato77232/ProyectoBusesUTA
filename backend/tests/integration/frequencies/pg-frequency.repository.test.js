@@ -13,7 +13,6 @@ let repository;
 let cooperativeId;
 const groups = new Map();
 let anotherCooperativeId;
-const groups = new Map();
 
 function anyRuc() {
   return randomUUID().replace(/\D/g, '').slice(0, 13).padStart(13, '7');
