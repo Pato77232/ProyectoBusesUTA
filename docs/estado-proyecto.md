@@ -1085,6 +1085,12 @@ Pablo autorizó resolver conflictos, crear un commit y publicar la rama. Incorpo
 
 Incorporado develop `ea34418` sobre C-09 `e04cbfd` por solicitud de Pablo. Único conflicto: unión de entradas C-09/C-26 en este registro; ambas conservadas. Frontend lint y 540 pruebas aprobadas en Node 24.21.0. Backend y editor/guard idénticos a la versión ya probada; evidencia anterior conservada, sin nuevas ejecuciones backend/Chrome. [Reporte](evidence/CRF-000052/pr169-resolucion-2026-11-30.md). Commit y publicación de resolución en la rama de PR #169; revisión humana e integración hacia develop pendientes.
 
+## C-13 / CRF-000059 — implementación local del 1 de diciembre de 2026
+
+| Tarea | Responsable | Estado | Evidencia y límites |
+|---|---|---|---|
+| [CRF-000059](specs/CRF-000059.md), issue #135 | Shirley | Implementación local en `feature/CRF-000059-gestion-cooperativas`, desde `develop` `33faacf`; revisión humana pendiente | Baja lógica de cooperativas, edición/detalle y estado en administración; las cooperativas inactivas conservan sus datos, no ofrecen viajes públicamente y bloquean el acceso operativo. Backend lint/formato y 165 unitarias dirigidas; integración Cooperativas 27/27 y búsqueda/próximas salidas 8/8; PostgreSQL temporal validó migración y protección del down; frontend lint y 583 pruebas. La suite backend completa conserva 1 fallo de composición en `server.test.js`; integración completa no aprobada por fixtures de otras suites sin `bus_group_id` y timeouts históricos. No hubo revisión visual manual. Autenticación y Búsqueda requieren una desviación de alcance aún pendiente del CCC antes del PR. [Evidencia y límites](evidence/CRF-000059/README.md). Sin PR, push, integración ni despliegue. |
+
 ### CRF-000040 / PR #168 — resolución local con develop, 1 de diciembre de 2026
 
 Se incorporó develop `5bb77778` después de la corrección `0c6a7378`. Se conservaron las tres entradas del catálogo en orden y las entradas de ambos lados en este registro. Pasaron 562 pruebas de frontend, la comprobación del catálogo y 10 recorridos en Chrome con API y PostgreSQL aislado desde una base nueva. El validador rechaza con `MIGRATION_HISTORY_UNEXPECTED` un historial que ya tenga las migraciones de Flota 179440 y 179441 sin la 179439 de Frecuencias. Antes de aplicar el cambio en un entorno con datos se requiere confirmar su historial y acordar la transición si corresponde.
