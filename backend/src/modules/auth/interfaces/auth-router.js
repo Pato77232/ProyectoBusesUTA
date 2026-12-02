@@ -1,7 +1,7 @@
 const express = require('express');
 const { cookieOptions } = require('./cookies');
 const validateCredentials = require('./credentials');
-const { validateNewAccount } = validateCredentials;
+const { validateNewAccount, validateRegistration } = validateCredentials;
 const authErrors = require('./auth-errors');
 const AuthError = require('../domain/auth-error');
 const { z } = require('zod');
@@ -23,6 +23,7 @@ function createRouter({
   createClerk,
   requestPasswordReset,
   confirmPasswordReset,
+  customerProfiles,
 }) {
   const router = express.Router();
   router.use((req, res, next) => {
@@ -41,9 +42,16 @@ function createRouter({
     res.clearCookie('access_token', cookieOptions(req));
     res.status(204).end();
   });
-  router.post('/register', csrf.protect, validateNewAccount, async (req, res) => {
-    await register(req.credentials);
+  router.post('/register', csrf.protect, validateRegistration, async (req, res) => {
+    await register({ ...req.credentials, profile: req.profile });
     res.status(201).end();
+  });
+  // CRF-000023: perfil del cliente (datos fundamentales y facturación).
+  router.get('/profile', authenticate, authorize('CUSTOMER'), async (req, res) => {
+    res.json(await customerProfiles.read(req.auth.user));
+  });
+  router.put('/profile', authenticate, authorize('CUSTOMER'), csrf.protect, async (req, res) => {
+    res.json(await customerProfiles.save(req.auth.user, req.body));
   });
   router.post('/password-reset', csrf.protect, async (req, res) => {
     const parsed = resetRequest.safeParse(req.body);

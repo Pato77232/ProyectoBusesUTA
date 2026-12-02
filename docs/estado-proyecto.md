@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000023 / C-23 — implementación local, 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Autocompletar los datos del pasajero](specs/CRF-000023.md) | Edwin | En `feature/CRF-000023-autocompletar-datos-pasajero`, adelantada a `develop` 08bbd46; sin commit. Perfil del cliente en dos pasos (cédula, nombre y fecha de nacimiento al registrarse, 18 años o más; facturación opcional después), migración `1794520000000-customer-profiles`, `GET`/`PUT /api/v1/auth/profile`, Mi perfil, perfil obligatorio al iniciar sesión para cuentas anteriores y «Usar mis datos» en cada asiento. Backend: unitarias 2.554/2.554 e integración sin fallos nuevos frente a develop; frontend 635/635; lint limpio; recorrido en navegador aprobado a 1280 y 375 px. Corrige además el `frontend/package.json` inválido de develop. | Desviación (Autenticación y migración) autorizada; registrar actividades y desviación en el expediente, commit y PR hacia `develop`. [Evidencia](evidence/CRF-000023/). |
+
 ## CRF-000063 / C-28 — implementación local, 1 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
