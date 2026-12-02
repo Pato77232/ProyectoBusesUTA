@@ -1,0 +1,33 @@
+CRF-000068 · repetición de las dos suites que fallaron en el QA de Shirley
+Commit: 12b5f050ea6d377d02f77645def95b67ea944014 (origin/main; mismo código que 83cfca1)
+Fecha: 2026-12-01T14:27:04-05:00
+Base con una reserva REJECTED residual (estado tras la reproducción anterior)
+
+Ronda 1
+  migration-catalog: Tests:       19 passed, 19 total (65 s)
+  fleet/bus-photo-storage: Tests:       18 passed, 18 total (18 s)
+
+Ronda 2
+  migration-catalog: Tests:       19 passed, 19 total (64 s)
+  fleet/bus-photo-storage: Tests:       18 passed, 18 total (18 s)
+
+Ronda 3
+  migration-catalog: Tests:       19 passed, 19 total (64 s)
+  fleet/bus-photo-storage: Tests:       18 passed, 18 total (16 s)
+
+Duración por prueba (jest --json, límite global testTimeout = 20000 ms en jest.config.js)
+  bus-photo-storage · "prepara y promueve todos los bytes...": 13774 ms
+  migration-catalog · "actualiza las 21 migraciones... al revertir Fleet": 12778 ms
+  migration-catalog · "actualiza las 20 migraciones... revierte UUID": 11573 ms
+  migration-catalog · "down rechaza sin cambios la identidad no canónica...": 11327 ms y 9943 ms
+
+Medición aislada en Node (misma máquina):
+  expect(Buffer de 5 MB).toEqual(otro Buffer de 5 MB): 2316 ms
+  Buffer.equals con los mismos datos: 1 ms
+  Escribir y leer 5 MB en disco: 5 ms
+
+Conclusión: ambas pruebas usan entre el 50 % y el 70 % del límite de 20 s por trabajo de CPU
+(comparación de 5 MB byte a byte en Jest) o por lanzar un proceso de Node en cada paso de
+reversión. En un equipo más lento o con carga (antivirus, Docker compilando) superan los 20 s.
+El hotfix no cambia backend/ ni frontend/ (git diff 12b5f05 83cfca1 -- backend frontend vacío),
+así que es un comportamiento previo de main.

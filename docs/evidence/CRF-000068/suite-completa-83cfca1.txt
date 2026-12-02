@@ -1,0 +1,13 @@
+CRF-000068 · suite completa del backend
+Commit: 83cfca1c4a56c65348ed7a673f62befaa8f74f7a
+Fecha: 2026-12-01T14:44:39-05:00
+Base: PostgreSQL efímero recién creado (docker-compose.test.yml)
+npm run lint: código 0
+npm run format:check: código 0
+npm test: código 0
+Test Suites: 129 passed, 129 total
+Test Suites: 74 passed, 74 total
+Tests:       2237 passed, 2237 total
+Tests:       750 passed, 750 total
+Time:        356.596 s, estimated 437 s
+Time:        7.447 s, estimated 14 s
