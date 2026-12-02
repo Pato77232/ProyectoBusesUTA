@@ -13,6 +13,13 @@ function createLogin({ repository, hasher, tokens, limiter, newId }) {
         throw new AuthError('INVALID_CREDENTIALS');
       }
       assertIdentity(user);
+      if (
+        ['COOPERATIVE_ADMIN', 'CLERK'].includes(user.role) &&
+        user.cooperative_status !== 'ACTIVE'
+      ) {
+        outcome = 'failure';
+        throw new AuthError('INVALID_CREDENTIALS');
+      }
       const sid = newId();
       const issued = tokens.issue(user, sid);
       await repository.createSession({ id: sid, userId: user.id, expiresAt: issued.expiresAt });

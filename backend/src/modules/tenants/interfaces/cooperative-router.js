@@ -6,6 +6,7 @@ const ERRORS = {
   ADMIN_VALIDATION_ERROR: [400, 'Datos del administrador inválidos.'],
   FORBIDDEN: [403, 'Acceso no permitido.'],
   COOPERATIVE_ALREADY_EXISTS: [409, 'Ya existe una cooperativa con ese RUC.'],
+  COOPERATIVE_NOT_FOUND: [404, 'No se encontró la cooperativa.'],
   ADMIN_ALREADY_EXISTS: [409, 'Ya existe una cuenta con ese correo.'],
 };
 // VALID-01: mensaje específico del campo que falla, mostrado junto a él en la interfaz.
@@ -22,7 +23,15 @@ function errorBody(error) {
   const message = FIELD_MESSAGES[error.field] ?? ERRORS[error.code][1];
   return { code: error.code, message, ...(FIELD_MESSAGES[error.field] && { field: error.field }) };
 }
-function createRouter({ registerCooperative, listCooperatives, listCooperativesForExport, auth }) {
+function createRouter({
+  registerCooperative,
+  listCooperatives,
+  listCooperativesForExport,
+  getCooperative,
+  updateCooperative,
+  setCooperativeStatus,
+  auth,
+}) {
   const router = express.Router();
   router.get('/export.csv', auth.authenticate, auth.authorize('SYSTEM_ADMIN'), async (req, res) => {
     const cooperatives = await listCooperativesForExport(req.auth.user);
@@ -38,6 +47,30 @@ function createRouter({ registerCooperative, listCooperatives, listCooperativesF
     const cooperatives = await listCooperatives(req.auth.user);
     res.set('Cache-Control', 'no-store').json({ cooperatives });
   });
+  router.get('/:id', auth.authenticate, auth.authorize('SYSTEM_ADMIN'), async (req, res) => {
+    const cooperative = await getCooperative(req.params.id, req.auth.user);
+    res.set('Cache-Control', 'no-store').json({ cooperative });
+  });
+  router.patch(
+    '/:id',
+    auth.authenticate,
+    auth.authorize('SYSTEM_ADMIN'),
+    auth.csrfProtection,
+    async (req, res) => {
+      const cooperative = await updateCooperative(req.params.id, req.body, req.auth.user);
+      res.set('Cache-Control', 'no-store').json({ cooperative });
+    },
+  );
+  router.patch(
+    '/:id/status',
+    auth.authenticate,
+    auth.authorize('SYSTEM_ADMIN'),
+    auth.csrfProtection,
+    async (req, res) => {
+      const cooperative = await setCooperativeStatus(req.params.id, req.body, req.auth.user);
+      res.set('Cache-Control', 'no-store').json({ cooperative });
+    },
+  );
   // TENANTS-02: alta conjunta `{ cooperative, admin }`; ya no existe el alta aislada.
   router.post(
     '/',

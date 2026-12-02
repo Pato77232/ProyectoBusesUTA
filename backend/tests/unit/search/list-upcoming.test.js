@@ -19,7 +19,7 @@ const trip = (extra = {}) => ({
 });
 const cooperatives = {
   findByIds: jest.fn(async () => [
-    { id: cooperativeId, name: 'Cooperativa QA', email: 'privado@example.ec' },
+    { id: cooperativeId, name: 'Cooperativa QA', status: 'ACTIVE', email: 'privado@example.ec' },
   ]),
 };
 
@@ -56,6 +56,23 @@ describe('SEARCH-02: próximas salidas', () => {
     expect(result.trips[0]).toMatchObject({ cooperativeName: 'Cooperativa QA', stopCount: 1 });
     expect(JSON.stringify(result)).not.toContain('secreto');
     expect(JSON.stringify(result)).not.toContain('privado@example.ec');
+  });
+
+  test('oculta solo próximas salidas de cooperativas inactivas', async () => {
+    const inactiveId = randomUUID();
+    const activeTrip = trip();
+    const inactiveTrip = trip({ cooperativeId: inactiveId });
+    const tripSearch = {
+      findUpcoming: jest.fn(async () => ({ trips: [activeTrip, inactiveTrip], truncated: false })),
+    };
+    const cooperativeQueries = {
+      findByIds: jest.fn(async () => [
+        { id: cooperativeId, name: 'Activa', status: 'ACTIVE' },
+        { id: inactiveId, name: 'Inactiva', status: 'INACTIVE' },
+      ]),
+    };
+    const result = await listUpcoming({ tripSearch, cooperativeQueries })({});
+    expect(result.trips.map((item) => item.tripId)).toEqual([activeTrip.tripId]);
   });
 
   test.each([

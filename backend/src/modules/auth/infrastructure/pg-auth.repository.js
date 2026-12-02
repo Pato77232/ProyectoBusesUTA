@@ -5,7 +5,8 @@ class PgAuthRepository {
   }
   async findByEmail(email) {
     const { rows } = await this.pool.query(
-      'SELECT id,email,password_hash,role,cooperative_id FROM users WHERE email=$1',
+      `SELECT u.id,u.email,u.password_hash,u.role,u.cooperative_id,c.status AS cooperative_status
+       FROM users u LEFT JOIN cooperatives c ON c.id=u.cooperative_id WHERE u.email=$1`,
       [email],
     );
     return rows[0];
@@ -19,8 +20,10 @@ class PgAuthRepository {
   }
   async findSession(sid, userId) {
     const { rows } = await this.pool.query(
-      `SELECT u.id,u.email,u.role,u.cooperative_id,s.expires_at,s.revoked_at
-      FROM auth_sessions s JOIN users u ON u.id=s.user_id WHERE s.id=$1 AND s.user_id=$2`,
+      `SELECT u.id,u.email,u.role,u.cooperative_id,c.status AS cooperative_status,
+       s.expires_at,s.revoked_at
+       FROM auth_sessions s JOIN users u ON u.id=s.user_id
+       LEFT JOIN cooperatives c ON c.id=u.cooperative_id WHERE s.id=$1 AND s.user_id=$2`,
       [sid, userId],
     );
     return rows[0];
@@ -36,9 +39,11 @@ class PgAuthRepository {
     try {
       const { rows } = await executor.query(
         `INSERT INTO users(email,password_hash,role,cooperative_id)
-         VALUES($1,$2,'COOPERATIVE_ADMIN',$3) RETURNING id,email,role,cooperative_id`,
+         SELECT $1,$2,'COOPERATIVE_ADMIN',id FROM cooperatives
+         WHERE id=$3 AND status='ACTIVE' RETURNING id,email,role,cooperative_id`,
         [email, passwordHash, cooperativeId],
       );
+      if (!rows.length) await this.assertActiveCooperative(executor, cooperativeId);
       return rows[0];
     } catch (error) {
       if (error.code === '23505') throw new AuthError('ADMIN_ALREADY_EXISTS');
@@ -49,11 +54,15 @@ class PgAuthRepository {
     try {
       const { rows } = await this.pool.query(
         `INSERT INTO users(email,password_hash,role,cooperative_id)
-         VALUES($1,$2,'COOPERATIVE_ADMIN',$3) RETURNING id,email,role,cooperative_id`,
+         SELECT $1,$2,'COOPERATIVE_ADMIN',id FROM cooperatives
+         WHERE id=$3 AND status='ACTIVE' RETURNING id,email,role,cooperative_id`,
         [email, passwordHash, cooperativeId],
       );
+      if (!rows.length) await this.assertActiveCooperative(this.pool, cooperativeId);
       return rows[0];
     } catch (error) {
+      if (error.code === 'COOPERATIVE_INACTIVE' || error.code === 'COOPERATIVE_NOT_FOUND')
+        throw new AuthError(error.code);
       if (error.code === '23505') throw new AuthError('REGISTRATION_CONFLICT');
       if (error.code === '23503' && error.constraint === 'users_cooperative_id_fk')
         throw new AuthError('COOPERATIVE_NOT_FOUND');
@@ -64,16 +73,29 @@ class PgAuthRepository {
     try {
       const { rows } = await this.pool.query(
         `INSERT INTO users(email,password_hash,role,cooperative_id)
-         VALUES($1,$2,'CLERK',$3) RETURNING id,email,role,cooperative_id`,
+         SELECT $1,$2,'CLERK',id FROM cooperatives
+         WHERE id=$3 AND status='ACTIVE' RETURNING id,email,role,cooperative_id`,
         [email, passwordHash, cooperativeId],
       );
+      if (!rows.length) await this.assertActiveCooperative(this.pool, cooperativeId);
       return rows[0];
     } catch (error) {
+      if (error.code === 'COOPERATIVE_INACTIVE' || error.code === 'COOPERATIVE_NOT_FOUND')
+        throw new AuthError(error.code);
       if (error.code === '23505') throw new AuthError('REGISTRATION_CONFLICT');
       if (error.code === '23503' && error.constraint === 'users_cooperative_id_fk')
         throw new AuthError('COOPERATIVE_NOT_FOUND');
       throw error;
     }
+  }
+
+  async assertActiveCooperative(executor, cooperativeId) {
+    const { rows } = await executor.query('SELECT status FROM cooperatives WHERE id=$1', [
+      cooperativeId,
+    ]);
+    const error = new Error(rows[0] ? 'COOPERATIVE_INACTIVE' : 'COOPERATIVE_NOT_FOUND');
+    error.code = rows[0] ? 'COOPERATIVE_INACTIVE' : 'COOPERATIVE_NOT_FOUND';
+    throw error;
   }
   async createCustomer({ email, passwordHash }) {
     try {

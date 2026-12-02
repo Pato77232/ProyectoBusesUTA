@@ -13,7 +13,8 @@ class PgCooperativeRepository extends CooperativeRepository {
       if (ownsTransaction) await client.query('BEGIN');
       const { rows } = await client.query(
         `INSERT INTO cooperatives(name,ruc,email,phone,address)
-        VALUES($1,$2,$3,$4,$5) RETURNING id,name,ruc,email,phone,address,created_at,updated_at`,
+        VALUES($1,$2,$3,$4,$5)
+        RETURNING id,name,ruc,email,phone,address,status,created_at,updated_at`,
         [data.name, data.ruc, data.email, data.phone, data.address],
       );
       if (this.initializeSeatTypes) {
@@ -57,9 +58,53 @@ class PgCooperativeRepository extends CooperativeRepository {
 
   async listSummary() {
     const { rows } = await this.pool.query(
-      'SELECT id, name, ruc FROM cooperatives ORDER BY name, id',
+      'SELECT id, name, ruc, status FROM cooperatives ORDER BY name, id',
     );
     return rows;
+  }
+
+  async findById(id) {
+    const { rows } = await this.pool.query(
+      `SELECT id,name,ruc,email,phone,address,status,created_at,updated_at
+       FROM cooperatives WHERE id=$1`,
+      [id],
+    );
+    return rows[0] ?? null;
+  }
+
+  async update(id, data) {
+    const columns = {
+      name: 'name',
+      ruc: 'ruc',
+      email: 'email',
+      phone: 'phone',
+      address: 'address',
+    };
+    const entries = Object.entries(data);
+    const assignments = entries.map(([field], index) => `${columns[field]}=$${index + 2}`);
+    assignments.push('updated_at=CURRENT_TIMESTAMP');
+    try {
+      const { rows } = await this.pool.query(
+        `UPDATE cooperatives SET ${assignments.join(', ')} WHERE id=$1
+         RETURNING id,name,ruc,email,phone,address,status,created_at,updated_at`,
+        [id, ...entries.map(([, value]) => value)],
+      );
+      return rows[0] ?? null;
+    } catch (error) {
+      if (error.code === '23505' && error.constraint === 'cooperatives_ruc_unique')
+        throw new CooperativeError('COOPERATIVE_ALREADY_EXISTS');
+      throw error;
+    }
+  }
+
+  async setStatus(id, status) {
+    const { rows } = await this.pool.query(
+      `UPDATE cooperatives SET status=$2,
+       updated_at=CASE WHEN status <> $2 THEN CURRENT_TIMESTAMP ELSE updated_at END
+       WHERE id=$1 RETURNING id,status`,
+      [id, status],
+    );
+    return rows[0] ?? null;
   }
 
   async listForExport() {
