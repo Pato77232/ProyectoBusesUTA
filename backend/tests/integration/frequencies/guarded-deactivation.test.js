@@ -49,7 +49,7 @@ beforeEach(async () => {
   fixture = makeFixture({ ...owner, busId: bus.id, date: '2030-01-01' });
   for (const frequency of fixture.frequencies)
     await pool.query(
-      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
+      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
       [
         frequency.id,
         owner.cooperativeId,
@@ -57,6 +57,7 @@ beforeEach(async () => {
         frequency.destination,
         frequency.departureTime,
         frequency.antResolutionNumber,
+        owner.busGroupId,
       ],
     );
   await pool.query(
@@ -253,8 +254,8 @@ test('proveedor ausente hace rollback sin cambiar el estado', async () => {
 });
 test('una frecuencia sin compromisos admite baja, reintento y reactivación', async () => {
   const { rows } = await pool.query(
-    "INSERT INTO frequencies(cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,'Libre','Destino','19:00','ANT-QA') RETURNING id",
-    [owner.cooperativeId],
+    "INSERT INTO frequencies(cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,'Libre','Destino','19:00','ANT-QA',$2) RETURNING id",
+    [owner.cooperativeId, owner.busGroupId],
   );
   const path = `/api/v1/frequencies/${rows[0].id}/status`;
   for (const status of ['INACTIVE', 'INACTIVE', 'ACTIVE']) {

@@ -81,10 +81,18 @@
             <strong id="program-dirty"></strong>
           </p>
           <p class="editor-note">
-            Declara cada salida requerida, asigna un bus y completa su agenda.
-            El servidor comprueba cobertura, continuidad, preparación, bloqueos
-            y otros compromisos.
+            Genera el calendario con las frecuencias y buses activos del grupo.
+            Se requieren dos descansos como mínimo y un bus por posición y día.
+            Los horarios se toman de las frecuencias registradas.
           </p>
+          <p>
+            <a href="/pages/horarios-frecuencias.html"
+              >Configurar horarios de las frecuencias</a
+            >
+          </p>
+          <button id="daily-generate" type="button" class="btn btn-dark mb-3">
+            Generar borrador automático
+          </button>
           <form id="program-form">
             <fieldset id="program-fields" disabled>
               <legend class="visually-hidden">Editor de programación</legend>
@@ -94,10 +102,22 @@
                 type="submit"
                 class="btn btn-dark editor-save"
               >
-                Revisar programación para guardar
+                Guardar borrador
               </button>
             </fieldset>
           </form>
+          <div id="program-fleet-warning" role="status" aria-atomic="true">
+            <p class="alert alert-warning" hidden></p>
+          </div>
+          <div id="program-calendar" hidden>
+            <h3>Calendario de la hoja de ruta</h3>
+            <p>
+              Selecciona otro bus para intercambiar sus posiciones en ese día.
+              Para guardar, cada bus debe pasar una sola vez por cada fila del
+              ciclo.
+            </p>
+            <div id="program-calendar-content"></div>
+          </div>
         </section>
         <section class="editor-card" aria-labelledby="tariff-title">
           <h2 id="tariff-title">2. Tarifas de la hoja</h2>
@@ -140,7 +160,7 @@
               type="button"
               disabled
             >
-              Revisar publicación
+              Revisar y confirmar definitiva
             </button>
             <button
               id="sheet-renew"

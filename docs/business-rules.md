@@ -1,5 +1,17 @@
 # Reglas de negocio
 
+> Precisión de CRF-000041, 1 de diciembre de 2026, confirmada por David: el nuevo
+> calendario diario automático toma todas las frecuencias registradas activas y
+> buses activos del grupo. Requiere B >= F + 2 y genera B días y B posiciones,
+> con F comerciales y B - F descansos de día completo. Cada bus ocupa una sola
+> posición por día y cada fila una vez por ciclo. Los descansos no son frecuencias
+> ANT ni generan ventas. El borrador es editable y se confirma como definitiva
+> mediante la publicación vigente. Se reutilizan horarios reales de Frecuencias;
+> no se pide al operador declarar traslados o ubicaciones en este modo básico.
+> Las hojas históricas y la programación manual anterior conservan su contrato.
+> Sustitución por avería: CRF-000049, solo el día elegido y conservando pasajeros.
+> [Contrato y límites](specs/CRF-000041.md).
+
 > Precisión de acreditación y cotización, 4 de noviembre: David confirma que la secretaria revisa fecha de nacimiento/discapacidad antes del total aceptado; se encuadra en el rol actual Oficinista/CLERK. La edad se calcula con la fecha local del punto de embarque elegido. La comprobación presencial posterior del chofer se documenta para fase futura, sin implementar ese rol. David decide dejar pendiente el registro de revisión y preparar únicamente la integración comercial; no hay acreditación simulada de producción. Desglose exacto con fracciones de centavo, redondeo mitad hacia arriba del total final por pasajero y ajuste explícito de presentación. Un resultado cero corresponde a emisión sin pago/comprobante en una tarea posterior: la confirmación actual se bloquea con mensaje explícito, sin alterar el descuento. [Contrato y límites](specs/BOOK-03-L03-T1.md). No se atribuye aprobación individual de Leslie ni implementación del flujo humano.
 
 > Precisión tarifaria confirmada por el solicitante el 1 de noviembre: [ROUTE-SHEETS-05 §10](specs/ROUTE-SHEETS-05.md). Un solo descuento, el mayor acreditado; VIP primero y después descuento. Recargo VIP y descuentos entre 0–100 %, hasta dos decimales, cero explícito; base positiva hasta USD 99 999 999,99. Configuración por administrador, congelación al publicar y renovación mediante copia editable en nuevo borrador. Tarifas explícitas de todas las combinaciones, sin suma automática. Resuelve los pendientes anteriores incompatibles; no acredita implementación de publicación ni adaptación de Bookings.

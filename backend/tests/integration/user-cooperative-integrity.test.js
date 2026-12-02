@@ -1,5 +1,6 @@
 const { randomUUID } = require('node:crypto');
 const { runMigration, testPool } = require('../helpers/database');
+const { rollbackThrough } = require('../helpers/migration-target');
 const { assertTestDatabase } = require('../../scripts/test-database');
 
 let pool, cooperativeId;
@@ -29,13 +30,7 @@ async function revertThroughForeignKey() {
 
   expect(rows.map(row => row.name)).toContain(target);
 
-  for (const row of rows) {
-    runMigration('down');
-
-    if (row.name === target) {
-      break;
-    }
-  }
+  await rollbackThrough(pool, target);
 }
 
 beforeAll(() => {

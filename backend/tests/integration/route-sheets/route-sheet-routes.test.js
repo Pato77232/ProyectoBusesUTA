@@ -98,6 +98,7 @@ beforeAll(async () => {
     frequencyQueries: {
       findById: async () => null,
       findActiveByCooperativeId: async () => [],
+      findActiveByBusGroupId: async () => [],
       findWithStops: async () => null,
     },
     busGroupQueries: fleet.busGroupQueries,

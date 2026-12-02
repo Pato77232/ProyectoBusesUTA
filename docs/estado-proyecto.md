@@ -1,5 +1,25 @@
 # Estado compartido del proyecto
 
+## CRF-000041 — implementación solicitada por David, 1 de diciembre de 2026
+
+David asume el desarrollo y confirma el calendario diario básico: B >= F + 2,
+B días, F frecuencias registradas y B - F descansos. Incluye todos los recursos
+activos del grupo, edición del borrador, persistencia y confirmación comercial.
+Autoriza completar los horarios faltantes en Frecuencias. El calendario consta
+en `101707f`, rama `feature/CRF-000041-cobertura-hoja-ruta`; las correcciones de
+regresión posteriores permanecen locales, sin nuevo commit, push o merge
+ejecutados por Codex. Registro del expediente y revisión humana independiente
+pendientes. No se verificó una nueva integración o despliegue.
+
+Regresión final superada: `npm test` con código 0, 2.421/2.421 unitarias y
+827/827 integraciones; frontend 586/586; lint backend/frontend y formato backend
+aprobados. Se corrigieron fixtures y contratos de prueba, preparación de
+reversiones, comparación binaria y comprobación del reloj, conservando las
+validaciones de integridad. La verificación específica y Chrome del incremento
+anterior permanecen documentados.
+[Evidencia y límites](evidence/CRF-000041/README.md).
+[Campos para actualizar el expediente](evidence/CRF-000041/campos-ccc.md).
+
 ## CRF-000051 / C-08 — preparación del 29 de noviembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
@@ -1068,6 +1088,17 @@ Pablo autorizó resolver conflictos, crear un commit de integración y publicar 
 
 Pablo autorizó resolver conflictos, crear un commit y publicar la rama. Incorporado develop `cd13450` sobre C-26 `d4082f1`; conservados los registros de C-07/C-26 y los accesos de inventario, plantillas, grupos, registro y tipos del panel. Sin cambios en lógica del filtro o backend. Frontend lint y 526 pruebas aprobadas; Chrome C-26 contra API real aprobado. Backend idéntico a `df08570`, cuya evidencia anterior se conserva sin presentarla como nueva ejecución. [Reporte de resolución](evidence/CRF-000056/pr167-resolucion-2026-11-30.md). PR #167 pendiente de revisión humana e integración; push a verificar por SHA remoto al entregar.
 
+## CRF-000041 — C-03 · Borrador del 30 de noviembre de 2026
+
+El estado «En implementación» en Control de Cambios procede del contexto facilitado por Leslie. La rama remota de C-03 apuntaba al mismo commit que `develop` (`ea344181`) al consultar GitHub. Se preparó el [borrador técnico](specs/CRF-000041.md) en la rama local de C-03. La aprobación del borrador y las pruebas funcionales quedan pendientes.
+
+### CRF-000041 — Incremento 1, 1 de diciembre de 2026
+
+Leslie comunicó la conformidad de David para la advertencia. Implementación local en «Generar vista previa» del editor de Hojas de ruta, con recarga del contexto de Flota y mensaje informativo. Pasaron 527 pruebas de frontend. Pendiente revisión funcional, publicación y contratos de descansos y cobertura. [Detalle](specs/CRF-000041.md)
+
+### CRF-000041 — Vista previa del calendario rotativo, 1 de diciembre de 2026
+
+Leslie comunicó la conformidad de David con cinco filas totales en el ejemplo (tres frecuencias comerciales y dos descansos) y con conservar las validaciones al guardar. La vista previa local genera la cuadrícula y señala cuando no puede cubrir las frecuencias y los descansos. Pasaron 529 pruebas de frontend y una comprobación en Chrome a 1280 y 375 píxeles con API ficticia. C-02 integrada en develop 33faacf0. Pendiente conciliación de C-03 con esa base y verificación con el filtro real. [Contrato y alcance](specs/CRF-000041.md)
 
 ## C-16 / CRF-000054 — actualización local del 30 de noviembre de 2026
 
@@ -1089,6 +1120,9 @@ Incorporado develop `ea34418` sobre C-09 `e04cbfd` por solicitud de Pablo. Únic
 
 Se incorporó develop `5bb77778` después de la corrección `0c6a7378`. Se conservaron las tres entradas del catálogo en orden y las entradas de ambos lados en este registro. Pasaron 562 pruebas de frontend, la comprobación del catálogo y 10 recorridos en Chrome con API y PostgreSQL aislado desde una base nueva. El validador rechaza con `MIGRATION_HISTORY_UNEXPECTED` un historial que ya tenga las migraciones de Flota 179440 y 179441 sin la 179439 de Frecuencias. Antes de aplicar el cambio en un entorno con datos se requiere confirmar su historial y acordar la transición si corresponde.
 
+### CRF-000041 — conciliación y prueba funcional, 1 de diciembre de 2026
+
+Se incorporó develop `33faacf0` y se conservaron los registros de ambas ramas. Pasaron 583 pruebas de frontend y un recorrido en Chrome con API y PostgreSQL aislado. Se comprobó una cuadrícula de cinco días, tres frecuencias activas del grupo y dos descansos de día completo, con un bus por fila y día. Quedaron fuera una frecuencia inactiva, otra de otro grupo y un bus inactivo. El primer intento no activó la generación porque faltaba la duración obligatoria del ciclo. El recorrido definitivo completó ese campo. Se retiraron los contenedores y datos del simulacro.
 
 ## C-15 / CRF-000053 — actualización local del 1 de diciembre de 2026
 
@@ -1099,3 +1133,12 @@ Se incorporó develop `5bb77778` después de la corrección `0c6a7378`. Se conse
 Verificación: lint backend/frontend y formato backend aprobados; 583 pruebas frontend, 109 integraciones dirigidas en ocho suites de Flota y recorrido Chrome con stack real aprobados. Migración nueva, actualización histórica y rollback protegido verificados. No se usaron bases interactivas ni se añadieron dependencias. Recursos QA retirados.
 
 La suite general conserva fallos de la base: 2441 unitarias aprobadas/una fallida y 570 integraciones aprobadas/254 fallidas. En una copia de develop sin cambios se reprodujeron el fallo de composición y 255 integraciones fallidas. Comparación final por nombre de prueba: ningún fallo nuevo. No se declara CI global verde ni cierre de la solicitud; detalles y comparación en [verification.json](evidence/CRF-000053/verification.json).
+
+## CRF-000041 / PR #174 — conciliación con develop
+
+Conservados calendario y catálogos de buses al incorporar develop `54a58c1`
+sobre `f7055a1`. Catálogo de 45 migraciones, ambas páginas Docker y registros
+de ambas ramas preservados. Pasaron 2.446 unitarias, 589 pruebas frontend y
+44 integraciones dirigidas, lint y formato. No se repitió toda la integración
+después de esta unión; la aprobación humana y CI siguen pendientes.
+Evidencia: `docs/evidence/CRF-000041/pr174-resolucion.md`.

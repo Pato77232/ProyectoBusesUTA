@@ -8,7 +8,7 @@ const {
 // `departure_time` se lee como `HH:mm` (contrato de la API) y no como el `HH:mm:ss` de PostgreSQL.
 const FREQUENCY_COLUMNS = `id, cooperative_id, bus_group_id, origin, destination,
   to_char(departure_time, 'HH24:MI') AS departure_time,
-  ant_resolution_number, status, created_at, updated_at`;
+  ant_resolution_number, status, created_at, updated_at, schedule`;
 const ROUTE_UNIQUE_CONSTRAINT = 'frequencies_cooperative_route_unique';
 const UNIQUE_VIOLATION = '23505';
 // Un id con formato inválido no puede existir: se trata como no encontrado (FREQ-01 §8).
@@ -131,6 +131,13 @@ class PgFrequencyRepository extends FrequencyRepository {
         data.status,
       ]);
       const frequencyId = rows[0].id;
+      if (data.schedule) {
+        await client.query('UPDATE frequencies SET schedule=$2::jsonb WHERE id=$1', [
+          frequencyId,
+          JSON.stringify(data.schedule),
+        ]);
+        rows[0].schedule = data.schedule;
+      }
       if (data.stops?.length) {
         await client.query(INSERT_STOPS, [frequencyId, data.stops]);
       }
@@ -162,6 +169,19 @@ class PgFrequencyRepository extends FrequencyRepository {
     if (rows.length === 0) throw new FrequencyNotFoundError();
     const [frequency] = await hydrate(this.pool, rows);
     return frequency;
+  }
+
+  async setSchedule(cooperativeId, id, schedule) {
+    const { rows } = await this.pool.query(
+      `UPDATE frequencies SET schedule=$3::jsonb, updated_at=CURRENT_TIMESTAMP WHERE cooperative_id=$1 AND id=$2 AND schedule IS NULL RETURNING id`,
+      [cooperativeId, id, JSON.stringify(schedule)],
+    );
+    if (!rows.length)
+      throw new FrequencyError(
+        'FREQUENCY_SCHEDULE_CONFLICT',
+        'La frecuencia ya tiene horarios; consulta la versión actual.',
+      );
+    return this.findById(cooperativeId, id);
   }
 
   async list(cooperativeId, filters = {}) {

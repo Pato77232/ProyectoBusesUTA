@@ -50,10 +50,20 @@ async function worker(url, action, input = {}) {
 const migrate = (url, direction = 'up') => worker(url, 'migrate', { direction });
 // Revierte por nombre hasta dejar `name` como última migración aplicada.
 async function downTo(pool, url, name) {
-  const last = async () =>
-    (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC LIMIT 1')).rows[0]?.name;
   expect(activeNames).toContain(name);
-  while ((await last()) !== name) await migrate(url, 'down');
+  const { rows } = await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC');
+  const position = rows.findIndex((row) => row.name === name);
+  expect(position).toBeGreaterThanOrEqual(0);
+  if (position > 0) {
+    const report = await worker(url, 'downThrough', { target: rows[position - 1].name });
+    expect(report.ok).toBe(true);
+    expect(report.steps.map(({ migration, ok }) => ({ migration, ok }))).toEqual(
+      rows.slice(0, position).map((row) => ({ migration: row.name, ok: true })),
+    );
+  }
+  expect((await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC')).rows).toEqual(
+    rows.slice(position),
+  );
 }
 const rawRun = (url, names) => worker(url, 'raw', { names });
 async function snapshot(pool) {
@@ -196,7 +206,7 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
     await migrate(url);
     const after = await snapshot(pool);
     for (const [table, rows] of Object.entries(before.data)) {
-      expect(comparableRows(table, after.data[table])).toEqual(
+      expect(comparableRows(table, after.data[table], after.data)).toEqual(
         table === 'pgmigrations' ? expect.arrayContaining(rows) : comparableRows(table, rows),
       );
     }
@@ -362,7 +372,7 @@ test('también actualiza la base anterior de 17 migraciones conservando sus fila
     await expect(migrate(url)).resolves.toHaveLength(activeNames.length - 17);
     const after = await snapshot(pool);
     for (const [table, rows] of Object.entries(before.data)) {
-      expect(comparableRows(table, after.data[table])).toEqual(
+      expect(comparableRows(table, after.data[table], after.data)).toEqual(
         table === 'pgmigrations' ? expect.arrayContaining(rows) : comparableRows(table, rows),
       );
     }
@@ -445,7 +455,7 @@ test('actualiza develop con Reservas existentes sin perder plazos ni ocupaciones
         });
         expect(updatedRows).toEqual(oldRows);
       } else {
-        expect(comparableRows(table, after.data[table])).toEqual(
+        expect(comparableRows(table, after.data[table], after.data)).toEqual(
           table === 'pgmigrations' ? expect.arrayContaining(rows) : comparableRows(table, rows),
         );
       }
@@ -472,7 +482,23 @@ async function expectBookingIdType(pool, expected) {
   expect(rows).toHaveLength(2);
   expect(rows.every((row) => row.data_type === expected)).toBe(true);
 }
-function comparableRows(table, rows) {
+function comparableRows(table, rows, data) {
+  // CRF-000041: el horario nuevo queda pendiente explícitamente en datos históricos.
+  if (table === 'frequencies')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      if ('schedule' in value) expect(value.schedule).toBeNull();
+      delete value.schedule;
+      if ('bus_group_id' in value) {
+        const groups = data.bus_groups
+          .map(({ row }) => JSON.parse(row))
+          .filter((group) => group.cooperative_id === value.cooperative_id);
+        expect(groups).toHaveLength(1);
+        expect(value.bus_group_id).toBe(groups[0].id);
+        delete value.bus_group_id;
+      }
+      return { row: JSON.stringify(value) };
+    });
   // FLEET-11: los buses existentes se actualizan como activos; la columna nueva no altera la fila.
   if (table === 'buses')
     return rows.map(({ row }) => {
@@ -534,7 +560,7 @@ test('actualiza las 20 migraciones de develop con comprobante/outbox y revierte 
     await expectBookingIdType(pool, 'text');
     const after = await snapshot(pool);
     for (const [table, rows] of Object.entries(before.data)) {
-      expect(comparableRows(table, after.data[table])).toEqual(
+      expect(comparableRows(table, after.data[table], after.data)).toEqual(
         table === 'pgmigrations' ? expect.arrayContaining(rows) : comparableRows(table, rows),
       );
     }
@@ -617,7 +643,7 @@ test('actualiza las 21 migraciones actuales de develop y conserva identidades op
     const after = await snapshot(pool);
     expect(after.data.pgmigrations).toHaveLength(activeNames.length);
     for (const [table, rows] of Object.entries(before.data)) {
-      expect(comparableRows(table, after.data[table])).toEqual(
+      expect(comparableRows(table, after.data[table], after.data)).toEqual(
         table === 'pgmigrations' ? expect.arrayContaining(rows) : comparableRows(table, rows),
       );
     }
