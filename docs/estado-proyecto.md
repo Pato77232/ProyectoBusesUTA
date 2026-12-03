@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000024 / C-24 — verificación del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| Verificación de la venta de boletos para la demostración, issue #146 | Edwin, asignada por David | Verificada localmente en `feature/CRF-000024-verificar-boletos-demostracion`, desde `develop` `08bbd46`; sin push | Los cuatro criterios se cumplen con `npm run test:sale-demo` (pila completa, navegador real): venta hasta el boleto QR, compra con sesión (401 sin ella), menor solo con responsable adulto y comprobante con revisión o motivo obligatorios. Corrección D1 de `frontend/package.json` en `9e8f1f0`. Frontend 625/625; backend 2.534 unitarias e integración 817/877 por fallos previos de otros módulos (H2–H4). [Evidencia y guion](evidence/CRF-000024/README.md). Pendiente: revisión humana, desviación de D1 para David, commits restantes y push. |
+
 ## CRF-000044 / C-06 — implementación local, 3 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
