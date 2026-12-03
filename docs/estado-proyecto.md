@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000044 / C-06 — implementación local, 3 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Permisos de la hoja de ruta por rol](specs/CRF-000044.md), issue #128 | Pablo, reasignación registrada en el ticket | Implementación local en `feature/CRF-000044-permisos-hoja-ruta`, desde `origin/develop` `bf8f2e6`. Administrador y oficinista consultan/ajustan borradores y confirman publicación propia; el editor muestra `publishedBy` y `publishedAt` ya persistidos. Consulta auxiliar de grupos permitida al oficinista; gestión de grupos, renovación y sustitución excepcional conservan permisos administrativos. Backend unitarias 2579/2579; aceptación PostgreSQL CRF-44 7/7 y regresión seleccionada 153/153; frontend 644/644; Chrome con API simulada: roles, 360/1280, Tab y texto al 200 %. | Cinco commits y push a la rama del mismo nombre autorizados por Pablo el 3 de diciembre; corte documental de entrega, referencia remota a comprobar en Git. Revisión humana e integración pendientes. Integración global: 838 aprobadas / 56 fallidas; base bf8f2e6: 829 aprobadas / 60 fallidas, sin nombres de fallo nuevos. Detalle en el [reporte](evidence/CRF-000044/README.md); no se declara CI verde. |
+
 ## CRF-000064 / C-29 — implementación del 2 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
