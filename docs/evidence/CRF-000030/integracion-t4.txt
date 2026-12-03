@@ -1,0 +1,35 @@
+CRF-000030 T4 · integración con PostgreSQL efímero (docker-compose.test.yml, base limpia), 03/12/2026
+Rama feature/CRF-000030 sobre 075e586 (develop 96b4afc con CRF-000069 integrado), cambios de T4 sin commit.
+
+Test Suites: 12 failed, 81 passed, 93 total
+Tests:       64 failed, 865 passed, 929 total
+
+Propias, superadas en la suite completa:
+  tests/integration/tickets/driver-boarding.http.test.js     3/3
+  tests/integration/route-sheets/trip-drivers.http.test.js   7/7
+  tests/integration/auth/driver-role.http.test.js            11/11
+  tests/integration/migration-catalog.test.js                superada
+  tests/integration/tickets/boarding.http.test.js (CRF-000069, sin cambios)  superada
+
+Fallos (64), ninguno en código de CRF-000030:
+  - 63 iguales a integracion-t1b-t3.txt: 10 suites previas de develop y route-sheet-routes
+    (TRUNCATE sin cooperative_previous_logos, de CRF-000066).
+  - 1 nuevo en tests/integration/fleet/seat-queries.test.js («entrega ACCESSIBLE no ofrecido…»):
+    falla al revertir migraciones cuando corre después de tests/integration/tickets/boarding.http.test.js
+    (CRF-000069). Se reprodujo con solo esas dos suites en un worktree de develop 96b4afc, sin cambios
+    de CRF-000030 (1 fallo de 16). Aislada pasa 9/9, y junto a cada suite de CRF-000030 también
+    (driver-role 20/20, trip-drivers 16/16, driver-boarding 12/12).
+
+== Segunda ejecución, con el cierre del abordaje para todos (misma base limpia)
+Test Suites: 12 failed, 81 passed, 93 total
+Tests:       64 failed, 865 passed, 929 total
+Propias superadas: driver-boarding.http 3/3 (incluye el cierre para el oficinista y el administrador),
+trip-drivers.http 7/7, driver-role.http 11/11, migration-catalog, tickets/boarding.http (CRF-000069) 7/7.
+Los 64 fallos son los 63 previos más uno que esta vez cayó en bookings/pg-booking.repository.test.js
+(«la migración es reversible…») en lugar de fleet/seat-queries.test.js.
+
+Causa de H6, comprobada: tests/integration/tickets/boarding.http.test.js (CRF-000069) deja 2 boletos y
+1 venta en la base al terminar. La migración antigua 1794310000000-create-tickets se niega a revertir
+con boletos (P0001, comprobado con scripts/diagnose-migrations.js down), así que la siguiente suite que
+revierte migraciones más allá de ese punto falla. Cuál falla depende del orden que elige Jest. Ambas
+suites pasan aisladas (seat-queries 9/9, pg-booking.repository 16/16). No es código de CRF-000030.

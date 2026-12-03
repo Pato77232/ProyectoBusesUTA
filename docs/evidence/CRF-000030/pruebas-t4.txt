@@ -1,0 +1,37 @@
+CRF-000030 T4 · abordaje por QR del chofer · resultados de pruebas (03/12/2026)
+Rama feature/CRF-000030 sobre 075e586 (develop con CRF-000069 integrado); cambios de T4 sin commit.
+
+Backend unitarias propias: tests/unit/tickets/driver-boarding.test.js, 14/14 superadas
+  - el chofer marca el abordaje de un boleto de su viaje en curso
+  - un boleto de otro viaje responde como inexistente, aunque ya haya abordado
+  - con el viaje SCHEDULED el chofer no valida (BOARDING_TRIP_NOT_IN_PROGRESS)
+  - con el viaje FINISHED el chofer no valida (BOARDING_TRIP_FINISHED)
+  - sin la lectura de viajes de Hojas de ruta el chofer no valida
+  Cierre del abordaje para el personal (decisión de Edwin: al finalizar se cierra para todos)
+  - con el viaje sin registrar, programado o en curso, el oficinista sigue validando (3 casos)
+  - con el viaje finalizado CLERK y COOPERATIVE_ADMIN ya no validan (2 casos)
+  - sin la lectura de viajes el personal valida como en CRF-000069
+  Lectura pública de los viajes
+  - informa el estado del viaje asignado al chofer
+  - otro chofer o un viaje ajeno no obtienen nada
+  - el estado del viaje sirve al personal y un identificador no publicado devuelve null
+
+Backend integración propia: tests/integration/tickets/driver-boarding.http.test.js, 3/3 superadas
+(servidor real con su composición, PostgreSQL aislado, hoja publicada y venta pagada sobre su viaje)
+  - el chofer valida el QR de su viaje en curso y el segundo intento se rechaza
+  - sin iniciar o con el viaje finalizado el chofer no valida, y al finalizar tampoco el personal
+  - el chofer de otro viaje recibe 404 sin datos y el oficinista sigue validando
+
+Pruebas de CRF-000069 sin cambios y superadas: tests/unit/tickets/boarding.test.js y
+tests/integration/tickets/boarding.http.test.js.
+
+Frontend propias: tests/driver/driver-trips.test.js, 10/10 (suma «el chofer entra a validar
+abordaje y desde ahí vuelve a su panel» y «un viaje finalizado se anuncia en la pantalla de abordaje»).
+
+Suites completas
+  - Backend npm run lint: sin errores. format:check: solo avisa de create-places.js (previo).
+  - Backend npm run test:unit: 2643/2643.
+  - Frontend npm test: 685/685. npm run lint: sin errores.
+  - Imagen Docker del frontend: validar-abordaje.html y boarding.css respondían 404 en la imagen
+    de develop (CRF-000069 no los publicaba). Con el Dockerfile corregido responden 200, junto con
+    todos los recursos de la página, y Edge sin interfaz ejecuta su script.

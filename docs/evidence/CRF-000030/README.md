@@ -1,4 +1,4 @@
-# CRF-000030 (C-30) · Módulo y usuario chofer — T1a a T3
+# CRF-000030 (C-30) · Módulo y usuario chofer — T1a a T4
 
 - **Solicitud:** issue #152. Aprobada con condiciones por David (CCC). Responsable: Edwin.
 - **Rama:** `feature/CRF-000030-modulo-usuario-chofer`, desde `develop` `8271631`.
@@ -62,6 +62,24 @@ Resultados en [pruebas-t1b-t3.txt](pruebas-t1b-t3.txt) e [integracion-t1b-t3.txt
 - H3 (previo, de develop). `route-sheet-routes.test.js` falla desde la integración de develop: su TRUNCATE no incluye `cooperative_previous_logos` (CRF-000066). No se corrige aquí por estar fuera de alcance.
 - H4. Tres pruebas del frontend usaban `DRIVER` como rol desconocido. Con autorización de Edwin se cambió solo el rol de ejemplo por `CONTROLLER`, y el chofer recibió destino de inicio, enlace de sesión y menú (spec §6). Su acceso se prueba aparte.
 
+## T4 · Abordaje por QR del chofer (sin commit)
+
+Antes de T4 se integró develop con CRF-000069 (`075e586`). Las migraciones locales, nunca publicadas, se renombraron a `1794580000000-driver-role` y `1794590000000-trip-driver-operations` para correr después de `1794570000000-ticket-boardings`.
+
+| Cambio | Archivos |
+|---|---|
+| El chofer usa `POST /api/v1/tickets/boardings` solo con boletos de su viaje y solo con el viaje en curso; con el viaje finalizado nadie valida (decisión de Edwin) | `tickets/application/validate-boarding.js`, `domain/ticket-error.js`, `interfaces/ticket-router.js`, `tickets/index.js` |
+| Lectura pública del viaje del chofer para Boletos | `route-sheets/application/create-driver-trip-queries.js`, `composition.js`, `server.js` |
+| Pantalla de abordaje para el chofer y enlace desde su viaje en curso | `frontend/src/tickets/boarding-core.js`, `src/driver/driver-trips-page.js` |
+| Publicación de `validar-abordaje.html` y `boarding.css` en la imagen | `frontend/Dockerfile` |
+
+Resultados en [pruebas-t4.txt](pruebas-t4.txt) e [integracion-t4.txt](integracion-t4.txt). Resumen: backend unitarias 2643/2643, integración propia 3/3, frontend 685/685, lints limpios.
+
+### Hallazgos de T4
+
+- H5 (de develop, corregido aquí porque T4 lo necesita). La imagen del frontend no publicaba `validar-abordaje.html` ni `boarding.css` de CRF-000069: la pantalla respondía 404 en el contenedor. Conviene avisar a Shirley.
+- H6 (de develop, no corregido). `tickets/boarding.http.test.js` (CRF-000069) deja boletos en la base. La migración `1794310000000-create-tickets` se niega a revertir con boletos, así que falla la siguiente suite que revierte migraciones: `seat-queries` o `pg-booking.repository`, según el orden. Se reprodujo en develop `96b4afc` sin CRF-000030. La solución, que la prueba de Shirley limpie sus boletos al terminar, corresponde a CRF-000069.
+
 ## Siguiente tarea
 
-T4 y T6 siguen bloqueadas hasta que PR #200 (CRF-000069) esté en develop; T5 necesita definir el pasajero sin datos; T7 depende de T4–T6.
+T6 ya puede empezar; T5 necesita definir el pasajero sin datos; T7 depende de T4–T6.
