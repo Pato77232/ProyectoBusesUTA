@@ -5,6 +5,20 @@ const createProgrammingController = require('./route-sheet-programming.controlle
 const prepareRenewalController = require('./prepare-renewal.controller');
 const getEditorController = require('./get-route-sheet-editor.controller');
 const replaceRouteSheetBusController = require('./replace-route-sheet-bus.controller');
+const createTripDriverController = require('./trip-driver.controller');
+
+// CRF-000030: asignación de choferes (administrador) y operación del viaje (chofer).
+function mountTripDriverRoutes(router, auth, { manageTripDrivers, operateDriverTrips }) {
+  const trips = createTripDriverController({ manageTripDrivers, operateDriverTrips });
+  const admin = auth.authorize('COOPERATIVE_ADMIN');
+  const driver = auth.authorize('DRIVER');
+  router.get('/driver/trips', driver, trips.listOwnTrips);
+  router.post('/driver/trips/:tripId/start', driver, auth.csrfProtection, trips.start);
+  router.post('/driver/trips/:tripId/finish', driver, auth.csrfProtection, trips.finish);
+  router.get('/:id/drivers', admin, trips.listAssignments);
+  router.put('/:id/trips/:tripId/driver', admin, auth.csrfProtection, trips.assign);
+  router.delete('/:id/trips/:tripId/driver', admin, auth.csrfProtection, trips.unassign);
+}
 
 function createRouter({ auth, ...useCases }) {
   const router = express.Router();
@@ -16,6 +30,7 @@ function createRouter({ auth, ...useCases }) {
   });
 
   router.use(auth.authenticate);
+  if (useCases.manageTripDrivers) mountTripDriverRoutes(router, auth, useCases);
   router.get(
     '/:id/editor',
     auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),

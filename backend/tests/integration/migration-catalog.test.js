@@ -241,6 +241,8 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'route_sheet_bus_replacements',
       'route_sheet_renewals',
       'route_sheet_trip_bus_replacements',
+      'route_sheet_trip_drivers',
+      'route_sheet_trip_operations',
       'route_sheet_versions',
       'seat_layout_versions',
       'seat_layouts',
