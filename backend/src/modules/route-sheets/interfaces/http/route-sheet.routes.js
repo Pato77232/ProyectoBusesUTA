@@ -18,7 +18,7 @@ function createRouter({ auth, ...useCases }) {
   router.use(auth.authenticate);
   router.get(
     '/:id/editor',
-    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
     getEditorController(useCases.getEditorUseCase),
   );
   router.post(
@@ -29,47 +29,64 @@ function createRouter({ auth, ...useCases }) {
   );
   router.put(
     '/:id/programming',
-    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
     auth.csrfProtection,
     programming.save,
   );
-  router.get('/:id/programming', auth.authorize('COOPERATIVE_ADMIN'), programming.get);
+  if (useCases.getVersionsUseCase) {
+    const versions = createProgrammingController({ getProgramming: useCases.getVersionsUseCase });
+    router.get('/:id/versions', auth.authorize('COOPERATIVE_ADMIN', 'CLERK'), versions.get);
+  }
+  router.get('/:id/programming', auth.authorize('COOPERATIVE_ADMIN', 'CLERK'), programming.get);
   router.put(
     '/:id/tariff',
-    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
     auth.csrfProtection,
     configureTariffController(useCases.configureTariffUseCase),
   );
 
-  router.post('/', auth.authorize('COOPERATIVE_ADMIN'), auth.csrfProtection, controller.create);
-  router.get('/', auth.authorize('COOPERATIVE_ADMIN'), controller.list);
-  router.get('/by-date-group', auth.authorize('COOPERATIVE_ADMIN'), controller.getByDateGroup);
-  router.get('/purchase-window', auth.authorize('COOPERATIVE_ADMIN'), controller.getPurchaseWindow);
+  router.post(
+    '/',
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
+    auth.csrfProtection,
+    controller.create,
+  );
+  router.get('/', auth.authorize('COOPERATIVE_ADMIN', 'CLERK'), controller.list);
+  router.get(
+    '/by-date-group',
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
+    controller.getByDateGroup,
+  );
+  router.get(
+    '/purchase-window',
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
+    controller.getPurchaseWindow,
+  );
 
   router.post(
     '/:id/assignments',
-    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
     auth.csrfProtection,
     programming.guardLegacy,
     controller.addAssignment,
   );
   router.delete(
     '/:id/assignments/:assignmentId',
-    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
     auth.csrfProtection,
     programming.guardLegacy,
     controller.removeAssignment,
   );
   router.post(
     '/:id/rest-days',
-    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
     auth.csrfProtection,
     programming.guardLegacy,
     controller.addRestDay,
   );
   router.delete(
     '/:id/rest-days/:restDayId',
-    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
     auth.csrfProtection,
     programming.guardLegacy,
     controller.removeRestDay,
@@ -84,18 +101,22 @@ function createRouter({ auth, ...useCases }) {
     );
   router.post(
     '/:id/publish',
-    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
     auth.csrfProtection,
     controller.publish,
   );
   router.post(
     '/:id/generate-cycles',
-    auth.authorize('COOPERATIVE_ADMIN'),
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
     auth.csrfProtection,
     programming.guardLegacy,
     controller.generateCycles,
   );
-  router.get('/:id/modification-logs', auth.authorize('COOPERATIVE_ADMIN'), controller.getLogs);
+  router.get(
+    '/:id/modification-logs',
+    auth.authorize('COOPERATIVE_ADMIN', 'CLERK'),
+    controller.getLogs,
+  );
 
   return router;
 }

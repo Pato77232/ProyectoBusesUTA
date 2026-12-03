@@ -30,9 +30,7 @@
             />
           </span>
         </a>
-        <a class="btn btn-outline-dark" href="/pages/mi-cuenta.html"
-          >Mi cuenta</a
-        >
+        <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
       </div>
     </header>
     <main id="contenido" class="container py-4 profile-page" tabindex="-1">
@@ -56,7 +54,7 @@
         <fieldset class="booking-panel mb-4">
           <legend class="h4">1. Datos personales</legend>
           <p class="form-text mt-0">
-            Obligatorios. Con ellos llenas un pasajero con «Usar mis datos» al
+            Obligatorios. Puedes copiarlos con «Usar mis datos» al
             comprar.
           </p>
           <div class="booking-field-grid">
@@ -183,5 +181,6 @@
       <noscript><p>Activa JavaScript para ver tus datos.</p></noscript>
     </main>
     <script type="module" src="/src/auth/profile-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
   </body>
 </html>

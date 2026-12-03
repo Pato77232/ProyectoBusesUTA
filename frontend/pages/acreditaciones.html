@@ -28,17 +28,7 @@
               height="1446" /></span
         ></a>
         <div class="d-flex flex-wrap align-items-center gap-3">
-          <nav aria-label="Navegación del oficinista">
-            <ul class="nav-list">
-              <li><a href="boleteria.html">Vender en boletería</a></li>
-              <li><a href="comprobantes.html">Comprobantes</a></li>
-              <li>
-                <a href="acreditaciones.html" aria-current="page"
-                  >Acreditar beneficios</a
-                >
-              </li>
-            </ul>
-          </nav>
+          <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
           <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
             Cerrar sesión
           </button>
@@ -131,5 +121,6 @@
     </main>
     <script type="module" src="../src/bookings/benefits-page.js"></script>
     <script type="module" src="../src/auth/logout-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
   </body>
 </html>

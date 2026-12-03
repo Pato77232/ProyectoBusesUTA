@@ -63,7 +63,7 @@ const view = {
     continueLink.textContent = billingStep ? "Omitir por ahora" : "Volver";
     if (data.required)
       status(
-        "Completa tus datos personales para seguir. Los usaremos para llenar tus pasajeros.",
+        "Completa tus datos personales para seguir. Los usaremos para completar los datos del pasajero.",
         "warning",
       );
     else if (billingStep) {

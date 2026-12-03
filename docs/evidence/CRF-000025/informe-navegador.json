@@ -1,0 +1,226 @@
+{
+  "fecha": "2026-12-03T11:52:20.156Z",
+  "roles": {
+    "SYSTEM_ADMIN": {
+      "panel": "/pages/cooperativas.html",
+      "paginas": {
+        "/pages/administrador-cooperativa.html": [
+          "Panel: Administración General",
+          "Administradores (actual)"
+        ],
+        "/pages/catalogos-buses.html": [
+          "Panel: Administración General",
+          "Marcas y chasis (actual)",
+          "Catálogo geográfico"
+        ],
+        "/pages/catalogo-geografico.html": [
+          "Panel: Administración General",
+          "Marcas y chasis",
+          "Catálogo geográfico (actual)"
+        ]
+      },
+      "aUnClic": {
+        "/pages/administrador-cooperativa.html": true,
+        "/pages/catalogos-buses.html": true,
+        "/pages/catalogo-geografico.html": true
+      },
+      "temas": [
+        {
+          "tema": "Cooperativas",
+          "enlaces": [
+            "Registrar cooperativa",
+            "Cooperativas registradas"
+          ]
+        },
+        {
+          "tema": "Usuarios",
+          "enlaces": [
+            "Administradores"
+          ]
+        },
+        {
+          "tema": "Catálogos",
+          "enlaces": [
+            "Marcas y chasis",
+            "Catálogo geográfico"
+          ]
+        }
+      ],
+      "paginaAjena": {
+        "/pages/boletos.html": [
+          "Panel: Administración General"
+        ]
+      }
+    },
+    "COOPERATIVE_ADMIN": {
+      "panel": "/pages/operaciones-cooperativa.html",
+      "paginas": {
+        "/pages/buses.html": [
+          "Panel: Operaciones",
+          "Flota (actual)",
+          "Grupos",
+          "Plantillas",
+          "Tipos de asiento",
+          "Registrar bus"
+        ],
+        "/pages/grupos-buses.html": [
+          "Panel: Operaciones",
+          "Flota",
+          "Grupos (actual)",
+          "Plantillas",
+          "Tipos de asiento",
+          "Registrar bus"
+        ],
+        "/pages/plantillas-asientos.html": [
+          "Panel: Operaciones",
+          "Flota",
+          "Grupos",
+          "Plantillas (actual)",
+          "Tipos de asiento",
+          "Registrar bus"
+        ],
+        "/pages/tipos-asiento.html": [
+          "Panel: Operaciones",
+          "Flota",
+          "Grupos",
+          "Plantillas",
+          "Tipos de asiento (actual)",
+          "Registrar bus"
+        ],
+        "/pages/registrar-bus.html": [
+          "Panel: Operaciones",
+          "Flota",
+          "Grupos",
+          "Plantillas",
+          "Tipos de asiento",
+          "Registrar bus (actual)"
+        ],
+        "/pages/frecuencias.html": [
+          "Panel: Operaciones",
+          "Frecuencias (actual)",
+          "Crear frecuencia",
+          "Horarios"
+        ],
+        "/pages/crear-frecuencia.html": [
+          "Panel: Operaciones",
+          "Frecuencias",
+          "Crear frecuencia (actual)",
+          "Horarios"
+        ],
+        "/pages/horarios-frecuencias.html": [
+          "Panel: Operaciones",
+          "Frecuencias",
+          "Crear frecuencia",
+          "Horarios (actual)"
+        ],
+        "/pages/hojas-ruta.html": [
+          "Panel: Operaciones",
+          "Hojas de ruta (actual)"
+        ],
+        "/pages/perfil-cooperativa.html": [
+          "Panel: Operaciones",
+          "Perfil (actual)",
+          "Oficinistas"
+        ],
+        "/pages/oficinistas.html": [
+          "Panel: Operaciones",
+          "Perfil",
+          "Oficinistas (actual)"
+        ]
+      },
+      "aUnClic": {
+        "/pages/buses.html": true,
+        "/pages/grupos-buses.html": true,
+        "/pages/plantillas-asientos.html": true,
+        "/pages/tipos-asiento.html": true,
+        "/pages/registrar-bus.html": true,
+        "/pages/frecuencias.html": true,
+        "/pages/crear-frecuencia.html": true,
+        "/pages/horarios-frecuencias.html": true,
+        "/pages/hojas-ruta.html": true,
+        "/pages/perfil-cooperativa.html": true,
+        "/pages/oficinistas.html": true
+      },
+      "paginaAjena": {
+        "/pages/boletos.html": [
+          "Panel: Operaciones"
+        ]
+      }
+    },
+    "CLERK": {
+      "panel": "/pages/comprobantes.html",
+      "paginas": {
+        "/pages/boleteria.html": [
+          "Vender en boletería (actual)",
+          "Comprobantes",
+          "Acreditar beneficios"
+        ],
+        "/pages/acreditaciones.html": [
+          "Vender en boletería",
+          "Comprobantes",
+          "Acreditar beneficios (actual)"
+        ],
+        "/pages/comprobantes.html": [
+          "Vender en boletería",
+          "Comprobantes (actual)",
+          "Acreditar beneficios"
+        ]
+      },
+      "aUnClic": {
+        "/pages/boleteria.html": true,
+        "/pages/acreditaciones.html": true
+      },
+      "paginaAjena": {
+        "/pages/boletos.html": [
+          "Panel: Comprobantes"
+        ]
+      }
+    },
+    "CUSTOMER": {
+      "panel": "/pages/mi-cuenta.html",
+      "paginas": {
+        "/pages/buscar-viajes.html": [
+          "Enlace de sesión: Mi cuenta"
+        ],
+        "/pages/historial-reservas.html": [
+          "Mi cuenta",
+          "Buscar viajes",
+          "Mis reservas (actual)",
+          "Mis boletos",
+          "Mis datos"
+        ],
+        "/pages/boletos.html": [
+          "Mi cuenta",
+          "Buscar viajes",
+          "Mis reservas",
+          "Mis boletos (actual)",
+          "Mis datos"
+        ],
+        "/pages/mi-perfil.html": [
+          "Mi cuenta",
+          "Buscar viajes",
+          "Mis reservas",
+          "Mis boletos",
+          "Mis datos (actual)"
+        ]
+      },
+      "aUnClic": {
+        "/pages/buscar-viajes.html": true,
+        "/pages/historial-reservas.html": true,
+        "/pages/boletos.html": true,
+        "/pages/mi-perfil.html": true
+      },
+      "paginaAjena": {
+        "/pages/buses.html": [
+          "Panel: Mi cuenta"
+        ]
+      }
+    }
+  },
+  "desbordes": [],
+  "sinSesion": {
+    "menuOculto": true,
+    "accesoLogin": true
+  },
+  "resultado": "aprobado"
+}
