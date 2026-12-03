@@ -1,0 +1,2068 @@
+
+> busesuta-backend@0.2.2 test:integration
+> cross-env NODE_ENV=test jest tests/integration --runInBand
+
+{"level":30,"time":1796299935018,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":51588,"msg":"Servidor iniciado"}
+{"level":50,"time":1796299941262,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","code":"BOOKING_LIFECYCLE_UNAVAILABLE","phase":"batch","msg":"No se pudo completar la expiración de reservas."}
+{"level":50,"time":1796299941408,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","errorType":"error","msg":"Error no controlado"}
+FAIL tests/integration/route-sheets/commercial-trips.test.js (8.155 s)
+  ● down no destruye información comercial y los reintentos siguen estables
+
+    TypeError: Cannot read properties of undefined (reading 'commercial')
+
+      428 |     ).toBe(target);
+      429 |     expect(() => runMigration('down')).toThrow();
+    > 430 |     expect((await (await publish()).json()).routeSheet.commercial).toEqual(before);
+          |                                                        ^
+      431 |   } finally {
+      432 |     runMigration();
+      433 |   }
+
+      at Object.commercial (tests/integration/route-sheets/commercial-trips.test.js:430:56)
+
+{"level":30,"time":1796299942613,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":51740,"msg":"Servidor iniciado"}
+FAIL tests/integration/route-sheets/daily-rotation.test.js
+  ● la reversión protege horarios reales y es reversible sobre datos vacíos
+
+    expect(received).toThrow()
+
+    Received function did not throw
+
+      323 |
+      324 | test('la reversión protege horarios reales y es reversible sobre datos vacíos', async () => {
+    > 325 |   expect(() => runMigration('down')).toThrow();
+          |                                      ^
+      326 |   expect((await editor()).frequencies.every((f) => f.schedule)).toBe(true);
+      327 |   await clear();
+      328 |   runMigration('down');
+
+      at Object.toThrow (tests/integration/route-sheets/daily-rotation.test.js:325:38)
+
+FAIL tests/integration/route-sheets/route-sheet-modification-logs.http.test.js
+  ● crear una asignación con motivo deja un log legible por la cooperativa
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● crear una asignación sin motivo no deja log y conserva la respuesta
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● quitar una asignación con motivo registra el valor anterior y la advertencia de pasajeros
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● agregar y quitar una parada de descanso con motivo deja dos logs
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● si el proveedor de pasajeros falla no se aplica el cambio ni se escribe auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● una hoja publicada rechaza el cambio y no escribe auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● quitar una parada de descanso acepta reason como alias de reasonForChange
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● una hoja con programación persistida conserva el 409 y no escribe auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● el cuerpo no puede falsear la cooperativa ni el actor de la auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● otra cooperativa no puede leer ni escribir la auditoría de la hoja
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+{"level":30,"time":1796299972391,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":52355,"msg":"Servidor iniciado"}
+{"level":50,"time":1796299977952,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","errorType":"Error","msg":"Error no controlado"}
+{"level":30,"time":1796299978046,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":52527,"msg":"Servidor iniciado"}
+{"level":30,"time":1796299987177,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":52762,"msg":"Servidor iniciado"}
+{"level":30,"time":1796299988647,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":52785,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300004190,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":52928,"msg":"Servidor iniciado"}
+{"level":50,"time":1796300008107,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","errorType":"Error","msg":"Error no controlado"}
+{"level":30,"time":1796300011023,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":52961,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300017872,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":53107,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300034279,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":53465,"msg":"Servidor iniciado"}
+{"level":50,"time":1796300040916,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","errorType":"error","msg":"Error no controlado"}
+{"level":50,"time":1796300048885,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","errorType":"error","msg":"Error no controlado"}
+FAIL tests/integration/fleet/seat-types.test.js
+  ● HTTP real exige sesión, rol y CSRF; crea y filtra catálogo de su cooperativa
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 500
+
+      200 |       (await call('/auth/login', 'POST', { email: 'seat-admin@example.ec', password }, token))
+      201 |         .status,
+    > 202 |     ).toBe(200);
+          |       ^
+      203 |     token = (await (await call('/auth/csrf')).json()).csrfToken;
+      204 |     expect(
+      205 |       (
+
+      at Object.toBe (tests/integration/fleet/seat-types.test.js:202:7)
+
+  ● alta conjunta revierte cooperativa y tipos si falla la creación del administrador
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "fallo de administrador"
+    Received message:   "column \"status\" does not exist"
+
+          12 |     try {
+          13 |       if (ownsTransaction) await client.query('BEGIN');
+        > 14 |       const { rows } = await client.query(
+             |                        ^
+          15 |         `INSERT INTO cooperatives(name,ruc,email,phone,address)
+          16 |         VALUES($1,$2,$3,$4,$5)
+          17 |         RETURNING id,name,ruc,email,phone,address,status,created_at,updated_at`,
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg/lib/client.js:694:17
+      at PgCooperativeRepository.create (src/modules/tenants/infrastructure/pg-cooperative.repository.js:14:24)
+      at PgCooperativeRepository.createWithAdmin (src/modules/tenants/infrastructure/pg-cooperative.repository.js:43:27)
+      at Object.<anonymous> (tests/integration/fleet/seat-types.test.js:300:3)
+      at Object.toThrow (../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/expect/build/index.js:2155:20)
+      at Object.toThrow (tests/integration/fleet/seat-types.test.js:311:13)
+
+  ● alta conjunta usa el mismo cliente para inicializador y administrador
+
+    error: column "status" does not exist
+
+      12 |     try {
+      13 |       if (ownsTransaction) await client.query('BEGIN');
+    > 14 |       const { rows } = await client.query(
+         |                        ^
+      15 |         `INSERT INTO cooperatives(name,ruc,email,phone,address)
+      16 |         VALUES($1,$2,$3,$4,$5)
+      17 |         RETURNING id,name,ruc,email,phone,address,status,created_at,updated_at`,
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg/lib/client.js:694:17
+      at PgCooperativeRepository.create (src/modules/tenants/infrastructure/pg-cooperative.repository.js:14:24)
+      at PgCooperativeRepository.createWithAdmin (src/modules/tenants/infrastructure/pg-cooperative.repository.js:43:27)
+      at Object.<anonymous> (tests/integration/fleet/seat-types.test.js:326:18)
+
+{"level":30,"time":1796300051389,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":53715,"msg":"Servidor iniciado"}
+FAIL tests/integration/frequencies/pg-frequency.repository.test.js
+  ● persiste la frecuencia con sus paradas y precios, y la devuelve en el contrato de la API
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● distingue cantones homónimos con la provincia
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● guarda las paradas desde la posición 1 y los tramos consecutivos desde la posición 0
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● persiste una ruta directa sin paradas y con un único precio
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● devuelve la hora de salida como HH:mm y los montos como números
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● rechaza la ruta repetida en la cooperativa con FrequencyAlreadyExistsError
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● acepta la misma ruta en otra cooperativa: el duplicado es por cooperativa
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● no deja datos parciales cuando falla la inserción de los precios de tramo
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● lanza FrequencyNotFoundError con un id inexistente o mal formado
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● no lee ni modifica las frecuencias de otra cooperativa (RN-02)
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● lista solo las frecuencias de la cooperativa
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● lista con los filtros status, origin y destination combinados
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● lista las frecuencias en un orden estable por ruta y hora
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● cambia el estado, lo persiste y devuelve la frecuencia completa (RN-23)
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● cambiar el estado de una frecuencia ya inactiva es idempotente
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● dos creaciones simultáneas de la misma ruta: una sola gana y la otra recibe duplicado
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+{"level":30,"time":1796300055199,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":53763,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300061118,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":53823,"msg":"Servidor iniciado"}
+FAIL tests/integration/frequencies/http.test.js
+  ● un COOPERATIVE_ADMIN puede crear una frecuencia válida
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● falta la resolución ANT devuelve FREQUENCY_REQUIRES_ANT_RESOLUTION
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● cantidad de precios distinta devuelve FREQUENCY_SEGMENT_PRICES_MISMATCH
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● precio inválido devuelve VALIDATION_ERROR
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● ruta duplicada devuelve FREQUENCY_ALREADY_EXISTS
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● no se puede crear para otra cooperativa: aislamiento entre cooperativas
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● obtener frecuencia por id
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● obtener frecuencia de otra cooperativa devuelve 404
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● listar frecuencias con filtros
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● listar frecuencias de otra cooperativa no muestra las mías
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● cambiar estado requiere CSRF y actualiza
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● roles incorrectos reciben 403 y sin token 401
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● filtros combinados y campos extra válidos
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+{"level":30,"time":1796300065545,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":53912,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300065893,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":53922,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300073198,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":54079,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300074489,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":54086,"msg":"Servidor iniciado"}
+{"level":50,"time":1796300075009,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","errorType":"InvalidSeatLayoutError","msg":"Error no controlado"}
+{"level":30,"time":1796300079235,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":54196,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300080222,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":54203,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300082275,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":54238,"msg":"Servidor iniciado"}
+FAIL tests/integration/fleet/bus.migration.test.js
+  ● revierte por nombre objetivo, conserva cooperativas/grupos y reaplica sin duplicar migraciones
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 0
+
+      Array [
+        Object {
+          "address": null,
+          "created_at": 2026-12-03T12:14:45.650Z,
+    -     "description": null,
+          "email": null,
+          "id": "28007aac-f420-4daa-b3bc-3ecb4ce6149b",
+          "name": "Flota B",
+          "phone": null,
+    -     "primary_color": null,
+          "ruc": "0022222222222",
+    -     "secondary_color": null,
+    -     "status": "ACTIVE",
+          "updated_at": 2026-12-03T12:14:45.650Z,
+        },
+        Object {
+          "address": null,
+          "created_at": 2026-12-03T12:14:45.650Z,
+    -     "description": null,
+          "email": null,
+          "id": "3e3ed16d-73ae-4004-8fff-e78a9f9cb5c0",
+          "name": "Flota A",
+          "phone": null,
+    -     "primary_color": null,
+          "ruc": "0011111111111",
+    -     "secondary_color": null,
+    -     "status": "ACTIVE",
+          "updated_at": 2026-12-03T12:14:45.650Z,
+        },
+      ]
+
+      37 |     expect(gone).toEqual({ buses: null, seats: null, photos: null });
+      38 |     expect((await pool.query('SELECT * FROM bus_groups ORDER BY id')).rows).toEqual(groups);
+    > 39 |     expect((await pool.query('SELECT * FROM cooperatives ORDER BY id')).rows).toEqual(cooperatives);
+         |                                                                               ^
+      40 |     expect(
+      41 |       (
+      42 |         await pool.query(
+
+      at Object.toEqual (tests/integration/fleet/bus.migration.test.js:39:79)
+
+{"level":30,"time":1796300088531,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":54363,"msg":"Servidor iniciado"}
+FAIL tests/integration/frequencies/migration.test.js
+  ● una misma ruta no se repite dentro de la cooperativa pero sí existe en otra
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● la frecuencia exige una cooperativa existente
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● rechaza estados fuera de ACTIVE e INACTIVE
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● exige resolución ANT y ruta no vacías, incluso con solo espacios
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● los precios de tramo exigen monto positivo y tramos consecutivos
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● las paradas no repiten posición dentro de la misma frecuencia
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● borrar la frecuencia elimina sus paradas y precios en cascada
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● la columna de montos de tramo es numeric(10,2) (FREQ-01 §5)
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● los montos de tramo se redondean a dos decimales
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+FAIL tests/integration/route-sheets/route-sheet-routes.test.js
+  ● un COOPERATIVE_ADMIN puede crear una hoja de ruta por grupo
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      111 | beforeEach(async () => {
+      112 |   assertTestDatabase();
+    > 113 |   await pool.query(
+          |   ^
+      114 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      115 |   );
+      116 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-routes.test.js:113:3)
+
+  ● no permite crear dos hojas para misma fecha y grupo
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      111 | beforeEach(async () => {
+      112 |   assertTestDatabase();
+    > 113 |   await pool.query(
+          |   ^
+      114 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      115 |   );
+      116 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-routes.test.js:113:3)
+
+  ● aislamiento multi-tenant: no puede acceder a hoja de otra cooperativa
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      111 | beforeEach(async () => {
+      112 |   assertTestDatabase();
+    > 113 |   await pool.query(
+          |   ^
+      114 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      115 |   );
+      116 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-routes.test.js:113:3)
+
+  ● obtener ventana de compra retorna maxCycles 2
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      111 | beforeEach(async () => {
+      112 |   assertTestDatabase();
+    > 113 |   await pool.query(
+          |   ^
+      114 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      115 |   );
+      116 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-routes.test.js:113:3)
+
+{"level":30,"time":1796300096244,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":54486,"msg":"Servidor iniciado"}
+FAIL tests/integration/fleet/custom-seat-layout.repository.test.js (5.203 s)
+  ● down vacío y reaplicación preservan las cooperativas y las migraciones previas
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 8
+
+      Array [
+        Object {
+          "address": null,
+          "created_at": 2026-12-03T12:14:59.541Z,
+    +     "description": null,
+          "email": null,
+          "id": "78740e42-d026-4e4e-8513-002135d832e3",
+          "name": "QA A",
+          "phone": null,
+    +     "primary_color": null,
+          "ruc": "0011111111111",
+    +     "secondary_color": null,
+    +     "status": "ACTIVE",
+          "updated_at": 2026-12-03T12:14:59.541Z,
+        },
+        Object {
+          "address": null,
+          "created_at": 2026-12-03T12:14:59.541Z,
+    +     "description": null,
+          "email": null,
+          "id": "8b4821f8-9036-4e5e-932c-eb3c080500f9",
+          "name": "QA B",
+          "phone": null,
+    +     "primary_color": null,
+          "ruc": "0022222222222",
+    +     "secondary_color": null,
+    +     "status": "ACTIVE",
+          "updated_at": 2026-12-03T12:14:59.541Z,
+        },
+      ]
+
+      121 |   expect((await pool.query("SELECT to_regclass('seat_layouts') AS name")).rows[0].name).toBeNull();
+      122 |   await migrate(url);
+    > 123 |   expect((await pool.query('SELECT * FROM cooperatives ORDER BY id')).rows).toEqual(before);
+          |                                                                             ^
+      124 |   expect(await repository.list(first)).toEqual([]);
+      125 | });
+      126 |
+
+      at Object.toEqual (tests/integration/fleet/custom-seat-layout.repository.test.js:123:77)
+
+{"level":30,"time":1796300110870,"pid":4312,"hostname":"MacBook-Neo-de-Daniel.local","port":54646,"msg":"Servidor iniciado"}
+FAIL tests/integration/fleet/seat-types-develop-upgrade.test.js
+  ● upgrade desde develop conserva bus inactivo, asientos y migraciones de caja antes de añadir tipos
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+    @@ -1,10 +1,12 @@
+      Array [
+        Object {
+          "bodywork_brand": "Marca de prueba",
+          "bus_group_id": "f644cb8b-63e0-4148-a7bd-58ffc1425a3c",
+          "capacity": 42,
+    +     "chassis_option": null,
+    +     "chassis_option_id": null,
+          "color": "Azul",
+          "cooperative_id": "a46b3496-9327-464e-8d03-ffd5acd49b60",
+          "created_at": 2026-12-03T12:15:42.154Z,
+          "id": "94aee01c-4cc3-47c0-bd11-0c69927e9231",
+          "plate": "TBM0013",
+
+      54 |       ),
+      55 |     ).toEqual(activeNames);
+    > 56 |     expect((await pool.query('SELECT * FROM buses ORDER BY id')).rows).toEqual(beforeBus);
+         |                                                                        ^
+      57 |     expect((await pool.query('SELECT * FROM bus_seats ORDER BY id')).rows).toEqual(beforeSeats);
+      58 |     const seats = (await repository.listSeats(bus.id, fixtures.first.cooperativeId)).seats;
+      59 |     expect(seats.find((seat) => seat.category === 'VIP').seatType.name).toBe('VIP');
+
+      at Object.toEqual (tests/integration/fleet/seat-types-develop-upgrade.test.js:56:72)
+
+
+Summary of all failing tests
+FAIL tests/integration/route-sheets/commercial-trips.test.js (8.155 s)
+  ● down no destruye información comercial y los reintentos siguen estables
+
+    TypeError: Cannot read properties of undefined (reading 'commercial')
+
+      428 |     ).toBe(target);
+      429 |     expect(() => runMigration('down')).toThrow();
+    > 430 |     expect((await (await publish()).json()).routeSheet.commercial).toEqual(before);
+          |                                                        ^
+      431 |   } finally {
+      432 |     runMigration();
+      433 |   }
+
+      at Object.commercial (tests/integration/route-sheets/commercial-trips.test.js:430:56)
+
+FAIL tests/integration/route-sheets/daily-rotation.test.js
+  ● la reversión protege horarios reales y es reversible sobre datos vacíos
+
+    expect(received).toThrow()
+
+    Received function did not throw
+
+      323 |
+      324 | test('la reversión protege horarios reales y es reversible sobre datos vacíos', async () => {
+    > 325 |   expect(() => runMigration('down')).toThrow();
+          |                                      ^
+      326 |   expect((await editor()).frequencies.every((f) => f.schedule)).toBe(true);
+      327 |   await clear();
+      328 |   runMigration('down');
+
+      at Object.toThrow (tests/integration/route-sheets/daily-rotation.test.js:325:38)
+
+FAIL tests/integration/route-sheets/route-sheet-modification-logs.http.test.js
+  ● crear una asignación con motivo deja un log legible por la cooperativa
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● crear una asignación sin motivo no deja log y conserva la respuesta
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● quitar una asignación con motivo registra el valor anterior y la advertencia de pasajeros
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● agregar y quitar una parada de descanso con motivo deja dos logs
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● si el proveedor de pasajeros falla no se aplica el cambio ni se escribe auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● una hoja publicada rechaza el cambio y no escribe auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● quitar una parada de descanso acepta reason como alias de reasonForChange
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● una hoja con programación persistida conserva el 409 y no escribe auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● el cuerpo no puede falsear la cooperativa ni el actor de la auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● otra cooperativa no puede leer ni escribir la auditoría de la hoja
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+FAIL tests/integration/fleet/seat-types.test.js
+  ● HTTP real exige sesión, rol y CSRF; crea y filtra catálogo de su cooperativa
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 500
+
+      200 |       (await call('/auth/login', 'POST', { email: 'seat-admin@example.ec', password }, token))
+      201 |         .status,
+    > 202 |     ).toBe(200);
+          |       ^
+      203 |     token = (await (await call('/auth/csrf')).json()).csrfToken;
+      204 |     expect(
+      205 |       (
+
+      at Object.toBe (tests/integration/fleet/seat-types.test.js:202:7)
+
+  ● alta conjunta revierte cooperativa y tipos si falla la creación del administrador
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "fallo de administrador"
+    Received message:   "column \"status\" does not exist"
+
+          12 |     try {
+          13 |       if (ownsTransaction) await client.query('BEGIN');
+        > 14 |       const { rows } = await client.query(
+             |                        ^
+          15 |         `INSERT INTO cooperatives(name,ruc,email,phone,address)
+          16 |         VALUES($1,$2,$3,$4,$5)
+          17 |         RETURNING id,name,ruc,email,phone,address,status,created_at,updated_at`,
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg/lib/client.js:694:17
+      at PgCooperativeRepository.create (src/modules/tenants/infrastructure/pg-cooperative.repository.js:14:24)
+      at PgCooperativeRepository.createWithAdmin (src/modules/tenants/infrastructure/pg-cooperative.repository.js:43:27)
+      at Object.<anonymous> (tests/integration/fleet/seat-types.test.js:300:3)
+      at Object.toThrow (../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/expect/build/index.js:2155:20)
+      at Object.toThrow (tests/integration/fleet/seat-types.test.js:311:13)
+
+  ● alta conjunta usa el mismo cliente para inicializador y administrador
+
+    error: column "status" does not exist
+
+      12 |     try {
+      13 |       if (ownsTransaction) await client.query('BEGIN');
+    > 14 |       const { rows } = await client.query(
+         |                        ^
+      15 |         `INSERT INTO cooperatives(name,ruc,email,phone,address)
+      16 |         VALUES($1,$2,$3,$4,$5)
+      17 |         RETURNING id,name,ruc,email,phone,address,status,created_at,updated_at`,
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg/lib/client.js:694:17
+      at PgCooperativeRepository.create (src/modules/tenants/infrastructure/pg-cooperative.repository.js:14:24)
+      at PgCooperativeRepository.createWithAdmin (src/modules/tenants/infrastructure/pg-cooperative.repository.js:43:27)
+      at Object.<anonymous> (tests/integration/fleet/seat-types.test.js:326:18)
+
+FAIL tests/integration/frequencies/pg-frequency.repository.test.js
+  ● persiste la frecuencia con sus paradas y precios, y la devuelve en el contrato de la API
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● distingue cantones homónimos con la provincia
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● guarda las paradas desde la posición 1 y los tramos consecutivos desde la posición 0
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● persiste una ruta directa sin paradas y con un único precio
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● devuelve la hora de salida como HH:mm y los montos como números
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● rechaza la ruta repetida en la cooperativa con FrequencyAlreadyExistsError
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● acepta la misma ruta en otra cooperativa: el duplicado es por cooperativa
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● no deja datos parciales cuando falla la inserción de los precios de tramo
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● lanza FrequencyNotFoundError con un id inexistente o mal formado
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● no lee ni modifica las frecuencias de otra cooperativa (RN-02)
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● lista solo las frecuencias de la cooperativa
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● lista con los filtros status, origin y destination combinados
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● lista las frecuencias en un orden estable por ruta y hora
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● cambia el estado, lo persiste y devuelve la frecuencia completa (RN-23)
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● cambiar el estado de una frecuencia ya inactiva es idempotente
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+  ● dos creaciones simultáneas de la misma ruta: una sola gana y la otra recibe duplicado
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      61 | beforeEach(async () => {
+      62 |   assertTestDatabase();
+    > 63 |   await pool.query(
+         |   ^
+      64 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      65 |   );
+      66 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/pg-frequency.repository.test.js:63:3)
+
+FAIL tests/integration/frequencies/http.test.js
+  ● un COOPERATIVE_ADMIN puede crear una frecuencia válida
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● falta la resolución ANT devuelve FREQUENCY_REQUIRES_ANT_RESOLUTION
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● cantidad de precios distinta devuelve FREQUENCY_SEGMENT_PRICES_MISMATCH
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● precio inválido devuelve VALIDATION_ERROR
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● ruta duplicada devuelve FREQUENCY_ALREADY_EXISTS
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● no se puede crear para otra cooperativa: aislamiento entre cooperativas
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● obtener frecuencia por id
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● obtener frecuencia de otra cooperativa devuelve 404
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● listar frecuencias con filtros
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● listar frecuencias de otra cooperativa no muestra las mías
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● cambiar estado requiere CSRF y actualiza
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● roles incorrectos reciben 403 y sin token 401
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+  ● filtros combinados y campos extra válidos
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      115 | beforeEach(async () => {
+      116 |   assertTestDatabase();
+    > 117 |   await pool.query(
+          |   ^
+      118 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      119 |   );
+      120 |   groups.clear();
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/frequencies/http.test.js:117:3)
+
+FAIL tests/integration/fleet/bus.migration.test.js
+  ● revierte por nombre objetivo, conserva cooperativas/grupos y reaplica sin duplicar migraciones
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 0
+
+      Array [
+        Object {
+          "address": null,
+          "created_at": 2026-12-03T12:14:45.650Z,
+    -     "description": null,
+          "email": null,
+          "id": "28007aac-f420-4daa-b3bc-3ecb4ce6149b",
+          "name": "Flota B",
+          "phone": null,
+    -     "primary_color": null,
+          "ruc": "0022222222222",
+    -     "secondary_color": null,
+    -     "status": "ACTIVE",
+          "updated_at": 2026-12-03T12:14:45.650Z,
+        },
+        Object {
+          "address": null,
+          "created_at": 2026-12-03T12:14:45.650Z,
+    -     "description": null,
+          "email": null,
+          "id": "3e3ed16d-73ae-4004-8fff-e78a9f9cb5c0",
+          "name": "Flota A",
+          "phone": null,
+    -     "primary_color": null,
+          "ruc": "0011111111111",
+    -     "secondary_color": null,
+    -     "status": "ACTIVE",
+          "updated_at": 2026-12-03T12:14:45.650Z,
+        },
+      ]
+
+      37 |     expect(gone).toEqual({ buses: null, seats: null, photos: null });
+      38 |     expect((await pool.query('SELECT * FROM bus_groups ORDER BY id')).rows).toEqual(groups);
+    > 39 |     expect((await pool.query('SELECT * FROM cooperatives ORDER BY id')).rows).toEqual(cooperatives);
+         |                                                                               ^
+      40 |     expect(
+      41 |       (
+      42 |         await pool.query(
+
+      at Object.toEqual (tests/integration/fleet/bus.migration.test.js:39:79)
+
+FAIL tests/integration/frequencies/migration.test.js
+  ● una misma ruta no se repite dentro de la cooperativa pero sí existe en otra
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● la frecuencia exige una cooperativa existente
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● rechaza estados fuera de ACTIVE e INACTIVE
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● exige resolución ANT y ruta no vacías, incluso con solo espacios
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● los precios de tramo exigen monto positivo y tramos consecutivos
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● las paradas no repiten posición dentro de la misma frecuencia
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● borrar la frecuencia elimina sus paradas y precios en cascada
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● la columna de montos de tramo es numeric(10,2) (FREQ-01 §5)
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+  ● los montos de tramo se redondean a dos decimales
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      13 | async function clean() {
+      14 |   assertTestDatabase();
+    > 15 |   await pool.query(
+         |   ^
+      16 |     'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+      17 |   );
+      18 | }
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at clean (tests/integration/frequencies/migration.test.js:15:3)
+      at Object.<anonymous> (tests/integration/frequencies/migration.test.js:78:3)
+
+FAIL tests/integration/route-sheets/route-sheet-routes.test.js
+  ● un COOPERATIVE_ADMIN puede crear una hoja de ruta por grupo
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      111 | beforeEach(async () => {
+      112 |   assertTestDatabase();
+    > 113 |   await pool.query(
+          |   ^
+      114 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      115 |   );
+      116 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-routes.test.js:113:3)
+
+  ● no permite crear dos hojas para misma fecha y grupo
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      111 | beforeEach(async () => {
+      112 |   assertTestDatabase();
+    > 113 |   await pool.query(
+          |   ^
+      114 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      115 |   );
+      116 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-routes.test.js:113:3)
+
+  ● aislamiento multi-tenant: no puede acceder a hoja de otra cooperativa
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      111 | beforeEach(async () => {
+      112 |   assertTestDatabase();
+    > 113 |   await pool.query(
+          |   ^
+      114 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      115 |   );
+      116 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-routes.test.js:113:3)
+
+  ● obtener ventana de compra retorna maxCycles 2
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      111 | beforeEach(async () => {
+      112 |   assertTestDatabase();
+    > 113 |   await pool.query(
+          |   ^
+      114 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      115 |   );
+      116 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-routes.test.js:113:3)
+
+FAIL tests/integration/fleet/custom-seat-layout.repository.test.js (5.203 s)
+  ● down vacío y reaplicación preservan las cooperativas y las migraciones previas
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 8
+
+      Array [
+        Object {
+          "address": null,
+          "created_at": 2026-12-03T12:14:59.541Z,
+    +     "description": null,
+          "email": null,
+          "id": "78740e42-d026-4e4e-8513-002135d832e3",
+          "name": "QA A",
+          "phone": null,
+    +     "primary_color": null,
+          "ruc": "0011111111111",
+    +     "secondary_color": null,
+    +     "status": "ACTIVE",
+          "updated_at": 2026-12-03T12:14:59.541Z,
+        },
+        Object {
+          "address": null,
+          "created_at": 2026-12-03T12:14:59.541Z,
+    +     "description": null,
+          "email": null,
+          "id": "8b4821f8-9036-4e5e-932c-eb3c080500f9",
+          "name": "QA B",
+          "phone": null,
+    +     "primary_color": null,
+          "ruc": "0022222222222",
+    +     "secondary_color": null,
+    +     "status": "ACTIVE",
+          "updated_at": 2026-12-03T12:14:59.541Z,
+        },
+      ]
+
+      121 |   expect((await pool.query("SELECT to_regclass('seat_layouts') AS name")).rows[0].name).toBeNull();
+      122 |   await migrate(url);
+    > 123 |   expect((await pool.query('SELECT * FROM cooperatives ORDER BY id')).rows).toEqual(before);
+          |                                                                             ^
+      124 |   expect(await repository.list(first)).toEqual([]);
+      125 | });
+      126 |
+
+      at Object.toEqual (tests/integration/fleet/custom-seat-layout.repository.test.js:123:77)
+
+FAIL tests/integration/fleet/seat-types-develop-upgrade.test.js
+  ● upgrade desde develop conserva bus inactivo, asientos y migraciones de caja antes de añadir tipos
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+    @@ -1,10 +1,12 @@
+      Array [
+        Object {
+          "bodywork_brand": "Marca de prueba",
+          "bus_group_id": "f644cb8b-63e0-4148-a7bd-58ffc1425a3c",
+          "capacity": 42,
+    +     "chassis_option": null,
+    +     "chassis_option_id": null,
+          "color": "Azul",
+          "cooperative_id": "a46b3496-9327-464e-8d03-ffd5acd49b60",
+          "created_at": 2026-12-03T12:15:42.154Z,
+          "id": "94aee01c-4cc3-47c0-bd11-0c69927e9231",
+          "plate": "TBM0013",
+
+      54 |       ),
+      55 |     ).toEqual(activeNames);
+    > 56 |     expect((await pool.query('SELECT * FROM buses ORDER BY id')).rows).toEqual(beforeBus);
+         |                                                                        ^
+      57 |     expect((await pool.query('SELECT * FROM bus_seats ORDER BY id')).rows).toEqual(beforeSeats);
+      58 |     const seats = (await repository.listSeats(bus.id, fixtures.first.cooperativeId)).seats;
+      59 |     expect(seats.find((seat) => seat.category === 'VIP').seatType.name).toBe('VIP');
+
+      at Object.toEqual (tests/integration/fleet/seat-types-develop-upgrade.test.js:56:72)
+
+
+Test Suites: 11 failed, 77 passed, 88 total
+Tests:       60 failed, 829 passed, 889 total
+Snapshots:   0 total
+Time:        214.756 s
+Ran all test suites matching tests/integration.

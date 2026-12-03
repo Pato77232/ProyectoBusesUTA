@@ -14,7 +14,7 @@ test('rechaza actor no autorizado o sin cooperativa', async () => {
   for (const actor of [
     undefined,
     { role: 'CUSTOMER', cooperative_id: 'coop-1' },
-    { role: 'CLERK', cooperative_id: 'coop-1' },
+    { role: 'CLERK' },
     { role: 'SYSTEM_ADMIN' },
     { role: 'COOPERATIVE_ADMIN' },
     { role: 'COOPERATIVE_ADMIN', cooperative_id: null },
@@ -30,4 +30,10 @@ test('propaga errores del repositorio', async () => {
   await expect(
     listBusGroups({ repository })({ role: 'COOPERATIVE_ADMIN', cooperative_id: 'coop-1' }),
   ).rejects.toBe(failure);
+});
+
+test('oficinista consulta grupos únicamente de su cooperativa', async () => {
+  const repository = { listByCooperative: jest.fn().mockResolvedValue([]) };
+  await listBusGroups({ repository })({ role: 'CLERK', cooperative_id: 'coop-1' });
+  expect(repository.listByCooperative).toHaveBeenCalledWith('coop-1');
 });

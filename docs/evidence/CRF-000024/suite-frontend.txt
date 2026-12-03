@@ -1,0 +1,6 @@
+CRF-000024 · frontend tras la corrección D1 (commit 9e8f1f0)
+Fecha: 2026-12-02T12:08:05-05:00
+ℹ tests 625
+ℹ pass 625
+ℹ fail 0
+npm run lint: código 0
