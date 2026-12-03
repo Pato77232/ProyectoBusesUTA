@@ -12,8 +12,10 @@ const files = () => activeNames.map((name) => entry(name + '.js'));
 test('catálogo explícito conserva la cadena de develop, Pagos, protección, renovación y totales', () => {
   // CRF-000053: conserva la cadena y agrega frecuencias (develop) y catálogos.
   // C-17 (develop) agrega lugares y cantones; CRF-000059, el estado; CRF-000060, el perfil;
-  // CRF-000049 (hotfix de main), los reemplazos de bus; CRF-000023, el perfil del cliente.
-  expect(activeNames).toHaveLength(53);
+  // CRF-000049 (hotfix de main), los reemplazos de bus; CRF-000023, el perfil del cliente;
+  // CRF-000030, el rol chofer.
+  expect(activeNames).toHaveLength(54);
+  expect(activeNames[53]).toBe('1794560000000-driver-role');
   expect(activeNames[42]).toBe('1794420000000-link-frequencies-to-bus-groups');
   expect(activeNames[43]).toBe('1794430000000-bus-catalogs');
   expect(activeNames[44]).toBe('1794430000000-daily-route-rotation');
@@ -145,5 +147,6 @@ test('la actualización desde develop conserva sus 34 migraciones como prefijo e
     '1794520000000-customer-profiles',
     '1794530000000-link-frequency-stops-to-cantons',
     '1794540000000-create-route-sheet-versions',
+    '1794560000000-driver-role',
   ]);
 });

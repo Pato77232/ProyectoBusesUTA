@@ -566,6 +566,7 @@ function comparableRows(table, rows, data) {
     return { row: JSON.stringify(value) };
   });
 }
+// CRF-000030: los CHECK de users admiten DRIVER como rol de cooperativa, después de CLERK.
 function comparableDefinitions(entries) {
   return entries
     .filter(
@@ -576,6 +577,14 @@ function comparableDefinitions(entries) {
             entry.detail.startsWith('rejected_')) ||
           (entry.kind === 'constraint' && ['bookings', 'payment_proofs'].includes(entry.object))
         ),
+    )
+    .map((entry) =>
+      entry.kind === 'constraint' && entry.object === 'users' && entry.detail.includes("'CLERK'")
+        ? {
+            ...entry,
+            detail: entry.detail.replace("'CLERK'::text", "'CLERK'::text, 'DRIVER'::text"),
+          }
+        : entry,
     )
     .map((entry) =>
       entry.kind === 'constraint' &&

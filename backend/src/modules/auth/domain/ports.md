@@ -14,3 +14,5 @@ Application recibe estos contratos por inyección, sin importar adaptadores:
 
 ## AUTH-06
 `AuthRepository.createClerk({ cooperativeId, email, passwordHash })` crea únicamente CLERK y devuelve su identidad pública. La cooperativa procede de la sesión autenticada, la FK comprueba su existencia de forma atómica y el índice único de email resuelve altas concurrentes. Traduce cooperativa inexistente a COOPERATIVE_NOT_FOUND y email duplicado a REGISTRATION_CONFLICT. No crea sesiones.
+
+`AuthRepository.createDriver({ cooperativeId, email, passwordHash })` (CRF-000030) crea únicamente DRIVER con las mismas garantías que `createClerk`: cooperativa de la sesión autenticada y activa, email único y sin sesión automática.

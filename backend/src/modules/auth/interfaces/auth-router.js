@@ -21,6 +21,7 @@ function createRouter({
   logout,
   register,
   createClerk,
+  createDriver,
   requestPasswordReset,
   confirmPasswordReset,
   customerProfiles,
@@ -81,6 +82,21 @@ function createRouter({
     validateNewAccount,
     async (req, res) => {
       const user = await createClerk({
+        ...req.credentials,
+        cooperativeId: req.auth.user.cooperative_id,
+      });
+      res.status(201).json({ user });
+    },
+  );
+  // CRF-000030 T1a: el administrador crea choferes solo de su cooperativa.
+  router.post(
+    '/drivers',
+    authenticate,
+    authorize('COOPERATIVE_ADMIN'),
+    csrf.protect,
+    validateNewAccount,
+    async (req, res) => {
+      const user = await createDriver({
         ...req.credentials,
         cooperativeId: req.auth.user.cooperative_id,
       });

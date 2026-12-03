@@ -1,6 +1,7 @@
 const createCooperativeAdmin = require('./application/create-cooperative-admin.use-case');
 const createCooperativeAdminAccounts = require('./application/cooperative-admin-accounts');
 const createClerk = require('./application/create-clerk.use-case');
+const createDriver = require('./application/create-driver.use-case');
 const createAdminRouter = require('./interfaces/cooperative-admin-router');
 const { randomUUID } = require('node:crypto');
 const createAuthenticate = require('./application/authenticate.use-case');
@@ -57,6 +58,7 @@ async function createAuthModule({ pool, env = process.env, mailer }) {
       register: createRegisterCustomer({ repository, hasher, today: ecuadorToday }),
       customerProfiles: createCustomerProfiles({ repository, today: ecuadorToday }),
       createClerk: createClerk({ repository, hasher }),
+      createDriver: createDriver({ repository, hasher }),
       requestPasswordReset: createRequestPasswordReset({
         repository: resetRepository,
         config,
