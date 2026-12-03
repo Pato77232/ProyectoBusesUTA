@@ -189,3 +189,33 @@ test('no entrega imágenes de viajes inexistentes ni de tramos fuera del recorri
   );
   expect(outside.status).toBe(404);
 });
+
+// CRF-000064: detalle público del bus, consultado al desplegar «Mostrar más».
+test('entrega sin sesión los datos públicos del bus del viaje, sin placa ni VIN', async () => {
+  const visitor = new Browser(baseUrl);
+  const response = await visitor.request(`/api/v1/trips/${tripId}/bus?fromPosition=1&toPosition=2`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  const { bus: detail } = await response.json();
+  expect(detail).toEqual({
+    unitNumber: 1,
+    bodyworkBrand: 'Marca de prueba',
+    chassisOption: null,
+    color: 'Azul',
+    capacity: expect.any(Number),
+    seatLayout: {
+      name: expect.any(String),
+      arrangement: expect.any(String),
+      decks: expect.any(Number),
+    },
+  });
+  expect(detail.capacity).toBeGreaterThan(0);
+  expect(JSON.stringify(detail)).not.toMatch(/TBM|VIN0013|0013/i);
+  const unknown = await visitor.request(
+    '/api/v1/trips/00000000-0000-4000-8000-000000000000/bus?fromPosition=1&toPosition=2',
+  );
+  expect(unknown.status).toBe(404);
+  expect((await unknown.json()).error.code).toBe('TRIP_BUS_NOT_FOUND');
+  const outside = await visitor.request(`/api/v1/trips/${tripId}/bus?fromPosition=1&toPosition=9`);
+  expect(outside.status).toBe(404);
+});

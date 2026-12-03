@@ -8,7 +8,7 @@ const IMAGE_CACHE = {
   [TRIP_IMAGE_KINDS.COOPERATIVE_LOGO]: 'public, no-cache',
 };
 
-module.exports = ({ search, upcoming, tripImage }) => {
+module.exports = ({ search, upcoming, tripImage, tripBus }) => {
   const router = express.Router();
   // SEARCH-02: próximas salidas sin escribir origen, destino y fecha.
   router.get('/upcoming', async (req, res) => {
@@ -32,5 +32,10 @@ module.exports = ({ search, upcoming, tripImage }) => {
         .send(image.bytes);
     });
   }
+  // CRF-000064: detalle del bus bajo demanda, para que la lista de resultados no dependa de él.
+  router.get('/:tripId/bus', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(await tripBus({ tripId: req.params.tripId, query: req.query }));
+  });
   return router;
 };
