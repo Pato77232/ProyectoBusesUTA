@@ -7,6 +7,7 @@ const randomTicketCode = require('./infrastructure/random-ticket-code');
 const createSvgQrRenderer = require('./infrastructure/svg-qr-renderer');
 const createTicketRouter = require('./interfaces/ticket-router');
 const createGetGoogleWalletLink = require('./application/get-google-wallet-link');
+const createValidateBoarding = require('./application/validate-boarding');
 const { readGoogleWalletConfig } = require('./infrastructure/google-wallet-config');
 
 /**
@@ -24,24 +25,29 @@ function createTicketsModule({
   warn = (message) => logger.warn(message),
   googleWallet = readGoogleWalletConfig(env, { warn }),
 } = {}) {
+  const ticketRepository = new PgTicketRepository({ pool });
   const issueOwnerTickets = createIssueOwnerTickets({
     soldBookings,
-    ticketRepository: new PgTicketRepository({ pool }),
+    ticketRepository,
     newTicketId: randomUUID,
     newTicketCode: () => randomTicketCode(),
     clock,
   });
   const viewOwnerTickets = createViewOwnerTickets({ issueOwnerTickets, qrRenderer });
   const getGoogleWalletLink = createGetGoogleWalletLink({ issueOwnerTickets, googleWallet });
+  // CRF-000069: validación del QR al abordar por el personal de la cooperativa.
+  const validateBoarding = createValidateBoarding({ ticketRepository, soldBookings, clock });
   return Object.freeze({
     issueOwnerTickets,
     viewOwnerTickets,
     getGoogleWalletLink,
+    validateBoarding,
     router: auth
       ? createTicketRouter({
           auth,
           viewOwnerTickets,
           getGoogleWalletLink,
+          validateBoarding,
           googleWalletEnabled: googleWallet.enabled === true,
         })
       : undefined,

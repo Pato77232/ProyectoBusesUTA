@@ -60,6 +60,11 @@ export const ROLE_MENUS = Object.freeze({
           page("choferes", "Choferes"),
         ],
       },
+      {
+        // CRF-000069: el personal de la cooperativa valida el QR al abordar.
+        title: "Abordaje",
+        items: [page("validar-abordaje", "Validar abordaje")],
+      },
     ],
   },
   CLERK: {
@@ -73,6 +78,8 @@ export const ROLE_MENUS = Object.freeze({
           page("boleteria", "Vender en boletería"),
           page("comprobantes", "Comprobantes"),
           page("acreditaciones", "Acreditar beneficios"),
+          // CRF-000069: validación del QR del boleto al abordar.
+          page("validar-abordaje", "Validar abordaje"),
         ],
         alsoOn: ["/pages/programar-hoja.html"],
       },

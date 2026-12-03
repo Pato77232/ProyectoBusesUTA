@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#202020" />
+    <title>Validar abordaje · transViaje</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="/assets/vendor/bootstrap-5.3.8/bootstrap.min.css"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+    />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+    <link rel="stylesheet" href="/src/styles/admin.css" />
+    <link rel="stylesheet" href="/src/styles/boarding.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div
+        class="container d-flex flex-wrap align-items-center justify-content-between gap-3"
+      >
+        <a class="brand" href="/" aria-label="transViaje, inicio">
+          <span class="brand-logo-frame" aria-hidden="true">
+            <img
+              class="brand-logo"
+              src="/assets/brand/logo-transviaje.png"
+              alt=""
+              width="1600"
+              height="1446"
+            />
+          </span>
+        </a>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
+          <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+    <main
+      id="contenido"
+      class="container admin-layout boarding-layout"
+      tabindex="-1"
+    >
+      <p class="eyebrow">PERSONAL DE COOPERATIVA</p>
+      <h1>Validar abordaje</h1>
+      <p
+        id="boarding-status"
+        class="admin-notice"
+        role="status"
+        aria-live="polite"
+        tabindex="-1"
+      >
+        Comprobando tu sesión…
+      </p>
+      <a id="boarding-login" href="/pages/login.html" hidden
+        >Ir al inicio de sesión</a
+      >
+
+      <section
+        id="boarding-content"
+        hidden
+        aria-labelledby="boarding-title"
+        class="admin-card"
+      >
+        <h2 id="boarding-title" class="h4">Boleto del pasajero</h2>
+        <p class="form-text">
+          Sirve para el boleto impreso y para el pase de Google Wallet. Cada
+          boleto solo puede abordar una vez.
+        </p>
+
+        <button
+          id="boarding-camera"
+          type="button"
+          class="btn btn-dark btn-lg w-100 mb-3"
+          hidden
+        >
+          Escanear QR con la cámara
+        </button>
+        <p id="boarding-camera-note" class="form-text" hidden></p>
+        <div id="boarding-camera-box" class="boarding-camera mb-3" hidden>
+          <video
+            id="boarding-video"
+            playsinline
+            muted
+            aria-label="Vista de la cámara"
+          ></video>
+          <button
+            id="boarding-camera-stop"
+            type="button"
+            class="btn btn-outline-dark mt-2"
+          >
+            Cerrar cámara
+          </button>
+        </div>
+
+        <form id="boarding-form" novalidate>
+          <label class="form-label" for="boarding-code"
+            >Código del boleto</label
+          >
+          <input
+            id="boarding-code"
+            class="form-control form-control-lg"
+            name="code"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="200"
+            aria-describedby="boarding-code-help"
+          />
+          <p id="boarding-code-help" class="form-text">
+            Los 26 caracteres que aparecen bajo el QR, o el texto completo del
+            QR.
+          </p>
+          <button id="boarding-submit" type="submit" class="btn btn-primary">
+            Validar
+          </button>
+        </form>
+
+        <section
+          id="boarding-result"
+          class="boarding-result mt-4"
+          role="status"
+          aria-live="assertive"
+          hidden
+        >
+          <h3 id="boarding-result-title" class="h5"></h3>
+          <ul id="boarding-result-lines" class="list-unstyled mb-0"></ul>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="/src/tickets/boarding-page.js"></script>
+    <script type="module" src="/src/auth/logout-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
+  </body>
+</html>

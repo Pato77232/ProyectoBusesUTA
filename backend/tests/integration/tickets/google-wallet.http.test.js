@@ -168,10 +168,14 @@ describe('BOLETOS-03: Google Wallet por HTTP', () => {
     expect(object.id).toBe(`${ISSUER}.${ticket.ticketId}`);
     expect(object.barcode.value).toBe(ticket.qrPayload);
     expect(object.ticketLeg.originName.defaultValue.value).toBe('Ambato');
+    // CRF-000033 (C1, opción a): solo el nombre del pasajero de este boleto; ninguna cédula.
+    expect(tickets.length).toBeGreaterThan(1);
+    expect(object.passengerNames).toBe(ticket.passenger.fullName);
+    expect(object.passengerType).toBe('SINGLE_PASSENGER');
     const json = JSON.stringify(claims);
     for (const t of tickets) {
       expect(json).not.toContain(t.passenger.identificationNumber);
-      expect(json).not.toContain(t.passenger.fullName);
+      if (t.ticketId !== ticket.ticketId) expect(json).not.toContain(t.passenger.fullName);
     }
   });
 

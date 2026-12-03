@@ -15,7 +15,7 @@ const manageTripDrivers = require('../../../src/modules/route-sheets/application
 
 const PASSWORD = 'clave-chofer-viaje-ficticia-2030';
 const DATE = '2030-01-01';
-const THIS_MIGRATION = '1794580000000-trip-driver-operations';
+const THIS_MIGRATION = '1794590000000-trip-driver-operations';
 // Primer viaje del fixture: Ambato 07:00 → Latacunga 08:00 (UTC-5).
 const FIRST_DEPARTURE = Date.parse(`${DATE}T07:00:00-05:00`);
 const MINUTE = 60 * 1000;

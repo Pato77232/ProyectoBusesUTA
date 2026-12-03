@@ -112,6 +112,7 @@ test("el oficinista y el cliente no duplican su panel", () => {
     "/pages/boleteria.html",
     "/pages/comprobantes.html",
     "/pages/acreditaciones.html",
+    "/pages/validar-abordaje.html",
   ]);
   assert.deepEqual(hrefs(roleNavLinks("CUSTOMER", "/pages/boletos.html")), [
     "/pages/mi-cuenta.html",
@@ -149,6 +150,7 @@ test("renderiza enlaces y marca la página actual", () => {
       "Vender en boletería",
       "Comprobantes",
       "Acreditar beneficios",
+      "Validar abordaje",
     ],
   );
   assert.deepEqual(anchors[2].attributes, { "aria-current": "page" });
@@ -174,7 +176,7 @@ test("con sesión monta el menú del rol autenticado", async () => {
     nav,
     path: "/pages/acreditaciones.html",
   });
-  assert.equal(links.length, 4);
+  assert.equal(links.length, 5);
   assert.equal(nav.hidden, false);
   assert.deepEqual(await mountRoleNav({ client: client({}), nav: null }), []);
 });
@@ -187,4 +189,26 @@ test("CRF-000044 (C-06): el oficinista llega a las hojas de ruta desde su menú"
   const editor = roleNavLinks("CLERK", "/pages/programar-hoja.html");
   assert.ok(hrefs(editor).includes("/pages/hojas-ruta.html"));
   assert.ok(editor.every(({ current }) => !current));
+});
+
+test("CRF-000069: el personal de la cooperativa llega a Validar abordaje desde su menú", () => {
+  const boarding = "/pages/validar-abordaje.html";
+  assert.ok(
+    hrefs(roleNavLinks("CLERK", "/pages/comprobantes.html")).includes(boarding),
+  );
+  const clerk = roleNavLinks("CLERK", boarding);
+  assert.deepEqual(
+    clerk.filter(({ current }) => current).map(({ href }) => href),
+    [boarding],
+  );
+  assert.deepEqual(hrefs(roleNavLinks("COOPERATIVE_ADMIN", boarding)), [
+    "/pages/operaciones-cooperativa.html",
+    boarding,
+  ]);
+  assert.deepEqual(hrefs(roleNavLinks("CUSTOMER", boarding)), [
+    "/pages/mi-cuenta.html",
+  ]);
+  assert.deepEqual(hrefs(roleNavLinks("SYSTEM_ADMIN", boarding)), [
+    "/pages/cooperativas.html",
+  ]);
 });
