@@ -144,7 +144,12 @@ test("renderiza enlaces y marca la página actual", () => {
   const anchors = nav.children[0].children.map((item) => item.children[0]);
   assert.deepEqual(
     anchors.map(({ textContent }) => textContent),
-    ["Hojas de ruta", "Vender en boletería", "Comprobantes", "Acreditar beneficios"],
+    [
+      "Hojas de ruta",
+      "Vender en boletería",
+      "Comprobantes",
+      "Acreditar beneficios",
+    ],
   );
   assert.deepEqual(anchors[2].attributes, { "aria-current": "page" });
   assert.deepEqual(anchors[0].attributes, {});
@@ -175,9 +180,10 @@ test("con sesión monta el menú del rol autenticado", async () => {
 });
 
 test("CRF-000044 (C-06): el oficinista llega a las hojas de ruta desde su menú", () => {
-  assert.deepEqual(hrefs(roleNavLinks("CLERK", "/pages/comprobantes.html")).slice(0, 1), [
-    "/pages/hojas-ruta.html",
-  ]);
+  assert.deepEqual(
+    hrefs(roleNavLinks("CLERK", "/pages/comprobantes.html")).slice(0, 1),
+    ["/pages/hojas-ruta.html"],
+  );
   const editor = roleNavLinks("CLERK", "/pages/programar-hoja.html");
   assert.ok(hrefs(editor).includes("/pages/hojas-ruta.html"));
   assert.ok(editor.every(({ current }) => !current));
