@@ -40,21 +40,45 @@ anota en el expediente quién es el titular.
    Guardar el archivo fuera del repositorio.
 3. **Autorizarla:** en la Pay & Wallet Console, *Users → Invite a user* con el correo de la
    cuenta de servicio y el rol **Developer**.
-4. **Clase del pase:** en Google Wallet API, crear una clase **Transit** con tipo **Bus**, nombre
-   del emisor «transViaje» y logo; anotar el sufijo del ID (lo que va después de `issuerId.`). Si
-   la consola no ofrece crear la clase, no se crea por código sin una nueva decisión del CCC.
-5. **Usuarios de prueba:** agregar los correos de Google de quienes probarán en Android.
+4. **Activar la Wallet API en la consola:** *API de Google Wallet → Build your first pass* y
+   aceptar sus términos (lo hace la persona titular). Ahí aparece el **ID de la entidad emisora**
+   (Issuer ID), distinto del *Merchant ID* del perfil.
+5. **Clase del pase:** la consola no tiene un botón para crear clases Transit. Se crea **desde la
+   misma consola**, sin código del proyecto: *API de Google Wallet → Validar → Validar la cadena
+   JSON de la API*, pegando un JWT sin firmar con `iss` = correo de la cuenta de servicio,
+   `payload.transitClasses` (id `<issuerId>.transviaje_bus`, `issuerName`, `reviewStatus:
+   UNDER_REVIEW`, `transitType: BUS`, `logo` con URL HTTPS pública) y un `transitObjects` de
+   demostración que la use. Pulsar **Validar** y luego **Hacer llamada a la API**; la consola
+   responde «Guardado».
+6. **Usuarios de prueba:** en modo demo solo pueden guardar pases las cuentas de Google con
+   acceso a la consola (*Usuarios*); invitar ahí a quienes probarán en Android.
+
+> Requisito de Google comprobado: si el pase lleva `passengerNames`, también debe llevar
+> `passengerType` (el código envía `SINGLE_PASSENGER`).
+
+### Configuración creada el 2 de diciembre de 2026 (CRF-000033)
+
+| Dato | Valor |
+|---|---|
+| Cuenta titular | cuenta de Google del equipo (opción A de C1) |
+| Proyecto de Google Cloud | `transviaje-wallet` |
+| Issuer ID | `3388000000023257382` |
+| Clase | `3388000000023257382.transviaje_bus` (Transit · Bus, «transViaje») |
+| Cuenta de servicio | `transviaje-wallet-signer@transviaje-wallet.iam.gserviceaccount.com`, rol Desarrollador |
+| Clave | archivo JSON fuera del repositorio, en la máquina de la responsable |
+
+Ninguno de estos datos es secreto salvo la clave, que nunca se versiona.
 
 ## Activarlo en local
 
 En el `.env` local (no versionado):
 
 ```
-GOOGLE_WALLET_ISSUER_ID=<Issuer ID numérico>
-GOOGLE_WALLET_CLASS_SUFFIX=<sufijo de la clase>
-GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL=<correo de la cuenta de servicio>
+GOOGLE_WALLET_ISSUER_ID=3388000000023257382
+GOOGLE_WALLET_CLASS_SUFFIX=transviaje_bus
+GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL=transviaje-wallet-signer@transviaje-wallet.iam.gserviceaccount.com
 GOOGLE_WALLET_PRIVATE_KEY_FILE=/run/secrets/google-wallet.json
-GOOGLE_WALLET_ORIGINS=<origen desde el que se abre la app>
+GOOGLE_WALLET_ORIGINS=<origen desde el que se abre la app, p. ej. http://localhost:8088>
 ```
 
 y un `docker-compose.override.yml` local (no versionado) que monte el JSON:
