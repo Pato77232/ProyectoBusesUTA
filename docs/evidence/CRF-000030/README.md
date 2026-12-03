@@ -12,7 +12,7 @@
 | Regla del proyecto: el rol Chofer se habilita según CRF-000030 | `AGENTS.md`, `docs/business-rules.md` |
 | `DRIVER` como rol de cooperativa: exige `cooperative_id`; no inicia sesión ni conserva la sesión si su cooperativa está inactiva | `auth/domain/identity.js`, `auth/application/login.use-case.js`, `auth/application/authenticate.use-case.js` |
 | Alta `POST /api/v1/auth/drivers`, solo para `COOPERATIVE_ADMIN` y en su propia cooperativa | `create-driver.use-case.js`, `pg-auth.repository.js`, `auth-router.js`, `auth/index.js`, `domain/ports.md` |
-| Migración `1794560000000-driver-role`: los CHECK de `users` admiten `DRIVER`. La reversión se niega mientras existan choferes. | `migrations/`, `scripts/migration-catalog.js` |
+| Migración `1794570000000-driver-role`: los CHECK de `users` admiten `DRIVER`. La reversión se niega mientras existan choferes. | `migrations/`, `scripts/migration-catalog.js` |
 | Pruebas | `tests/unit/auth/driver-role.test.js`, `tests/integration/auth/driver-role.http.test.js`. Las pruebas del catálogo de migraciones se actualizaron para registrar la migración nueva. |
 
 El chofer no recibe ningún permiso existente: todas las rutas autorizan por lista de roles y `DRIVER` no se agregó a ninguna.
@@ -21,7 +21,7 @@ El chofer no recibe ningún permiso existente: todas las rutas autorizan por lis
 
 Estas pruebas fijan el catálogo y el esquema; toda migración nueva debe registrarse en ellas. Ninguna se desactivó ni se debilitó:
 
-- `tests/unit/migration-catalog.test.js`: el catálogo pasa de 53 a 54 migraciones y se comprueba la posición exacta de `1794560000000-driver-role`.
+- `tests/unit/migration-catalog.test.js`: el catálogo pasa de 53 a 54 migraciones y se comprueba la posición exacta de `1794570000000-driver-role`.
 - `tests/integration/migration-catalog.test.js`: al actualizar desde develop, los CHECK de `users` deben quedar exactamente con `DRIVER` después de `CLERK`. Sigue el mismo patrón que ya usaba para `ACCESSIBLE` en `bus_seats`.
 
 ## Resultados

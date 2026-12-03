@@ -234,6 +234,7 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'bus_catalog_entries',
       'bus_seat_type_assignments',
       'cooperative_logos',
+      'cooperative_previous_logos',
       'customer_profiles',
       'place_cantons',
       'place_provinces',

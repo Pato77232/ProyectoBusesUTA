@@ -10,7 +10,7 @@ const SessionBrowser = require('../../helpers/session-browser');
 
 const PASSWORD = 'contraseña ficticia de prueba';
 const env = { JWT_SECRET: 'test-only-driver-secret-not-for-production-123' };
-const THIS_MIGRATION = '1794560000000-driver-role';
+const THIS_MIGRATION = '1794570000000-driver-role';
 const driverPath = '/api/v1/auth/drivers';
 const body = { email: 'chofer@example.ec', password: PASSWORD };
 let pool;

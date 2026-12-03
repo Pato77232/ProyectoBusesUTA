@@ -1,0 +1,53 @@
+200 /assets/brand/logo-transviaje.png (image/png) ← index.html, pages/acreditaciones.html, pages/administrador-cooperativa.html, pages/boleteria.html, pages/boletos.html, pages/buscar-viajes.html, pages/buses.html, pages/catalogos-buses.html, pages/comprobantes.html, pages/cooperativas.html, pages/crear-frecuencia.html, pages/frecuencias.html, pages/grupos-buses.html, pages/historial-reservas.html, pages/hojas-ruta.html, pages/login.html, pages/mi-cuenta.html, pages/mi-perfil.html, pages/oficinistas.html, pages/operaciones-cooperativa.html, pages/perfil-cooperativa.html, pages/plantillas-asientos.html, pages/programar-hoja.html, pages/recuperar-cuenta.html, pages/registrar-bus.html, pages/registro.html, pages/reservas.html, pages/restablecer.html, pages/tipos-asiento.html
+200 /assets/favicon.svg (image/svg+xml) ← index.html, pages/acreditaciones.html, pages/administrador-cooperativa.html, pages/boleteria.html, pages/boletos.html, pages/buscar-viajes.html, pages/buses.html, pages/comprobantes.html, pages/cooperativas.html, pages/crear-frecuencia.html, pages/frecuencias.html, pages/grupos-buses.html, pages/historial-reservas.html, pages/hojas-ruta.html, pages/login.html, pages/mi-cuenta.html, pages/mi-perfil.html, pages/oficinistas.html, pages/operaciones-cooperativa.html, pages/perfil-cooperativa.html, pages/plantillas-asientos.html, pages/programar-hoja.html, pages/recuperar-cuenta.html, pages/registrar-bus.html, pages/registro.html, pages/reservas.html, pages/restablecer.html, pages/tipos-asiento.html
+200 /assets/vendor/bootstrap-5.3.8/bootstrap.min.css (text/css) ← index.html, pages/acreditaciones.html, pages/administrador-cooperativa.html, pages/boleteria.html, pages/boletos.html, pages/buscar-viajes.html, pages/buses.html, pages/catalogo-geografico.html, pages/catalogos-buses.html, pages/comprobantes.html, pages/cooperativas.html, pages/crear-frecuencia.html, pages/frecuencias.html, pages/grupos-buses.html, pages/historial-reservas.html, pages/hojas-ruta.html, pages/horarios-frecuencias.html, pages/login.html, pages/mi-cuenta.html, pages/mi-perfil.html, pages/oficinistas.html, pages/operaciones-cooperativa.html, pages/perfil-cooperativa.html, pages/plantillas-asientos.html, pages/programar-hoja.html, pages/recuperar-cuenta.html, pages/registrar-bus.html, pages/registro.html, pages/reservas.html, pages/restablecer.html, pages/tipos-asiento.html
+200 /src/admin/admin-page.js (application/javascript) ← pages/administrador-cooperativa.html, pages/cooperativas.html, pages/oficinistas.html
+200 /src/admin/bus-catalog-page.js (application/javascript) ← pages/catalogos-buses.html
+200 /src/admin/cooperative-branding.js (application/javascript) ← pages/comprobantes.html, pages/operaciones-cooperativa.html
+200 /src/admin/cooperative-profile-page.js (application/javascript) ← pages/perfil-cooperativa.html
+200 /src/admin/geographic-catalog-page.js (application/javascript) ← pages/catalogo-geografico.html
+200 /src/admin/operations-page.js (application/javascript) ← pages/operaciones-cooperativa.html
+200 /src/auth/login-page.js (application/javascript) ← pages/login.html
+200 /src/auth/logout-page.js (application/javascript) ← pages/acreditaciones.html, pages/administrador-cooperativa.html, pages/boleteria.html, pages/buses.html, pages/catalogos-buses.html, pages/comprobantes.html, pages/cooperativas.html, pages/crear-frecuencia.html, pages/frecuencias.html, pages/grupos-buses.html, pages/hojas-ruta.html, pages/oficinistas.html, pages/operaciones-cooperativa.html, pages/perfil-cooperativa.html, pages/plantillas-asientos.html, pages/programar-hoja.html, pages/registrar-bus.html
+200 /src/auth/password-reset-page.js (application/javascript) ← pages/recuperar-cuenta.html, pages/restablecer.html
+200 /src/auth/profile-page.js (application/javascript) ← pages/mi-perfil.html
+200 /src/auth/register-page.js (application/javascript) ← pages/registro.html
+200 /src/auth/session-link-page.js (application/javascript) ← index.html, pages/buscar-viajes.html
+200 /src/bookings/benefits-page.js (application/javascript) ← pages/acreditaciones.html
+200 /src/bookings/dashboard-page.js (application/javascript) ← pages/mi-cuenta.html
+200 /src/bookings/history-page.js (application/javascript) ← pages/historial-reservas.html
+200 /src/bookings/page.js (application/javascript) ← pages/reservas.html
+200 /src/counter/counter-page.js (application/javascript) ← pages/boleteria.html
+200 /src/fleet/bus-group-page.js (application/javascript) ← pages/grupos-buses.html
+200 /src/fleet/bus-inventory-page.js (application/javascript) ← pages/buses.html
+200 /src/fleet/bus-page.js (application/javascript) ← pages/registrar-bus.html
+200 /src/fleet/seat-layout-page.js (application/javascript) ← pages/plantillas-asientos.html
+200 /src/fleet/seat-type-page.js (application/javascript) ← pages/tipos-asiento.html
+200 /src/frequencies/frequency-page.js (application/javascript) ← pages/crear-frecuencia.html
+200 /src/frequencies/list-page.js (application/javascript) ← pages/frecuencias.html
+200 /src/frequencies/schedule-page.js (application/javascript) ← pages/horarios-frecuencias.html
+200 /src/payments/pending-page.js (application/javascript) ← pages/comprobantes.html
+200 /src/route-sheets/editor-page.js (application/javascript) ← pages/programar-hoja.html
+200 /src/route-sheets/list-page.js (application/javascript) ← pages/hojas-ruta.html
+200 /src/search/home-search.js (application/javascript) ← index.html
+200 /src/search/search-page.js (application/javascript) ← pages/buscar-viajes.html
+200 /src/search/search-places.js (application/javascript) ← index.html, pages/buscar-viajes.html
+200 /src/shell/role-nav-page.js (application/javascript) ← pages/acreditaciones.html, pages/administrador-cooperativa.html, pages/boleteria.html, pages/boletos.html, pages/buses.html, pages/catalogo-geografico.html, pages/catalogos-buses.html, pages/comprobantes.html, pages/crear-frecuencia.html, pages/frecuencias.html, pages/grupos-buses.html, pages/historial-reservas.html, pages/hojas-ruta.html, pages/horarios-frecuencias.html, pages/mi-perfil.html, pages/oficinistas.html, pages/perfil-cooperativa.html, pages/plantillas-asientos.html, pages/programar-hoja.html, pages/registrar-bus.html, pages/tipos-asiento.html
+200 /src/styles/admin.css (text/css) ← pages/administrador-cooperativa.html, pages/catalogos-buses.html, pages/cooperativas.html, pages/oficinistas.html, pages/operaciones-cooperativa.html, pages/perfil-cooperativa.html, pages/tipos-asiento.html
+200 /src/styles/app.css (text/css) ← index.html, pages/acreditaciones.html, pages/administrador-cooperativa.html, pages/boleteria.html, pages/boletos.html, pages/buscar-viajes.html, pages/buses.html, pages/catalogos-buses.html, pages/comprobantes.html, pages/cooperativas.html, pages/crear-frecuencia.html, pages/frecuencias.html, pages/grupos-buses.html, pages/historial-reservas.html, pages/hojas-ruta.html, pages/horarios-frecuencias.html, pages/login.html, pages/mi-cuenta.html, pages/mi-perfil.html, pages/oficinistas.html, pages/operaciones-cooperativa.html, pages/perfil-cooperativa.html, pages/plantillas-asientos.html, pages/programar-hoja.html, pages/recuperar-cuenta.html, pages/registrar-bus.html, pages/registro.html, pages/reservas.html, pages/restablecer.html, pages/tipos-asiento.html
+200 /src/styles/benefits.css (text/css) ← pages/acreditaciones.html
+200 /src/styles/cooperative-branding.css (text/css) ← pages/comprobantes.html, pages/operaciones-cooperativa.html, pages/perfil-cooperativa.html
+200 /src/styles/counter.css (text/css) ← pages/boleteria.html
+200 /src/styles/frequency-form.css (text/css) ← pages/crear-frecuencia.html
+200 /src/styles/frequency-list.css (text/css) ← pages/frecuencias.html
+200 /src/styles/login.css (text/css) ← pages/login.html, pages/recuperar-cuenta.html, pages/registro.html, pages/restablecer.html
+200 /src/styles/payments.css (text/css) ← pages/comprobantes.html
+200 /src/styles/place-combobox.css (text/css) ← index.html, pages/buscar-viajes.html
+200 /src/styles/route-sheet-editor.css (text/css) ← pages/programar-hoja.html
+200 /src/styles/route-sheets.css (text/css) ← pages/hojas-ruta.html
+200 /src/styles/seat-layouts.css (text/css) ← pages/plantillas-asientos.html, pages/registrar-bus.html
+200 /src/styles/tickets.css (text/css) ← pages/boletos.html
+200 /src/tickets/tickets-page.js (application/javascript) ← pages/boletos.html
+OBJETIVO 200 /src/styles/cooperative-branding.css text/css 1442 bytes
+OBJETIVO 200 /src/styles/place-combobox.css text/css 1077 bytes
+Recursos: 50 · fallidos: 0

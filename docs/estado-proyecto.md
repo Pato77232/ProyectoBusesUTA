@@ -4,7 +4,24 @@
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
 |---|---|---|---|
-| [Módulo y usuario chofer](specs/CRF-000030.md), T1a (issue #152) | Edwin | En `feature/CRF-000030-modulo-usuario-chofer`, desde `develop` 8271631; sin commit. Rol `DRIVER` como personal de cooperativa (migración `1794560000000-driver-role` con reversión protegida), alta `POST /api/v1/auth/drivers` solo para el administrador de la cooperativa, y AGENTS.md y business-rules actualizados. Unitarias 2584/2584, integración propia 11/11, lint limpio; la suite de integración completa no tiene fallos nuevos frente a develop, salvo un tiempo de espera documentado. | Registrar en el expediente las respuestas D1 a las condiciones del CCC, commit y PR. Siguen T1b (pantalla) y T1c (asignación); T4 espera PR #200. [Evidencia](evidence/CRF-000030/). |
+| [Módulo y usuario chofer](specs/CRF-000030.md), T1a (issue #152) | Edwin | En `feature/CRF-000030-modulo-usuario-chofer`, desde `develop` 8271631; sin commit. Rol `DRIVER` como personal de cooperativa (migración `1794570000000-driver-role` con reversión protegida), alta `POST /api/v1/auth/drivers` solo para el administrador de la cooperativa, y AGENTS.md y business-rules actualizados. Unitarias 2584/2584, integración propia 11/11, lint limpio; la suite de integración completa no tiene fallos nuevos frente a develop, salvo un tiempo de espera documentado. | Registrar en el expediente las respuestas D1 a las condiciones del CCC, commit y PR. Siguen T1b (pantalla) y T1c (asignación); T4 espera PR #200. [Evidencia](evidence/CRF-000030/). |
+## CRF-000066 / A-01 — primera ejecución del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Actualizar el logo de una cooperativa](specs/CRF-000066.md), issue #156 | Shirley, asignada en el expediente | Implementación en `feature/CRF-000066-actualizar-logo`, desde `develop` `aba7d79`. Migración `1794560000000-cooperative-previous-logos` (reversible; no toca el logo vigente); reemplazar el logo conserva el anterior en una transacción; `GET /me/logo/previous` y `POST /me/logo/restore` (solo administrador de la cooperativa de la sesión, CSRF) intercambian vigente y anterior. Perfil con vista del logo anterior y restitución con confirmación. Procedimiento estándar en `docs/procedimientos/actualizar-logo-cooperativa.md` (C2). Desviación: el logo de la búsqueda pasa a `no-cache` para reflejar el cambio al instante. Backend: lint, formato de los archivos cambiados, unitarias 2.576/2.576 e integración de logos, perfil, cooperativas y catálogo 87/87 en PostgreSQL aislado. Frontend: lint y 644/644. Verificación real con API, PostgreSQL y Chrome: 13/13 (reemplazo, panel, búsqueda, restitución, confirmación, 360 px). | Pendiente: C1 (el CCC revisa la autorización registrada como actividad), decisión de la desviación, PR hacia `develop`, pruebas de Leslie y revisión. |
+
+## CRF-000025 / C-25 — implementación local, 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| Organización del contenido, la interfaz y la experiencia de usuario (issue #147) | Edwin | En `feature/CRF-000025-organizacion-contenidos-interfaz`, desde `develop` a4ce8d6; sin commit. Menú compartido por rol (`frontend/src/shell/role-nav.js`) en 21 páginas internas, Administración General agrupada en Cooperativas, Usuarios y Catálogos, «Horarios de frecuencias» y «Mis boletos» a un clic desde su panel; la imagen sirve `perfil-cooperativa.html`. Frontend 645/645 y lint limpio; prueba de humo por rol en navegador aprobada a 1280 y 375 px. Sin cambios en backend. Corrección de la ronda 1 (David, 02/12/2026): la imagen publica `cooperative-branding.css` y `place-combobox.css`; 50/50 recursos responden 200 en la imagen reconstruida (antes 2 con 404) y la prueba por rol se repitió aprobada. | PR #193 abierto; registrar la corrección, volver a enviar a pruebas y nueva revisión. [Evidencia](evidence/CRF-000025/). |
+
+## CRF-000024 / C-24 — verificación del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| Verificación de la venta de boletos para la demostración, issue #146 | Edwin, asignada por David | Verificada localmente en `feature/CRF-000024-verificar-boletos-demostracion`, desde `develop` `08bbd46`; sin push | Los cuatro criterios se cumplen con `npm run test:sale-demo` (pila completa, navegador real): venta hasta el boleto QR, compra con sesión (401 sin ella), menor solo con responsable adulto y comprobante con revisión o motivo obligatorios. Corrección D1 de `frontend/package.json` en `9e8f1f0`. Frontend 625/625; backend 2.534 unitarias e integración 817/877 por fallos previos de otros módulos (H2–H4). [Evidencia y guion](evidence/CRF-000024/README.md). Pendiente: revisión humana, desviación de D1 para David, commits restantes y push. |
 
 ## CRF-000044 / C-06 — implementación local, 3 de diciembre de 2026
 
