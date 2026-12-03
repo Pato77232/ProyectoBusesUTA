@@ -12,6 +12,11 @@ const destinations = {
     href: "/pages/comprobantes.html",
     label: "Comprobantes pendientes",
   },
+  // CRF-000030 T2: el chofer entra a sus viajes asignados.
+  DRIVER: {
+    href: "/pages/viajes-chofer.html",
+    label: "Mis viajes",
+  },
   // T10: el panel tiene su propio cierre de sesión, así que también se entra
   // directamente cuando la sesión ya estaba abierta.
   CUSTOMER: {

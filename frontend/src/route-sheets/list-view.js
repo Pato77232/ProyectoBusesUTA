@@ -27,7 +27,14 @@ export function createRouteSheetListView(document) {
       for (const name of ["busGroupId", "fromDate", "toDate", "status"])
         form.elements[name].value = "";
     },
-    render({ mode, message, groups = [], rows: sheets = [], filters = {} }) {
+    render({
+      mode,
+      message,
+      groups = [],
+      rows: sheets = [],
+      filters = {},
+      assignDrivers = false,
+    }) {
       lastMode = mode;
       find("#status").textContent = message;
       find("#status-panel").dataset.mode = mode;
@@ -69,6 +76,12 @@ export function createRouteSheetListView(document) {
         link.href = `/pages/programar-hoja.html?id=${encodeURIComponent(sheet.id)}`;
         link.className = "btn btn-outline-dark";
         action.append(link);
+        if (assignDrivers && sheet.status === "PUBLISHED") {
+          const drivers = element("a", "Asignar choferes");
+          drivers.href = `/pages/choferes-hoja.html?id=${encodeURIComponent(sheet.id)}`;
+          drivers.className = "btn btn-outline-dark ms-2";
+          action.append(drivers);
+        }
         row.append(action);
         rows.append(row);
       }
