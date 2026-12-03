@@ -1,0 +1,20 @@
+CRF-000030 T1b–T3 · integración con PostgreSQL efímero (docker-compose.test.yml, base limpia), 03/12/2026
+Rama feature/CRF-000030 sobre 514746b (develop integrado), cambios de T1b–T3 sin commit.
+
+Test Suites: 11 failed, 80 passed, 91 total
+Tests:       63 failed, 856 passed, 919 total
+
+Propias, todas superadas en la suite completa:
+  tests/integration/route-sheets/trip-drivers.http.test.js   7/7
+  tests/integration/auth/driver-role.http.test.js            11/11
+  tests/integration/migration-catalog.test.js                superada (registra la migración y sus dos tablas)
+
+Fallos (63), ninguno en código de CRF-000030:
+  - 56 en las 10 suites previas de develop ya documentadas en integracion.txt
+    (listas TRUNCATE sin tablas recientes).
+  - 7 en tests/integration/route-sheets/route-sheet-routes.test.js, en su beforeEach (línea 113):
+    "cannot truncate a table referenced in a foreign key constraint". La tabla que lo impide es
+    cooperative_previous_logos (FK a cooperatives), que llegó desde develop con CRF-000066 y no
+    figura en esa lista TRUNCATE. Aparece desde la integración de develop (514746b); la base
+    de T1a era anterior. Las tablas de CRF-000030 no tienen FK, comprobado en pg_constraint.
+  - El tiempo de espera de commercial-totals-migration registrado en T1a no se repitió.

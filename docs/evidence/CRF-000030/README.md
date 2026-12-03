@@ -1,4 +1,4 @@
-# CRF-000030 (C-30) · Módulo y usuario chofer — T1a
+# CRF-000030 (C-30) · Módulo y usuario chofer — T1a a T3
 
 - **Solicitud:** issue #152. Aprobada con condiciones por David (CCC). Responsable: Edwin.
 - **Rama:** `feature/CRF-000030-modulo-usuario-chofer`, desde `develop` `8271631`.
@@ -42,6 +42,26 @@ Detalle en [pruebas.txt](pruebas.txt) e [integracion.txt](integracion.txt).
 - H1. En el primer intento, la prueba propia dejaba un `DRIVER` en la base compartida. Como la migración se niega a revertir con choferes, las suites posteriores que revierten migraciones fallaban en cascada. Se corrigió: la prueba limpia sus choferes al terminar.
 - H2 (previo, no corregido). En develop, 10 suites de integración fallan porque sus listas TRUNCATE no incluyen tablas recientes. Requiere su propia solicitud.
 
+## T1b, T1c, T2 y T3 (sin commit)
+
+| Tarea | Cambio | Archivos principales |
+|---|---|---|
+| T1b | Pantalla para crear choferes, enlazada desde el menú y la tarjeta Personal | `frontend/pages/choferes.html`, `src/admin/account-controller.js`, `admin-page.js`, `shell/role-nav.js`, `operaciones-cooperativa.html` |
+| T1c | Asignación de chofer por viaje publicado (API y pantalla) | `route-sheets/application/use-cases/manage-trip-drivers.use-case.js`, `pg-trip-operation-repository.js`, `trip-driver.controller.js`, `route-sheet.routes.js`; `frontend/pages/choferes-hoja.html`, `src/route-sheets/trip-drivers-*.js`, `list-controller.js`, `list-view.js` |
+| T2 | Panel del chofer con sus viajes | `operate-driver-trips.use-case.js`; `frontend/pages/viajes-chofer.html`, `src/driver/` |
+| T3 | Inicio en la ventana de 60 min antes de la salida y fin | `domain/services/trip-operation-rules.js`, `domain/errors/trip-operation-errors.js` |
+| Datos | Migración `1794580000000-trip-driver-operations`, sin FK y con reversión protegida | `migrations/`, `scripts/migration-catalog.js`, `domain/ports/trip-operation-ports.md` |
+| Publicación | Páginas y `src/driver` en la imagen; pruebas y lint de `driver` en `package.json` | `frontend/Dockerfile`, `frontend/package.json` |
+
+Pruebas existentes actualizadas para registrar la migración nueva (mismo patrón de CRF-000066): `tests/unit/migration-catalog.test.js` (55 → 56) y la lista de tablas nuevas de `tests/integration/migration-catalog.test.js`.
+
+Resultados en [pruebas-t1b-t3.txt](pruebas-t1b-t3.txt) e [integracion-t1b-t3.txt](integracion-t1b-t3.txt). Resumen: backend unitarias 2610/2610, integración propia 7/7, frontend 675/675, lints limpios, imagen del frontend comprobada.
+
+### Hallazgos de T1b–T3
+
+- H3 (previo, de develop). `route-sheet-routes.test.js` falla desde la integración de develop: su TRUNCATE no incluye `cooperative_previous_logos` (CRF-000066). No se corrige aquí por estar fuera de alcance.
+- H4. Tres pruebas del frontend usaban `DRIVER` como rol desconocido. Con autorización de Edwin se cambió solo el rol de ejemplo por `CONTROLLER`, y el chofer recibió destino de inicio, enlace de sesión y menú (spec §6). Su acceso se prueba aparte.
+
 ## Siguiente tarea
 
-T1b es la pantalla del administrador para crear choferes. T1c, la asignación del chofer a cada servicio de la hoja de ruta. T4 sigue bloqueada hasta que PR #200 (CRF-000069) esté en develop.
+T4 y T6 siguen bloqueadas hasta que PR #200 (CRF-000069) esté en develop; T5 necesita definir el pasajero sin datos; T7 depende de T4–T6.
