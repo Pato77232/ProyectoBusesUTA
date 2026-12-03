@@ -49,3 +49,22 @@ secure». En producción el sitio se sirve por HTTPS y no hace falta.
 | `camara-telefono-escaneando.png` | Cámara del teléfono leyendo el QR del boleto en la pantalla de la PC |
 | `camara-telefono-confirmado.png` | Abordaje confirmado tras el escaneo con la cámara |
 | `camara-telefono-ya-usado.png` | Segundo escaneo del mismo boleto rechazado |
+| `menu-oficinista-validar-abordaje.jpg` | Ronda 2: «Validar abordaje» en el menú «Oficina» del oficinista |
+| `pantalla-abordaje-con-menu.jpg` | Ronda 2: la pantalla de abordaje con el menú compartido del personal |
+| `panel-administrador-abordaje.jpg` | Ronda 2: tarjeta «Abordaje» en el panel de operaciones del administrador |
+
+## Ronda 2 — acceso desde el menú
+
+Al integrar develop con CRF-000025 (menú único por rol) la pantalla quedó sin enlace en ningún
+menú ni panel, así que el personal no tenía cómo llegar a ella. Se corrigió:
+
+- `frontend/src/shell/role-nav.js`: «Validar abordaje» en el menú «Oficina» del oficinista y en
+  una sección «Abordaje» del administrador de la cooperativa. El cliente y el administrador
+  general solo ven el enlace a su propio panel.
+- `pages/validar-abordaje.html`: cabecera con el menú compartido del personal.
+- `pages/operaciones-cooperativa.html`: tarjeta «Abordaje» con el botón «Validar abordaje».
+- Pruebas: nueva prueba del menú para CRF-000069 y de la cabecera y el panel. Se actualizaron
+  en `tests/shell/role-nav.test.js` tres expectativas que fijan la lista exacta del menú del
+  oficinista, porque el menú ahora incluye la nueva opción; no se quitó ninguna comprobación.
+- Verificado en Chrome con API y PostgreSQL: el oficinista abre la pantalla desde su menú y el
+  administrador desde la tarjeta del panel; en la pantalla, el menú marca «Validar abordaje».
