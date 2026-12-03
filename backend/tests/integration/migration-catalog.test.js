@@ -219,6 +219,8 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
         .filter((table) => !Object.hasOwn(before.data, table))
         .sort(),
     ).toEqual([
+      'advertising_contracts',
+      'advertising_routes',
       'auth_email_actions',
       'auth_guest_buyers',
       'auth_guest_sessions',

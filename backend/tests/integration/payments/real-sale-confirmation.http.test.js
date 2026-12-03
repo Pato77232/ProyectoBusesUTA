@@ -123,7 +123,7 @@ beforeAll(() => {
 beforeEach(async () => {
   assertTestDatabase();
   await pool.query(
-    `TRUNCATE booking_guest_access_tokens, booking_proof_receipt_results, booking_seat_allocations,
+    `TRUNCATE advertising_routes, advertising_contracts, booking_guest_access_tokens, booking_proof_receipt_results, booking_seat_allocations,
       bookings, booking_trip_locks, payment_proof_notification_outbox, payment_proofs,
       auth_sessions, customer_profiles, users`,
   );
