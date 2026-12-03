@@ -1,15 +1,53 @@
 const express = require('express');
 
+// CRF-000069: hora del primer abordaje en horario de Ecuador para el mensaje del 409.
+const ecuadorTime = new Intl.DateTimeFormat('es-EC', {
+  timeZone: 'America/Guayaquil',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+
+function alreadyBoarded(boarding) {
+  const when = ecuadorTime.format(new Date(boarding.boardedAt));
+  // «a. m.» ya termina en punto: no se agrega otro.
+  const message = `Este boleto ya se usó para abordar el ${when}${when.endsWith('.') ? '' : '.'}`;
+  return {
+    error: { code: 'BOARDING_ALREADY_USED', message },
+    boarding,
+  };
+}
+
 /**
  * Rutas de Boletos para el CUSTOMER autenticado y la reimpresión de boletería del CLERK.
  * El propietario sale de la sesión verificada; el navegador solo indica qué reserva quiere ver.
  */
-function createTicketRouter({ auth, viewOwnerTickets, getGoogleWalletLink, googleWalletEnabled }) {
+function createTicketRouter({
+  auth,
+  viewOwnerTickets,
+  getGoogleWalletLink,
+  validateBoarding,
+  googleWalletEnabled,
+}) {
   const router = express.Router();
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
   });
+  // CRF-000069: el oficinista o el administrador validan el QR del boleto al abordar.
+  // La cooperativa sale de la sesión; el cuerpo solo trae el texto leído del QR.
+  if (validateBoarding)
+    router.post(
+      '/boardings',
+      auth.authenticate,
+      auth.authorize('CLERK', 'COOPERATIVE_ADMIN'),
+      auth.csrfProtection,
+      async (req, res) => {
+        const boarding = await validateBoarding({ qr: req.body?.qr, actor: req.auth?.user });
+        if (boarding.status === 'ALREADY_BOARDED')
+          return res.status(409).json(alreadyBoarded(boarding));
+        res.json({ boarding });
+      },
+    );
   // BOOK-CAJA-02: el oficinista ve y reimprime los boletos de las ventas de boletería de su
   // cooperativa. El propietario `counter:<cooperativa>` sale de la sesión, nunca de la URL.
   router.get(

@@ -1,0 +1,67 @@
+[
+  {
+    "name": "el cliente inicia sesión",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "el pase de Google Wallet lleva el QR del boleto",
+    "ok": true,
+    "detail": "TRANSVIAJE:TICKET:LHLB5OWN5C5EO3FUXXIXZBCYFY"
+  },
+  {
+    "name": "un cliente no ve el formulario de abordaje",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "el oficinista inicia sesión",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "sin BarcodeDetector se ofrece escribir el código",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "el QR del pase de Google Wallet se valida: abordaje confirmado",
+    "ok": true,
+    "detail": "{\"tone\":\"success\",\"title\":\"Abordaje confirmado\",\"text\":\"Abordaje confirmado\\nPasajero: Pasajera QA Uno (1 de 2)\\nViaje: Ambato → Latacunga\\nSalida: 10 nov 2026, 8:00 a. m.\\nBoleto: LHLB5OWN5C5EO3FUXXIXZBCYFY\"}"
+  },
+  {
+    "name": "el mismo boleto ya no puede volver a usarse (indica cuándo)",
+    "ok": true,
+    "detail": "{\"tone\":\"warning\",\"title\":\"Boleto ya usado\",\"text\":\"Boleto ya usado\\nEste boleto ya se usó para abordar el 3/12/26, 12:27 a. m.\"}"
+  },
+  {
+    "name": "el QR impreso del boleto 2 se valida igual",
+    "ok": true,
+    "detail": "{\"tone\":\"success\",\"title\":\"Abordaje confirmado\",\"text\":\"Abordaje confirmado\\nPasajero: Pasajero QA Dos (2 de 2)\\nViaje: Ambato → Latacunga\\nSalida: 10 nov 2026, 8:00 a. m.\\nBoleto: AHNB4WZCPW7EDAGP3DLISBN25U\"}"
+  },
+  {
+    "name": "un boleto inexistente se rechaza sin datos",
+    "ok": true,
+    "detail": "{\"tone\":\"error\",\"title\":\"Boleto no válido\",\"text\":\"Boleto no válido\\nNo hay un boleto válido de tu cooperativa con este código.\"}"
+  },
+  {
+    "name": "un texto que no es boleto se rechaza",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "sin desbordamiento horizontal en 360 px",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "otra cooperativa no puede validar el boleto",
+    "ok": true,
+    "detail": "{\"tone\":\"error\",\"title\":\"Boleto no válido\",\"text\":\"Boleto no válido\\nNo hay un boleto válido de tu cooperativa con este código.\"}"
+  },
+  {
+    "name": "solo quedaron 2 boletos abordados",
+    "ok": true,
+    "detail": "2"
+  }
+]
