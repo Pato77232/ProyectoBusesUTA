@@ -222,7 +222,7 @@ test('GET sin sesión devuelve 401', async () => {
   expect((await browser.list()).status).toBe(401);
 });
 
-test.each(['SYSTEM_ADMIN', 'CUSTOMER', 'CLERK'])('GET con %s devuelve 403', async (role) => {
+test.each(['SYSTEM_ADMIN', 'CUSTOMER'])('GET con %s devuelve 403', async (role) => {
   const email = `${role.toLowerCase()}@example.ec`;
   const browser = new Browser(email);
   await browser.signIn();
@@ -257,4 +257,23 @@ test('GET devuelve lista vacía si no hay grupos', async () => {
   const res = await browser.list();
   expect(res.status).toBe(200);
   expect(await res.json()).toEqual({ busGroups: [] });
+});
+
+test('oficinista consulta solo grupos propios sin poder crearlos', async () => {
+  const admin = new Browser();
+  await admin.signIn();
+  await admin.create({ name: 'Propio', category: 'LONG_ROUTE' });
+  const other = new Browser('cooperative_admin2@example.ec');
+  await other.signIn();
+  await other.create({ name: 'Ajeno', category: 'LONG_ROUTE' });
+  const browser = new Browser('clerk@example.ec');
+  await browser.signIn();
+  const res = await browser.list();
+  expect(res.status).toBe(200);
+  const { busGroups } = await res.json();
+  expect(busGroups).toHaveLength(1);
+  expect(busGroups[0].name).toBe('Propio');
+  const own = await pool.query('SELECT id FROM bus_groups WHERE cooperative_id=$1', [coop1]);
+  expect(busGroups.map((group) => group.id)).toEqual(own.rows.map((group) => group.id));
+  expect((await browser.create({ name: 'No autorizado', category: 'LONG_ROUTE' })).status).toBe(403);
 });

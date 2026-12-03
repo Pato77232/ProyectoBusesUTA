@@ -157,7 +157,7 @@ test('exige autenticación y CSRF sin persistir solicitudes rechazadas', async (
   expect((await (await admin.request(path())).json()).revision).toBe(0);
 });
 
-test.each(['CLERK', 'CUSTOMER', 'SYSTEM_ADMIN'])(
+test.each(['CUSTOMER', 'SYSTEM_ADMIN'])(
   'no habilita programación al rol %s',
   async (role) => {
     const email = `${role.toLowerCase()}@example.ec`;
@@ -518,4 +518,13 @@ test('conserva las versiones al guardar y publicar, con acceso por cooperativa',
   expect(versions).toHaveLength(2);
   expect(versions[0]).toMatchObject({ version_number: 2, action: 'PUBLISH' });
   expect(versions[1]).toEqual(first);
+});
+
+test('CRF-44: oficinista consulta y guarda programación propia', async () => {
+  await user('clerk44@example.ec', 'CLERK', f.cooperativeId);
+  const browser = new Browser(url);
+  await browser.login('clerk44@example.ec', PASSWORD);
+  expect((await browser.request(path())).status).toBe(200);
+  expect((await browser.request(path(), 'PUT', f.body)).status).toBe(200);
+  expect((await (await browser.request(path())).json()).revision).toBe(1);
 });

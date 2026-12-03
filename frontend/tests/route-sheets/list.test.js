@@ -69,7 +69,7 @@ test('distingue vacío de ausencia de grupos', async () => {
   await f.controller.load();
   assert.match(f.last().message, /no tiene grupos/);
 });
-for (const role of ['CUSTOMER', 'CLERK', 'SYSTEM_ADMIN'])
+for (const role of ['CUSTOMER', 'SYSTEM_ADMIN'])
   test(`rol ${role} no consulta datos operativos`, async () => {
     const f = fixture();
     f.user.role = role;
@@ -203,4 +203,12 @@ test('fechas civiles y filtros inválidos se validan sin consultas ni tenant ele
   }
   assert.deepEqual(f.calls, []);
   assert.deepEqual(readFilters({ status: '' }), {});
+});
+
+test('oficinista consulta las hojas de su cooperativa', async () => {
+  const f = fixture();
+  f.user.role = 'CLERK';
+  await f.controller.load();
+  assert.equal(f.last().mode, 'ready');
+  assert.equal(f.last().rows.length, 1);
 });
