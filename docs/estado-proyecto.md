@@ -6,6 +6,12 @@
 |---|---|---|---|
 | [Validar el QR del boleto al abordar](specs/CRF-000069.md), issue #198 | Shirley, asignada por el CCC | Rama `feature/CRF-000069-validar-qr-abordaje` desde `develop` `1d2f3d9`. C1: `AGENTS.md` autoriza la validación de abordaje del personal de cooperativa. Migración `1794550000000-ticket-boardings` (reversible). `POST /api/v1/tickets/boardings` para CLERK y COOPERATIVE_ADMIN con CSRF; marca atómica (C2). Reservas expone `findSoldForBoarding` (solo lectura; desviación a registrar). Pantalla `pages/validar-abordaje.html` con cámara (`BarcodeDetector`) y código escrito. Unitarias 2.596/2.596, integración de boletos 20/20 (C2: 4 simultáneas, 1 aprobada), frontend 649/649, Chrome 13/13 incluido el QR de Google Wallet. Cámara de un Android real: escaneo confirmado y segundo escaneo rechazado (`docs/evidence/CRF-000069`). | Pendiente: pruebas de Leslie y revisión del PR hacia `develop`. |
 
+## CRF-000025 / C-25 — implementación local, 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| Organización del contenido, la interfaz y la experiencia de usuario (issue #147) | Edwin | En `feature/CRF-000025-organizacion-contenidos-interfaz`, desde `develop` a4ce8d6; sin commit. Menú compartido por rol (`frontend/src/shell/role-nav.js`) en 21 páginas internas, Administración General agrupada en Cooperativas, Usuarios y Catálogos, «Horarios de frecuencias» y «Mis boletos» a un clic desde su panel; la imagen sirve `perfil-cooperativa.html`. Frontend 645/645 y lint limpio; prueba de humo por rol en navegador aprobada a 1280 y 375 px. Sin cambios en backend. Corrección de la ronda 1 (David, 02/12/2026): la imagen publica `cooperative-branding.css` y `place-combobox.css`; 50/50 recursos responden 200 en la imagen reconstruida (antes 2 con 404) y la prueba por rol se repitió aprobada. | PR #193 abierto; registrar la corrección, volver a enviar a pruebas y nueva revisión. [Evidencia](evidence/CRF-000025/). |
+
 ## CRF-000024 / C-24 — verificación del 2 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |

@@ -79,3 +79,9 @@ COPY pages/horarios-frecuencias.html /usr/share/nginx/html/pages/horarios-frecue
 # CRF-000053: administración de catálogos compartidos de buses.
 COPY pages/catalogos-buses.html /usr/share/nginx/html/pages/catalogos-buses.html
 COPY pages/catalogo-geografico.html /usr/share/nginx/html/pages/catalogo-geografico.html
+# CRF-000025: menú por rol compartido y perfil de cooperativa enlazado desde su panel.
+COPY src/shell /usr/share/nginx/html/src/shell
+COPY pages/perfil-cooperativa.html /usr/share/nginx/html/pages/perfil-cooperativa.html
+# CRF-000025 (revisión del CCC): estilos que las páginas ya solicitaban y la imagen no publicaba.
+COPY src/styles/cooperative-branding.css /usr/share/nginx/html/src/styles/cooperative-branding.css
+COPY src/styles/place-combobox.css /usr/share/nginx/html/src/styles/place-combobox.css
