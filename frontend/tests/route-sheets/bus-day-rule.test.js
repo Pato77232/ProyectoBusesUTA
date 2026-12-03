@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import {
   BUS_DAY_RULE,
+  UNCOVERED_POSITION,
   assertOneUnitPerDay,
   describeCalendarSwap,
   swapCalendarBus,
@@ -168,4 +169,30 @@ test("criterio 3: un intercambio suelto se rechaza al guardar y se compensa en o
   const compensated = swap(once, 3);
   for (const row of compensated.rows)
     assert.equal(new Set(row.busIds).size, row.busIds.length);
+});
+
+test("tras cualquier intercambio no queda ninguna posición sin cubrir", () => {
+  for (const rows of [
+    [{ busIds: ["b1", null] }, { busIds: ["b2", "b1"] }],
+    [{ busIds: ["b1", ""] }, { busIds: ["b2", "b1"] }],
+    [{ busIds: ["b1"] }, { busIds: ["b2", "b1"] }],
+  ])
+    assert.throws(
+      () => assertOneUnitPerDay({ rows }),
+      (error) => error.message === UNCOVERED_POSITION,
+    );
+  const { model } = calendarWith([
+    frequency("f1", "07:00", 420, 600),
+    frequency("f2", "13:00", 780, 960),
+  ]);
+  let calendar = model.rotationCalendar;
+  for (let day = 0; day < 4; day++)
+    for (let row = 0; row < 4; row++) {
+      calendar = swapCalendarBus(calendar, {
+        row,
+        day,
+        unit: calendar.rows[(row + 1) % 4].busIds[day],
+      });
+      assert.doesNotThrow(() => assertOneUnitPerDay(calendar));
+    }
 });

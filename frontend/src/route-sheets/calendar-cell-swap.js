@@ -1,12 +1,23 @@
 export const BUS_DAY_RULE =
   "Un bus solo puede cubrir una frecuencia o un descanso por día.";
 
-// CRF-000043 (C-05): cada unidad ocupa una sola celda por día del calendario.
+export const UNCOVERED_POSITION =
+  "Cada posición del día debe tener una unidad: hay una posición sin cubrir.";
+
+// CRF-000043 (C-05): cada unidad ocupa una sola celda por día y ninguna posición
+// (frecuencia o descanso) queda sin cubrir.
 export function assertOneUnitPerDay(calendar) {
   const days = calendar.rows[0]?.busIds.length ?? 0;
   for (let day = 0; day < days; day++) {
     const seen = new Set();
     for (const { busIds } of calendar.rows) {
+      if (
+        busIds.length !== days ||
+        busIds[day] === null ||
+        busIds[day] === undefined ||
+        busIds[day] === ""
+      )
+        throw new RangeError(UNCOVERED_POSITION);
       if (seen.has(busIds[day]))
         throw new RangeError(
           `${BUS_DAY_RULE} Una unidad quedaría en dos celdas el mismo día.`,
