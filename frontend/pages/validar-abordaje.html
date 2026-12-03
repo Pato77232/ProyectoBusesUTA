@@ -32,9 +32,12 @@
             />
           </span>
         </a>
-        <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
-          Cerrar sesión
-        </button>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
+          <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
+            Cerrar sesión
+          </button>
+        </div>
       </div>
     </header>
     <main
@@ -131,5 +134,6 @@
     </main>
     <script type="module" src="/src/tickets/boarding-page.js"></script>
     <script type="module" src="/src/auth/logout-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
   </body>
 </html>

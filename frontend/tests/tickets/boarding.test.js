@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   BOARDINGS_PATH,
   boardingCodeFrom,
@@ -110,4 +111,17 @@ test("un texto inválido no se envía", async () => {
   await controller.validate("hola");
   assert.deepEqual(calls, []);
   assert.equal(events[0][1].title, "Código no válido");
+});
+
+test("la pantalla tiene el menú del personal y el panel del administrador la enlaza", async () => {
+  const page = (name) =>
+    readFile(new URL(`../../pages/${name}`, import.meta.url), "utf8");
+  const boarding = await page("validar-abordaje.html");
+  assert.match(
+    boarding,
+    /<nav data-role-nav aria-label="Menú de tu cuenta" hidden><\/nav>/,
+  );
+  assert.match(boarding, /src="\/src\/shell\/role-nav-page\.js"/);
+  const panel = await page("operaciones-cooperativa.html");
+  assert.match(panel, /href="\/pages\/validar-abordaje\.html"/);
 });
