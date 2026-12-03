@@ -1,5 +1,9 @@
 import { createApiClient } from "../api/api-client.js";
-import { FIELD_MESSAGES, logoSource } from "./cooperative-profile-core.js";
+import {
+  FIELD_MESSAGES,
+  logoSource,
+  previousLogoSource,
+} from "./cooperative-profile-core.js";
 import {
   createCooperativeProfileController,
   formValues,
@@ -14,7 +18,28 @@ const logoForm = document.querySelector("#logo-form");
 const preview = document.querySelector("#logo-preview");
 const emptyLogo = document.querySelector("#logo-empty");
 const main = document.querySelector("main");
+const previousSection = document.querySelector("#previous-logo-section");
+const previousLogo = document.querySelector("#previous-logo");
+const restoreButton = document.querySelector("#restore-logo");
 const fields = Object.keys(FIELD_MESSAGES);
+
+// CRF-000066: la sección del logo anterior solo se muestra si el servidor tiene uno.
+previousLogo.addEventListener("load", () => {
+  previousSection.hidden = false;
+});
+previousLogo.addEventListener("error", () => {
+  previousSection.hidden = true;
+});
+function showPreviousLogo(profile) {
+  const source = previousLogoSource(profile);
+  if (!source) {
+    previousSection.hidden = true;
+    previousLogo.removeAttribute("src");
+    return;
+  }
+  previousLogo.alt = `Logo anterior de ${profile.name}`;
+  previousLogo.src = source;
+}
 
 function input(field) {
   return document.querySelector(`[data-field="${field}"]`);
@@ -44,6 +69,7 @@ function fill(profile) {
     preview.src = source;
     preview.alt = `Logo de ${profile.name}`;
   }
+  showPreviousLogo(profile);
   applyBranding(document, {
     name: profile.name,
     primaryColor: profile.primaryColor,
@@ -98,5 +124,8 @@ logoForm.addEventListener("submit", (event) => {
   event.preventDefault();
   controller.uploadLogo(input("logo").files[0]);
 });
+restoreButton.addEventListener("click", () =>
+  controller.restoreLogo((message) => globalThis.confirm(message)),
+);
 
 controller.start();
