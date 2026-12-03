@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000065 / C-31 — commits locales, 3 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Publicidad pagada de rutas destacadas](specs/CRF-000065.md) | Pablo | CRF aprobada por el CCC según Pablo. Gestión local de acuerdos y cupos, selección de viajes publicados con provincia/cantón, ruta completa, vencimiento y búsqueda patrocinada. Backend: lint, 2586 unitarias y 27 integraciones dirigidas aprobadas; Pagos 4/4 tras ajustar limpieza. Frontend: lint y 643/643. Demo real observada. Cuatro commits locales autorizados por Pablo; sin push. | Revisión humana pendiente. La base reproduce 60 fallos globales; no se declara suite completa aprobada. Revisión humana y conciliación con develop 96b4afc pendientes; PR #193/#195 ya integradas. [Evidencia y límites](evidence/CRF-000065/README.md). |
+
 ## CRF-000064 / C-29 — implementación del 2 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |

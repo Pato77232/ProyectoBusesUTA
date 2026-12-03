@@ -1,0 +1,22 @@
+{
+  "baseCommit": "f581359",
+  "remoteDevelop": "96b4afc",
+  "baseIntegration": {
+    "failed": 60,
+    "passed": 829,
+    "suitesFailed": 11
+  },
+  "initialFeatureIntegration": {
+    "failed": 64,
+    "passed": 828,
+    "suitesFailed": 12
+  },
+  "extraFailureNames": [
+    "Pagos usa el confirmador real que expone Reservas",
+    "Reservas rechaza aprobar si el comprobante no es el recibido y Pagos no aprueba",
+    "aprobar por HTTP vende la reserva y su asiento en PostgreSQL; repetir no duplica",
+    "rechazar por HTTP libera el asiento y guarda actor y motivo en Reservas y Pagos"
+  ],
+  "baseOnlyFailureNames": [],
+  "correction": "Se añadieron las tablas de publicidad al TRUNCATE multilínea de real-sale-confirmation; la suite dirigida pasó 4/4 después de corregirlo. No se volvió a ejecutar la suite global después de esa corrección."
+}
