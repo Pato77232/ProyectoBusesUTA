@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000033 / W-01 — implementación del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Agregar el boleto a Google Wallet](specs/CRF-000033.md), issue #155 | Shirley, asignada en el expediente | Rama `feature/CRF-000033-google-wallet` desde `develop` `1d2f3d9`; completa BOLETOS-03 (ya en `develop`). Decisión C1: cuenta de emisor del equipo y nombre del pasajero (opción a). El pase lleva `passengerNames` solo de su pasajero y `passengerType: SINGLE_PASSENGER` (requisito de Google comprobado en el validador de la consola); nunca la cédula. Configuración real en Google: proyecto `transviaje-wallet`, Issuer ID `3388000000023257382`, clase `transviaje_bus` creada desde la consola, cuenta de servicio con rol Desarrollador; clave fuera del repositorio (`docs/procedimientos/google-wallet-cuenta-emisor.md`). Backend: unitarias 2.579/2.579, integración de boletos y Wallet 13/13; la suite completa de integración da 865/888 con las mismas 23 fallas que `develop` `1d2f3d9` sin cambios (hojas de ruta y flota), ninguna de este CRF. Verificación real con API, PostgreSQL y Chrome 11/11 (con y sin Wallet, dueño, ajeno, QR, sin cédula). Google aceptó el enlace firmado y el pase se guardó desde el botón de «Mis boletos» y se vio en un Android (modo demo) con el mismo código del boleto. | Pendiente: PR hacia `develop`, pruebas de Leslie y revisión. Escanear el QR al abordar corresponde al rol Chofer/Controlador, fuera de esta fase. |
+
 ## CRF-000064 / C-29 — implementación del 2 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
