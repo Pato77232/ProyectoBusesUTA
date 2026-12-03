@@ -62,6 +62,9 @@ COPY src/tickets /usr/share/nginx/html/src/tickets
 COPY src/counter /usr/share/nginx/html/src/counter
 COPY src/styles/counter.css /usr/share/nginx/html/src/styles/counter.css
 COPY pages/boleteria.html /usr/share/nginx/html/pages/boleteria.html
+# CRF-000069: pantalla de abordaje; CRF-000030 T4 la usa también el chofer.
+COPY pages/validar-abordaje.html /usr/share/nginx/html/pages/validar-abordaje.html
+COPY src/styles/boarding.css /usr/share/nginx/html/src/styles/boarding.css
 COPY src/styles/tickets.css /usr/share/nginx/html/src/styles/tickets.css
 
 COPY pages/tipos-asiento.html /usr/share/nginx/html/pages/tipos-asiento.html
