@@ -34,7 +34,19 @@ Resultados de la prueba en navegador por criterio:
 
 Capturas en `capturas/`, a 1280 y 375 px, del panel y de una página interna de cada rol. No hay desborde horizontal en ninguna.
 
-## Hallazgos fuera de alcance (no corregidos)
+## Hallazgos
 
-- H1. La imagen no copia `src/styles/cooperative-branding.css` (lo usan comprobantes, operaciones y perfil de la cooperativa) ni `src/styles/place-combobox.css` (portada y Buscar viajes). En el contenedor esos estilos responden 404.
+- H1. **Corregido en la ronda 1 a petición del CCC.** La imagen no copiaba `src/styles/cooperative-branding.css` (lo usan comprobantes, operaciones y perfil de la cooperativa) ni `src/styles/place-combobox.css` (portada y Buscar viajes), y en el contenedor respondían 404. Véase la sección siguiente.
 - H2. `programar-hoja.html` solo se abre desde una hoja concreta (`?id=`). Por eso no tiene enlace directo en el menú, aunque se reconoce como parte de «Hojas de ruta».
+
+## Corrección de la ronda 1 (revisión de David, 02/12/2026)
+
+David marcó la revisión como «Requiere correcciones», con rollout «Cumplido con desviaciones». Pendiente: publicar los dos archivos de estilos desde el Dockerfile y comprobar que sus direcciones responden en una imagen reconstruida.
+
+1. El `frontend/Dockerfile` copia `src/styles/cooperative-branding.css` y `src/styles/place-combobox.css`.
+2. Se reconstruyó la imagen y se pidieron todos los recursos locales (CSS, JS e imágenes) que usan `index.html` y las páginas de `pages/`:
+   - Antes, en `3280f8b`: 50 recursos, **2 con 404**, que eran justo los dos estilos ([recursos-antes.txt](correccion-ronda-1/recursos-antes.txt)).
+   - Después: 50 recursos, **0 fallidos**. `cooperative-branding.css` y `place-combobox.css` responden 200 con `text/css` ([recursos-despues.txt](correccion-ronda-1/recursos-despues.txt)).
+3. En Edge, con la imagen reconstruida, las hojas cargan y aplican reglas: `place-combobox.css` en la portada y en Buscar viajes (9 reglas), y `cooperative-branding.css` en comprobantes, operaciones y perfil de la cooperativa (10 reglas) ([hojas-de-estilo-navegador.txt](correccion-ronda-1/hojas-de-estilo-navegador.txt)).
+4. `npm run test:role-nav` se repitió con la pila completa y volvió a aprobar los tres criterios, sin desbordes a 1280 ni a 375 px. Las capturas y `informe-navegador.json` se reemplazaron por las de esta corrida; ahora se ve la marca de la cooperativa en operaciones y comprobantes.
+5. Frontend `npm test` 645/645 y `npm run lint` sin errores. No cambian pruebas, backend ni otros módulos.
