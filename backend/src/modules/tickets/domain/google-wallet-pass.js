@@ -29,13 +29,15 @@ function idPart(value) {
 
 /**
  * Arma el `transitObject` de Google Wallet para un boleto ya emitido (BOLETOS-03).
- * Reutiliza el código y el QR de BOLETOS-01; nunca incluye la cédula. El nombre del
- * pasajero queda fuera hasta que se decida la pregunta abierta de la spec.
+ * Reutiliza el código y el QR de BOLETOS-01; nunca incluye la cédula. CRF-000033 (C1,
+ * opción a): incluye solo el nombre del pasajero de este boleto.
  */
 function googleWalletTransitObject({ issuerId, classSuffix, sheet, ticket }) {
   const issuer = idPart(issuerId);
   const trip = sheet?.trip;
   if (!trip?.origin || !trip?.destination || !ticket) throw new TicketError();
+  const passengerName = ticket.passenger?.fullName;
+  if (typeof passengerName !== 'string' || !passengerName.trim()) throw new TicketError();
   if (!Number.isSafeInteger(ticket.totalPriceCents) || ticket.totalPriceCents < 0)
     throw new TicketError();
   return Object.freeze({
@@ -50,6 +52,9 @@ function googleWalletTransitObject({ issuerId, classSuffix, sheet, ticket }) {
       arrivalDateTime: ecuadorDateTime(trip.destination.arrivalAt),
     },
     ticketNumber: ticket.code,
+    passengerNames: passengerName.trim(),
+    // Google exige el tipo cuando se envía el nombre; cada boleto es de un solo pasajero.
+    passengerType: 'SINGLE_PASSENGER',
     barcode: { type: 'QR_CODE', value: ticket.qrPayload, alternateText: ticket.code },
     purchaseDetails: {
       ticketCost: {
