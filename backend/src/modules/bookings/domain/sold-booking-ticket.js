@@ -164,4 +164,16 @@ function soldBookingTicketForOwner(row, target) {
   if (sale === null) return null;
   return Object.freeze({ ...sale, trip: frozenTrip(row.summary, sale) });
 }
-module.exports = { request, ownerRequest, soldBookingTicket, soldBookingTicketForOwner };
+// CRF-000069: venta con su recorrido para validar el abordaje en la cooperativa del boleto.
+function soldBookingTicketWithTrip(row, target) {
+  const sale = soldBookingTicket(row, target);
+  if (sale === null) return null;
+  return Object.freeze({ ...sale, trip: frozenTrip(row.summary, sale) });
+}
+module.exports = {
+  request,
+  ownerRequest,
+  soldBookingTicket,
+  soldBookingTicketForOwner,
+  soldBookingTicketWithTrip,
+};

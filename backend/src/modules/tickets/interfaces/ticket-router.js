@@ -4,12 +4,31 @@ const express = require('express');
  * Rutas de Boletos para el CUSTOMER autenticado y la reimpresión de boletería del CLERK.
  * El propietario sale de la sesión verificada; el navegador solo indica qué reserva quiere ver.
  */
-function createTicketRouter({ auth, viewOwnerTickets, getGoogleWalletLink, googleWalletEnabled }) {
+function createTicketRouter({
+  auth,
+  viewOwnerTickets,
+  getGoogleWalletLink,
+  validateBoarding,
+  googleWalletEnabled,
+}) {
   const router = express.Router();
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
   });
+  // CRF-000069: el oficinista o el administrador validan el QR del boleto al abordar.
+  // La cooperativa sale de la sesión; el cuerpo solo trae el texto leído del QR.
+  if (validateBoarding)
+    router.post(
+      '/boardings',
+      auth.authenticate,
+      auth.authorize('CLERK', 'COOPERATIVE_ADMIN'),
+      auth.csrfProtection,
+      async (req, res) => {
+        const boarding = await validateBoarding({ qr: req.body?.qr, actor: req.auth?.user });
+        res.status(boarding.status === 'ALREADY_BOARDED' ? 409 : 200).json({ boarding });
+      },
+    );
   // BOOK-CAJA-02: el oficinista ve y reimprime los boletos de las ventas de boletería de su
   // cooperativa. El propietario `counter:<cooperativa>` sale de la sesión, nunca de la URL.
   router.get(

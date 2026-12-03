@@ -3,6 +3,7 @@ const {
   ownerRequest,
   soldBookingTicket,
   soldBookingTicketForOwner,
+  soldBookingTicketWithTrip,
 } = require('../domain/sold-booking-ticket');
 const ErrorType = require('../domain/booking-ticket-error');
 const TEMPORARY = new Set([
@@ -41,6 +42,13 @@ function createBookingTicketQueries({ reader }) {
       const target = request(input);
       return classified(async () =>
         soldBookingTicket(await reader.findSoldCandidate(target), target),
+      );
+    },
+    // CRF-000069: lectura de solo consulta para validar el abordaje (cooperativa del boleto).
+    async findSoldForBoarding(input) {
+      const target = request(input);
+      return classified(async () =>
+        soldBookingTicketWithTrip(await reader.findSoldCandidate(target), target),
       );
     },
     async findSoldForOwner(input) {
