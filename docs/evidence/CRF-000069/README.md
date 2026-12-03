@@ -24,6 +24,20 @@ Datos de prueba ficticios.
 - En navegadores sin `BarcodeDetector` (Chrome de escritorio en Windows) se ofrece escribir el
   código; en Chrome para Android aparece «Escanear QR con la cámara».
 
+## Escaneo con la cámara de un teléfono real
+
+Teléfono Android con Chrome en la misma red Wi-Fi que la PC (`http://192.168.100.184:8088`,
+API y PostgreSQL aislados con datos ficticios). La cámara exige un contexto seguro; para la
+prueba en red local se marcó ese origen en `chrome://flags` → «Insecure origins treated as
+secure». En producción el sitio se sirve por HTTPS y no hace falta.
+
+1. El oficinista inicia sesión en el teléfono, pulsa «Escanear QR con la cámara», acepta el
+   permiso y apunta al QR del boleto mostrado en «Mis boletos» del cliente en la PC.
+2. Resultado: «Abordaje confirmado» con pasajero (1 de 2), viaje Ambato → Latacunga, salida y
+   código del boleto, sin cédula.
+3. Al escanear de nuevo el mismo boleto: «Boleto ya usado» con la fecha y hora del primer uso.
+4. En la base quedó una sola marca por boleto, registrada por el oficinista (`CLERK`).
+
 ## Capturas
 
 | Archivo | Qué muestra |
@@ -32,3 +46,6 @@ Datos de prueba ficticios.
 | `abordaje-confirmado-1280.png` | Abordaje confirmado con el QR del pase de Google Wallet |
 | `abordaje-ya-usado-1280.png` | Segundo intento rechazado con la hora del primer uso |
 | `abordaje-360.png` | Vista móvil |
+| `camara-telefono-escaneando.png` | Cámara del teléfono leyendo el QR del boleto en la pantalla de la PC |
+| `camara-telefono-confirmado.png` | Abordaje confirmado tras el escaneo con la cámara |
+| `camara-telefono-ya-usado.png` | Segundo escaneo del mismo boleto rechazado |
