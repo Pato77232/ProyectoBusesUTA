@@ -61,7 +61,7 @@ beforeAll(() => {
 beforeEach(async () => {
   assertTestDatabase();
   await pool.query(
-    'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
+    'TRUNCATE cooperative_logos, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, cooperatives, frequency_segment_prices, frequency_stops, frequencies',
   );
   groups.clear();
   cooperativeId = await createCooperative('Cooperativa de prueba');
@@ -89,6 +89,7 @@ test('persiste la frecuencia con sus paradas y precios, y la devuelve en el cont
     ...data,
     origin_canton_code: '1701',
     destination_canton_code: '1101',
+    stop_canton_codes: ['0501', '0601', '0101'],
   });
 
   // Assert
@@ -104,6 +105,7 @@ test('persiste la frecuencia con sus paradas y precios, y la devuelve en el cont
   });
   expect(created.origin_canton_code).toBe('1701');
   expect(created.destination_canton_code).toBe('1101');
+  expect(created.stop_canton_codes).toEqual(['0501', '0601', '0101']);
   expect(created.id).toEqual(expect.any(String));
   expect(created.created_at).toBeInstanceOf(Date);
   expect(created.updated_at).toBeInstanceOf(Date);

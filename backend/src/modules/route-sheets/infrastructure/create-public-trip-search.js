@@ -1,3 +1,4 @@
+const { CommercialTripValidationError } = require('../domain/errors/commercial-trip-errors');
 const MAX_RESULTS = 100;
 module.exports = ({ pool, tripQueries }) =>
   Object.freeze({
@@ -26,6 +27,7 @@ module.exports = ({ pool, tripQueries }) =>
         trips.push({
           tripId: trip.tripId,
           cooperativeId: trip.cooperativeId,
+          busId: trip.busId,
           fromPosition: trip.fromPosition,
           toPosition: trip.toPosition,
           boardingAt: trip.boardingAt,
@@ -37,6 +39,21 @@ module.exports = ({ pool, tripQueries }) =>
         });
       }
       return { trips, truncated: rows.length > MAX_RESULTS };
+    },
+
+    /**
+     * CRF-000062: bus y cooperativa de un viaje vendible en el tramo pedido, para servir su
+     * imagen pública. Un viaje inexistente, cerrado o un tramo inválido devuelven null.
+     */
+    async findOwner(segment) {
+      let trip;
+      try {
+        trip = await tripQueries.findBookableForSegment(segment);
+      } catch (error) {
+        if (error instanceof CommercialTripValidationError) return null;
+        throw error;
+      }
+      return trip ? { busId: trip.busId, cooperativeId: trip.cooperativeId } : null;
     },
 
     /**
@@ -68,6 +85,7 @@ module.exports = ({ pool, tripQueries }) =>
         trips.push({
           tripId: trip.tripId,
           cooperativeId: trip.cooperativeId,
+          busId: trip.busId,
           fromPosition: trip.fromPosition,
           toPosition: trip.toPosition,
           boardingAt: trip.boardingAt,

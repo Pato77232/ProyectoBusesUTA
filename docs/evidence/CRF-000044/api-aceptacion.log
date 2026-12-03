@@ -1,0 +1,8 @@
+{"level":30,"time":1796299915467,"pid":4125,"hostname":"MacBook-Neo-de-Daniel.local","port":51325,"msg":"Servidor iniciado"}
+{"level":30,"time":1796299917358,"pid":4125,"hostname":"MacBook-Neo-de-Daniel.local","port":51376,"msg":"Servidor iniciado"}
+
+Test Suites: 10 skipped, 5 passed, 5 of 15 total
+Tests:       186 skipped, 7 passed, 193 total
+Snapshots:   0 total
+Time:        5.132 s, estimated 38 s
+Ran all test suites matching tests/integration/route-sheets|tests/integration/fleet/bus-group.http.test.js with tests matching "CRF-44|oficinista consulta solo".

@@ -21,6 +21,7 @@ const createBusRouter = require('./interfaces/bus-router');
 const listBuses = require('./application/list-buses.use-case');
 const getBusDetails = require('./application/get-bus-details.use-case');
 const getBusPhoto = require('./application/get-bus-photo.use-case');
+const createPublicBusPhotos = require('./application/public-bus-photos');
 const PgSeatLayoutRepository = require('./infrastructure/pg-seat-layout.repository');
 const manageSeatLayouts = require('./application/manage-seat-layouts');
 const changeBusStatus = require('./application/change-bus-status.use-case');
@@ -97,6 +98,11 @@ function createFleetModule({ pool, auth, env = process.env }) {
         busRepository.listByBusGroup(busGroupId, cooperativeId),
     },
     seatQueries: { listByBus: listBusSeats({ repository: busRepository }) },
+    busPhotoQueries: createPublicBusPhotos({ repository: busRepository, storage }),
+    // CRF-000064: lectura pública del detalle del bus para la búsqueda.
+    publicBusQueries: {
+      findPublicDetails: (owner) => busRepository.findPublicDetails(owner),
+    },
   };
 }
 

@@ -234,11 +234,13 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'bus_catalog_entries',
       'bus_seat_type_assignments',
       'cooperative_logos',
+      'customer_profiles',
       'place_cantons',
       'place_provinces',
       'route_sheet_bus_replacements',
       'route_sheet_renewals',
       'route_sheet_trip_bus_replacements',
+      'route_sheet_versions',
       'seat_layout_versions',
       'seat_layouts',
       'seat_types',
@@ -255,8 +257,10 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
     ]);
     expect(after.data.bookings).toEqual([]);
     expect(after.data.route_sheet_bus_replacements).toEqual([]);
+    expect(after.data.customer_profiles).toEqual([]);
     expect(after.data.route_sheet_renewals).toEqual([]);
     expect(after.data.route_sheet_trip_bus_replacements).toEqual([]);
+    expect(after.data.route_sheet_versions).toEqual([]);
     expect(after.data.tickets).toEqual([]);
   });
 });
@@ -499,6 +503,14 @@ async function expectBookingIdType(pool, expected) {
   expect(rows.every((row) => row.data_type === expected)).toBe(true);
 }
 function comparableRows(table, rows, data) {
+  if (table === 'frequency_stops')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      if ('canton_code' in value && value.place === 'Latacunga')
+        expect(value.canton_code).toBe('0501');
+      delete value.canton_code;
+      return { row: JSON.stringify(value) };
+    });
   // CRF-000041: el horario nuevo queda pendiente explícitamente en datos históricos.
   if (table === 'frequencies')
     return rows.map(({ row }) => {

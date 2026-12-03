@@ -68,6 +68,8 @@ COPY pages/historial-reservas.html /usr/share/nginx/html/pages/historial-reserva
 COPY pages/buses.html /usr/share/nginx/html/pages/buses.html
 COPY pages/grupos-buses.html /usr/share/nginx/html/pages/grupos-buses.html
 COPY pages/mi-cuenta.html /usr/share/nginx/html/pages/mi-cuenta.html
+# CRF-000023: datos del cliente (perfil y facturación).
+COPY pages/mi-perfil.html /usr/share/nginx/html/pages/mi-perfil.html
 
 # CRF-000051: editor y estilos de plantillas privadas.
 COPY pages/plantillas-asientos.html /usr/share/nginx/html/pages/plantillas-asientos.html

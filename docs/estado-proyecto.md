@@ -6,6 +6,30 @@
 |---|---|---|---|
 | Verificación de la venta de boletos para la demostración, issue #146 | Edwin, asignada por David | Verificada localmente en `feature/CRF-000024-verificar-boletos-demostracion`, desde `develop` `08bbd46`; sin push | Los cuatro criterios se cumplen con `npm run test:sale-demo` (pila completa, navegador real): venta hasta el boleto QR, compra con sesión (401 sin ella), menor solo con responsable adulto y comprobante con revisión o motivo obligatorios. Corrección D1 de `frontend/package.json` en `9e8f1f0`. Frontend 625/625; backend 2.534 unitarias e integración 817/877 por fallos previos de otros módulos (H2–H4). [Evidencia y guion](evidence/CRF-000024/README.md). Pendiente: revisión humana, desviación de D1 para David, commits restantes y push. |
 
+## CRF-000044 / C-06 — implementación local, 3 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Permisos de la hoja de ruta por rol](specs/CRF-000044.md), issue #128 | Pablo, reasignación registrada en el ticket | Implementación local en `feature/CRF-000044-permisos-hoja-ruta`, desde `origin/develop` `bf8f2e6`. Administrador y oficinista consultan/ajustan borradores y confirman publicación propia; el editor muestra `publishedBy` y `publishedAt` ya persistidos. Consulta auxiliar de grupos permitida al oficinista; gestión de grupos, renovación y sustitución excepcional conservan permisos administrativos. Backend unitarias 2579/2579; aceptación PostgreSQL CRF-44 7/7 y regresión seleccionada 153/153; frontend 644/644; Chrome con API simulada: roles, 360/1280, Tab y texto al 200 %. | Cinco commits y push a la rama del mismo nombre autorizados por Pablo el 3 de diciembre; corte documental de entrega, referencia remota a comprobar en Git. Revisión humana e integración pendientes. Integración global: 838 aprobadas / 56 fallidas; base bf8f2e6: 829 aprobadas / 60 fallidas, sin nombres de fallo nuevos. Detalle en el [reporte](evidence/CRF-000044/README.md); no se declara CI verde. |
+
+## CRF-000064 / C-29 — implementación del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Detalle desplegable del bus en los resultados](specs/CRF-000064.md), issue #151 | Shirley, asignada en el expediente | Implementación en `feature/CRF-000064-detalle-bus-resultados`, sobre `feature/CRF-000062-identidad-cooperativa-resultados` (`b4e2925`). Ruta pública `GET /api/v1/trips/:tripId/bus?fromPosition&toPosition` (unidad, carrocería, chasis, color, capacidad y distribución; sin placa, VIN ni identificadores) que revalida el viaje vendible; Fleet expone `publicBusQueries`. En cada resultado y próxima salida, botón «Mostrar más» con `aria-expanded`/`aria-controls` que consulta el detalle una vez, lo despliega y lo contrae; si falla avisa y reintenta. Sin migraciones ni dependencias. Backend: lint, formato de los archivos cambiados, unitarias 2.538/2.538 e integración de búsqueda 9/9 en PostgreSQL aislado. Frontend: lint y 611/611. Verificación real con API, PostgreSQL y Chrome: 14/14 (desplegar, contraer, teclado, error y reintento, próximas salidas, 360 px). | Pendiente: fusionar CRF-000062 (PR #188) antes que este PR; pruebas de Leslie y revisión. |
+
+## CRF-000062 / C-27 — implementación del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Identidad de la cooperativa en los resultados de búsqueda](specs/CRF-000062.md), issue #149 | Shirley, asignada en el expediente | Implementación en `feature/CRF-000062-identidad-cooperativa-resultados`, sobre `feature/CRF-000060-perfil-identidad-visual` (`cb1ce13`) porque el logo viene de C-14. `GET /api/v1/trips` y `/upcoming` devuelven `image` (foto principal del bus, si no logo, si no `null`) sin exponer el bus; rutas públicas `/api/v1/trips/:tripId/bus-photo` y `/cooperative-logo` que revalidan el viaje vendible. Si Fleet falla, la búsqueda sigue. Tarjetas con imagen, texto alternativo, nombre e iniciales de respaldo. Sin migraciones ni dependencias. Backend: lint, formato de los archivos cambiados, unitarias 2.529/2.529 e integración de búsqueda e identidad 16/16 en PostgreSQL aislado. Frontend: lint y 607/607. Verificación real con API, PostgreSQL y Chrome: 8/8 (foto, logo, iniciales, imagen rota, próximas salidas, 360 px). | Pendiente: fusionar CRF-000060 antes que este PR; pruebas de Leslie y revisión. CRF-000063 también cambia la tarjeta de `search-page.js`: al integrar uno, actualizar el otro conservando ambas partes. |
+
+## CRF-000023 / C-23 — implementación local, 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Autocompletar los datos del pasajero](specs/CRF-000023.md) | Edwin | En `feature/CRF-000023-autocompletar-datos-pasajero`, adelantada a `develop` 08bbd46; sin commit. Perfil del cliente en dos pasos (cédula, nombre y fecha de nacimiento al registrarse, 18 años o más; facturación opcional después), migración `1794520000000-customer-profiles`, `GET`/`PUT /api/v1/auth/profile`, Mi perfil, perfil obligatorio al iniciar sesión para cuentas anteriores y «Usar mis datos» en cada asiento. Backend: unitarias 2.554/2.554 e integración sin fallos nuevos frente a develop; frontend 635/635; lint limpio; recorrido en navegador aprobado a 1280 y 375 px. Corrige además el `frontend/package.json` inválido de develop. | Desviación (Autenticación y migración) autorizada; registrar actividades y desviación en el expediente, commit y PR hacia `develop`. [Evidencia](evidence/CRF-000023/). |
+
 ## CRF-000063 / C-28 — implementación local, 1 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
@@ -1231,3 +1255,9 @@ de ambas ramas preservados. Pasaron 2.446 unitarias, 589 pruebas frontend y
 44 integraciones dirigidas, lint y formato. No se repitió toda la integración
 después de esta unión; la aprobación humana y CI siguen pendientes.
 Evidencia: `docs/evidence/CRF-000041/pr174-resolucion.md`.
+
+### CRF-000048 · Historial de versiones
+
+| Solicitud | Responsable | Estado | Evidencia |
+| --- | --- | --- | --- |
+| [CRF-000048](specs/CRF-000048.md), issue #159 | Leslie | Implementación local en la rama registrada | Guardado, publicación, consulta por cooperativa y vista de historial. Migración aplicada, revertida y reaplicada en PostgreSQL aislado. |

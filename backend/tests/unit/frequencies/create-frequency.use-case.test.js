@@ -139,3 +139,33 @@ test('resuelve los nombres oficiales y conserva las referencias al crear la frec
   ).rejects.toBeInstanceOf(FrequencyValidationError);
   expect(repository.create).toHaveBeenCalledTimes(1);
 });
+
+test('resuelve las paradas del catálogo en orden y rechaza códigos desconocidos o repetidos', async () => {
+  const repository = {
+    findCantons: jest.fn().mockResolvedValue(
+      new Map([['1801', 'Ambato'], ['1701', 'Quito'], ['0501', 'Latacunga'], ['0601', 'Riobamba']]),
+    ),
+    create: jest.fn(),
+  };
+  const busGroupQueries = { findById: jest.fn().mockResolvedValue({ id: valid.bus_group_id }) };
+  const useCase = createFrequencyUseCase({ repository, busGroupQueries });
+  const actor = { role: 'COOPERATIVE_ADMIN', cooperative_id: 'coop-1' };
+  const input = {
+    ...valid,
+    origin_canton_code: '1801',
+    destination_canton_code: '1701',
+    stop_canton_codes: ['0601', '0501'],
+    segment_prices: [4, 5, 6],
+  };
+
+  await useCase(input, actor);
+  expect(repository.create).toHaveBeenCalledWith('coop-1', expect.objectContaining({
+    stops: ['Riobamba', 'Latacunga'],
+    stop_canton_codes: ['0601', '0501'],
+  }));
+  for (const invalid of [['1801'], ['1701'], ['0501', '0501'], ['inexistente']]) {
+    await expect(useCase({ ...input, stop_canton_codes: invalid }, actor))
+      .rejects.toBeInstanceOf(FrequencyValidationError);
+  }
+  expect(repository.create).toHaveBeenCalledTimes(1);
+});

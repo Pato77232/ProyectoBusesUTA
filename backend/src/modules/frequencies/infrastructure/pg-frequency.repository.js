@@ -21,9 +21,9 @@ const INSERT_FREQUENCY = `INSERT INTO frequencies(
   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
   RETURNING ${FREQUENCY_COLUMNS}`;
 // Las paradas se guardan desde la posición 1: las posiciones 0 y N+1 son el origen y el destino.
-const INSERT_STOPS = `INSERT INTO frequency_stops(frequency_id, position, place)
-  SELECT $1, ordinality::integer, place
-  FROM unnest($2::text[]) WITH ORDINALITY AS stops(place, ordinality)`;
+const INSERT_STOPS = `INSERT INTO frequency_stops(frequency_id, position, place, canton_code)
+  SELECT $1, ordinality::integer, place, canton_code
+  FROM unnest($2::text[], $3::text[]) WITH ORDINALITY AS stops(place, canton_code, ordinality)`;
 // El tramo `n` une los puntos `n` y `n+1` de [origen, ...paradas, destino].
 const INSERT_SEGMENT_PRICES = `INSERT INTO frequency_segment_prices(
     frequency_id, from_position, to_position, amount)
@@ -42,11 +42,11 @@ function groupValues(rows, toValue) {
 
 async function stopsByFrequency(executor, frequencyIds) {
   const { rows } = await executor.query(
-    `SELECT frequency_id, place FROM frequency_stops
+    `SELECT frequency_id, place, canton_code FROM frequency_stops
      WHERE frequency_id = ANY($1::uuid[]) ORDER BY frequency_id, position`,
     [frequencyIds],
   );
-  return groupValues(rows, (row) => row.place);
+  return groupValues(rows, (row) => row);
 }
 
 async function segmentPricesByFrequency(executor, frequencyIds) {
@@ -64,13 +64,18 @@ async function hydrate(executor, frequencies) {
   const ids = frequencies.map((frequency) => frequency.id);
   const stops = await stopsByFrequency(executor, ids);
   const segmentPrices = await segmentPricesByFrequency(executor, ids);
-  return frequencies.map(({ origin_canton_code, destination_canton_code, ...frequency }) => ({
-    ...(origin_canton_code && { origin_canton_code }),
-    ...(destination_canton_code && { destination_canton_code }),
-    ...frequency,
-    stops: stops.get(frequency.id) ?? [],
-    segment_prices: segmentPrices.get(frequency.id) ?? [],
-  }));
+  return frequencies.map(({ origin_canton_code, destination_canton_code, ...frequency }) => {
+    const routeStops = stops.get(frequency.id) ?? [];
+    const stopCodes = routeStops.map(({ canton_code }) => canton_code ?? null);
+    return {
+      ...(origin_canton_code && { origin_canton_code }),
+      ...(destination_canton_code && { destination_canton_code }),
+      ...frequency,
+      stops: routeStops.map(({ place }) => place),
+      ...(stopCodes.some(Boolean) && { stop_canton_codes: stopCodes }),
+      segment_prices: segmentPrices.get(frequency.id) ?? [],
+    };
+  });
 }
 
 function notFoundOnInvalidId(error) {
@@ -153,7 +158,7 @@ class PgFrequencyRepository extends FrequencyRepository {
         rows[0].schedule = data.schedule;
       }
       if (data.stops?.length) {
-        await client.query(INSERT_STOPS, [frequencyId, data.stops]);
+        await client.query(INSERT_STOPS, [frequencyId, data.stops, data.stop_canton_codes ?? []]);
       }
       await client.query(INSERT_SEGMENT_PRICES, [frequencyId, data.segment_prices]);
       const [created] = await hydrate(client, rows);

@@ -1,0 +1,506 @@
+{"level":30,"time":1796299797430,"pid":3339,"hostname":"MacBook-Neo-de-Daniel.local","port":49993,"msg":"Servidor iniciado"}
+{"level":50,"time":1796299801206,"pid":3339,"hostname":"MacBook-Neo-de-Daniel.local","errorType":"error","msg":"Error no controlado"}
+FAIL tests/integration/route-sheets/commercial-trips.test.js (6.796 s)
+  ● down no destruye información comercial y los reintentos siguen estables
+
+    TypeError: Cannot read properties of undefined (reading 'commercial')
+
+      428 |     ).toBe(target);
+      429 |     expect(() => runMigration('down')).toThrow();
+    > 430 |     expect((await (await publish()).json()).routeSheet.commercial).toEqual(before);
+          |                                                        ^
+      431 |   } finally {
+      432 |     runMigration();
+      433 |   }
+
+      at Object.commercial (tests/integration/route-sheets/commercial-trips.test.js:430:56)
+
+FAIL tests/integration/route-sheets/route-sheet-modification-logs.http.test.js
+  ● crear una asignación con motivo deja un log legible por la cooperativa
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● crear una asignación sin motivo no deja log y conserva la respuesta
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● quitar una asignación con motivo registra el valor anterior y la advertencia de pasajeros
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● agregar y quitar una parada de descanso con motivo deja dos logs
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● si el proveedor de pasajeros falla no se aplica el cambio ni se escribe auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● una hoja publicada rechaza el cambio y no escribe auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● quitar una parada de descanso acepta reason como alias de reasonForChange
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● una hoja con programación persistida conserva el 409 y no escribe auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● el cuerpo no puede falsear la cooperativa ni el actor de la auditoría
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+  ● otra cooperativa no puede leer ni escribir la auditoría de la hoja
+
+    error: cannot truncate a table referenced in a foreign key constraint
+
+      120 |   assertTestDatabase();
+      121 |   booking = { mode: 'available', hasPassengers: false };
+    > 122 |   await pool.query(
+          |   ^
+      123 |     'TRUNCATE route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+      124 |   );
+      125 |   cooperativeId = await createCooperative('Cooperativa de prueba');
+
+      at ../../../../Users/pablotoapanta/.codex/worktrees/pr163-resolver-conflictos/ProyectoBusesUTA/backend/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (tests/integration/route-sheets/route-sheet-modification-logs.http.test.js:122:3)
+
+{"level":30,"time":1796299802453,"pid":3339,"hostname":"MacBook-Neo-de-Daniel.local","port":50061,"msg":"Servidor iniciado"}
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+}
+
+Node.js v24.23.0
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+}
+
+Node.js v24.23.0
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+}
+
+Node.js v24.23.0
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+}
+
+Node.js v24.23.0
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+}
+
+Node.js v24.23.0
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+}
+
+Node.js v24.23.0
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+}
+
+Node.js v24.23.0
+FAIL tests/integration/route-sheets/daily-rotation.test.js
+  ● genera, guarda y recarga la tabla 4x4 exacta, sin registrar descansos como frecuencias
+
+    Command failed: /Users/pablotoapanta/.npm/_npx/387698761821791d/node_modules/node/bin/node --input-type=module -e import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js"; import {createDailyProgramming} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/daily-programming.js"; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));
+    node:internal/modules/esm/resolve:272
+        throw new ERR_MODULE_NOT_FOUND(
+              ^
+
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+
+      22 |   const code = `import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from ${JSON.stringify(model)}; import {createDailyProgramming} from ${JSON.stringify(generator)}; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));`;
+      23 |   return JSON.parse(
+    > 24 |     execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+         |     ^
+      25 |       input: JSON.stringify(context),
+      26 |       encoding: 'utf8',
+      27 |     }),
+
+      at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+        code: 'ERR_MODULE_NOT_FOUND',
+        url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+      }
+      Node.js v24.23.0
+      at execFileSync (tests/integration/route-sheets/daily-rotation.test.js:24:5)
+      at Object.generate (tests/integration/route-sheets/daily-rotation.test.js:108:16)
+
+  ● confirma la definitiva, publica solo servicios comerciales y prohíbe editarla
+
+    Command failed: /Users/pablotoapanta/.npm/_npx/387698761821791d/node_modules/node/bin/node --input-type=module -e import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js"; import {createDailyProgramming} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/daily-programming.js"; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));
+    node:internal/modules/esm/resolve:272
+        throw new ERR_MODULE_NOT_FOUND(
+              ^
+
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+
+      22 |   const code = `import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from ${JSON.stringify(model)}; import {createDailyProgramming} from ${JSON.stringify(generator)}; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));`;
+      23 |   return JSON.parse(
+    > 24 |     execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+         |     ^
+      25 |       input: JSON.stringify(context),
+      26 |       encoding: 'utf8',
+      27 |     }),
+
+      at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+        code: 'ERR_MODULE_NOT_FOUND',
+        url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+      }
+      Node.js v24.23.0
+      at execFileSync (tests/integration/route-sheets/daily-rotation.test.js:24:5)
+      at Object.generate (tests/integration/route-sheets/daily-rotation.test.js:130:16)
+
+  ● una salida nocturna del último día conserva su llegada real al día siguiente
+
+    Command failed: /Users/pablotoapanta/.npm/_npx/387698761821791d/node_modules/node/bin/node --input-type=module -e import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js"; import {createDailyProgramming} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/daily-programming.js"; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));
+    node:internal/modules/esm/resolve:272
+        throw new ERR_MODULE_NOT_FOUND(
+              ^
+
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+
+      22 |   const code = `import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from ${JSON.stringify(model)}; import {createDailyProgramming} from ${JSON.stringify(generator)}; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));`;
+      23 |   return JSON.parse(
+    > 24 |     execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+         |     ^
+      25 |       input: JSON.stringify(context),
+      26 |       encoding: 'utf8',
+      27 |     }),
+
+      at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+        code: 'ERR_MODULE_NOT_FOUND',
+        url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+      }
+      Node.js v24.23.0
+      at execFileSync (tests/integration/route-sheets/daily-rotation.test.js:24:5)
+      at Object.generate (tests/integration/route-sheets/daily-rotation.test.js:201:63)
+
+  ● rechaza repetidos y conserva el borrador anterior sin escritura parcial
+
+    Command failed: /Users/pablotoapanta/.npm/_npx/387698761821791d/node_modules/node/bin/node --input-type=module -e import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js"; import {createDailyProgramming} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/daily-programming.js"; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));
+    node:internal/modules/esm/resolve:272
+        throw new ERR_MODULE_NOT_FOUND(
+              ^
+
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+
+      22 |   const code = `import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from ${JSON.stringify(model)}; import {createDailyProgramming} from ${JSON.stringify(generator)}; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));`;
+      23 |   return JSON.parse(
+    > 24 |     execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+         |     ^
+      25 |       input: JSON.stringify(context),
+      26 |       encoding: 'utf8',
+      27 |     }),
+
+      at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+        code: 'ERR_MODULE_NOT_FOUND',
+        url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+      }
+      Node.js v24.23.0
+      at execFileSync (tests/integration/route-sheets/daily-rotation.test.js:24:5)
+      at Object.generate (tests/integration/route-sheets/daily-rotation.test.js:235:16)
+
+  ● dos guardados con la misma revisión no se sobrescriben
+
+    Command failed: /Users/pablotoapanta/.npm/_npx/387698761821791d/node_modules/node/bin/node --input-type=module -e import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js"; import {createDailyProgramming} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/daily-programming.js"; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));
+    node:internal/modules/esm/resolve:272
+        throw new ERR_MODULE_NOT_FOUND(
+              ^
+
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+
+      22 |   const code = `import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from ${JSON.stringify(model)}; import {createDailyProgramming} from ${JSON.stringify(generator)}; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));`;
+      23 |   return JSON.parse(
+    > 24 |     execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+         |     ^
+      25 |       input: JSON.stringify(context),
+      26 |       encoding: 'utf8',
+      27 |     }),
+
+      at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+        code: 'ERR_MODULE_NOT_FOUND',
+        url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+      }
+      Node.js v24.23.0
+      at execFileSync (tests/integration/route-sheets/daily-rotation.test.js:24:5)
+      at Object.generate (tests/integration/route-sheets/daily-rotation.test.js:246:16)
+
+  ● revalida buses activos y no permite omitir una frecuencia activa del grupo
+
+    Command failed: /Users/pablotoapanta/.npm/_npx/387698761821791d/node_modules/node/bin/node --input-type=module -e import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js"; import {createDailyProgramming} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/daily-programming.js"; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));
+    node:internal/modules/esm/resolve:272
+        throw new ERR_MODULE_NOT_FOUND(
+              ^
+
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+
+      22 |   const code = `import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from ${JSON.stringify(model)}; import {createDailyProgramming} from ${JSON.stringify(generator)}; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));`;
+      23 |   return JSON.parse(
+    > 24 |     execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+         |     ^
+      25 |       input: JSON.stringify(context),
+      26 |       encoding: 'utf8',
+      27 |     }),
+
+      at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+        code: 'ERR_MODULE_NOT_FOUND',
+        url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+      }
+      Node.js v24.23.0
+      at execFileSync (tests/integration/route-sheets/daily-rotation.test.js:24:5)
+      at Object.generate (tests/integration/route-sheets/daily-rotation.test.js:256:16)
+
+  ● una frecuencia nueva obliga a regenerar y no guarda un catálogo incompleto
+
+    Command failed: /Users/pablotoapanta/.npm/_npx/387698761821791d/node_modules/node/bin/node --input-type=module -e import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js"; import {createDailyProgramming} from "file:///private/tmp/crf44-baseline/frontend/src/route-sheets/daily-programming.js"; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));
+    node:internal/modules/esm/resolve:272
+        throw new ERR_MODULE_NOT_FOUND(
+              ^
+
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js' imported from /private/tmp/crf44-baseline/backend/[eval1]
+
+      22 |   const code = `import {readFileSync} from 'node:fs'; import {randomUUID} from 'node:crypto'; import {programmingBody} from ${JSON.stringify(model)}; import {createDailyProgramming} from ${JSON.stringify(generator)}; const context=JSON.parse(readFileSync(0,'utf8')); console.log(JSON.stringify(programmingBody(createDailyProgramming(context,randomUUID),context)));`;
+      23 |   return JSON.parse(
+    > 24 |     execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+         |     ^
+      25 |       input: JSON.stringify(context),
+      26 |       encoding: 'utf8',
+      27 |     }),
+
+      at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+        code: 'ERR_MODULE_NOT_FOUND',
+        url: 'file:///private/tmp/crf44-baseline/frontend/src/route-sheets/editor-model.js'
+      }
+      Node.js v24.23.0
+      at execFileSync (tests/integration/route-sheets/daily-rotation.test.js:24:5)
+      at Object.generate (tests/integration/route-sheets/daily-rotation.test.js:306:16)
+
+  ● la reversión protege horarios reales y es reversible sobre datos vacíos
+
+    expect(received).toThrow()
+
+    Received function did not throw
+
+      323 |
+      324 | test('la reversión protege horarios reales y es reversible sobre datos vacíos', async () => {
+    > 325 |   expect(() => runMigration('down')).toThrow();
+          |                                      ^
+      326 |   expect((await editor()).frequencies.every((f) => f.schedule)).toBe(true);
+      327 |   await clear();
+      328 |   runMigration('down');
+
+      at Object.toThrow (tests/integration/route-sheets/daily-rotation.test.js:325:38)
+
+Test Suites: 3 failed, 3 total
+Tests:       19 failed, 20 passed, 39 total
+Snapshots:   0 total
+Time:        9.606 s
+Ran all test suites matching tests/integration/route-sheets/commercial-trips.test.js|tests/integration/route-sheets/daily-rotation.test.js|tests/integration/route-sheets/route-sheet-modification-logs.http.test.js.
