@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000066 / A-01 — primera ejecución del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Actualizar el logo de una cooperativa](specs/CRF-000066.md), issue #156 | Shirley, asignada en el expediente | Implementación en `feature/CRF-000066-actualizar-logo`, desde `develop` `aba7d79`. Migración `1794560000000-cooperative-previous-logos` (reversible; no toca el logo vigente); reemplazar el logo conserva el anterior en una transacción; `GET /me/logo/previous` y `POST /me/logo/restore` (solo administrador de la cooperativa de la sesión, CSRF) intercambian vigente y anterior. Perfil con vista del logo anterior y restitución con confirmación. Procedimiento estándar en `docs/procedimientos/actualizar-logo-cooperativa.md` (C2). Desviación: el logo de la búsqueda pasa a `no-cache` para reflejar el cambio al instante. Backend: lint, formato de los archivos cambiados, unitarias 2.576/2.576 e integración de logos, perfil, cooperativas y catálogo 87/87 en PostgreSQL aislado. Frontend: lint y 644/644. Verificación real con API, PostgreSQL y Chrome: 13/13 (reemplazo, panel, búsqueda, restitución, confirmación, 360 px). | Pendiente: C1 (el CCC revisa la autorización registrada como actividad), decisión de la desviación, PR hacia `develop`, pruebas de Leslie y revisión. |
+
 ## CRF-000025 / C-25 — implementación local, 2 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |

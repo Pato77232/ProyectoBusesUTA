@@ -15,6 +15,15 @@ class CooperativeProfileRepository {
   async findLogo() {
     throw new Error('CooperativeProfileRepository.findLogo debe implementarse.');
   }
+
+  /** CRF-000066: logo anterior y restitución (intercambio con el vigente). */
+  async findPreviousLogo() {
+    throw new Error('CooperativeProfileRepository.findPreviousLogo debe implementarse.');
+  }
+
+  async restorePreviousLogo() {
+    throw new Error('CooperativeProfileRepository.restorePreviousLogo debe implementarse.');
+  }
 }
 
 module.exports = CooperativeProfileRepository;

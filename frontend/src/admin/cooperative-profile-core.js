@@ -1,6 +1,18 @@
 // CRF-000060: reglas compartidas del perfil y de la identidad visual de la cooperativa.
 export const PROFILE_PATH = "/api/v1/cooperatives/me";
 export const LOGO_PATH = "/api/v1/cooperatives/me/logo";
+// CRF-000066: logo anterior y restitución.
+export const PREVIOUS_LOGO_PATH = "/api/v1/cooperatives/me/logo/previous";
+export const RESTORE_LOGO_PATH = "/api/v1/cooperatives/me/logo/restore";
+export const RESTORE_CONFIRMATION =
+  "¿Restituir el logo anterior? El logo actual quedará guardado como anterior.";
+
+/** El anterior cambia cada vez que cambia el vigente: su versión evita la caché. */
+export function previousLogoSource(profile) {
+  return profile?.hasLogo && Number.isSafeInteger(profile.logoVersion)
+    ? `${PREVIOUS_LOGO_PATH}?v=${profile.logoVersion}`
+    : null;
+}
 export const SESSION_PATH = "/api/v1/auth/me";
 export const MAX_LOGO_BYTES = 1_048_576;
 export const STAFF_ROLES = ["COOPERATIVE_ADMIN", "CLERK"];
