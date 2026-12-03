@@ -225,6 +225,93 @@ test('la base de datos respalda la regla aunque se escriba sin pasar por el domi
     ]),
   ).toBeNull();
 });
+test('el calendario no se puede guardar como programación manual para evitar la regla', async () => {
+  const body = generate(await editor());
+  expect((await save(body)).status).toBe(200);
+  const manual = globalThis.structuredClone(body);
+  manual.expectedRevision = 1;
+  delete manual.programming.rotationCalendar;
+  const result = await save(manual);
+  expect(result.status).toBe(409);
+  expect(result.body.error.code).toBe('ROUTE_ROTATION_MODE_REQUIRED');
+  expect((await editor()).programming.revision).toBe(1);
+  // Tampoco por la vía antigua de asignaciones sueltas.
+  const { rows } = await pool.query('SELECT id FROM frequencies ORDER BY departure_time LIMIT 1');
+  const legacy = await admin.request(endpoint('assignments'), 'POST', {
+    busId: body.programming.agendas[0].busId,
+    frequencyId: rows[0].id,
+  });
+  expect(legacy.status).toBe(409);
+  expect((await legacy.json()).error.code).toBe('ROUTE_PROGRAMMING_LEGACY_OPERATION');
+  // Ni escribiendo en la base: el calendario no puede quitarse.
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query("SELECT set_config('busesuta.programming_write','on',true)");
+    await expect(
+      client.query(
+        'UPDATE route_sheet_programmings SET rotation_calendar=NULL WHERE route_sheet_id=$1',
+        [sheetId],
+      ),
+    ).rejects.toMatchObject({ code: '23514', constraint: 'route_rotation_calendar_kept' });
+  } finally {
+    await client.query('ROLLBACK');
+    client.release();
+  }
+});
+
+test('confirmar la definitiva vuelve a comprobar la regla en el backend', async () => {
+  const context = await editor();
+  expect((await save(generate(context))).status).toBe(200);
+  expect(
+    (
+      await admin.request(endpoint('tariff'), 'PUT', {
+        expectedRevision: 0,
+        policy: {
+          vipSurchargeBps: 0,
+          minorDiscountBps: 0,
+          seniorDiscountBps: 0,
+          disabilityDiscountBps: 0,
+        },
+        frequencies: context.frequencies.map((f) => ({
+          frequencyId: f.id,
+          prices: [{ fromPosition: 0, toPosition: 1, amountCents: 500 }],
+        })),
+      })
+    ).status,
+  ).toBe(200);
+  // Simula datos dañados por fuera de la aplicación: un bus con dos salidas el 2030-01-01.
+  const { rows } = await pool.query(
+    `SELECT id, bus_id FROM route_sheet_assignments
+     WHERE route_sheet_id=$1 AND (departure_at AT TIME ZONE 'America/Guayaquil')::date='2030-01-01'`,
+    [sheetId],
+  );
+  const client = await pool.connect();
+  try {
+    await client.query(
+      'ALTER TABLE route_sheet_assignments DISABLE TRIGGER route_rotation_bus_day_unique',
+    );
+    await client.query('BEGIN');
+    await client.query("SELECT set_config('busesuta.programming_write','on',true)");
+    await client.query('UPDATE route_sheet_assignments SET bus_id=$1 WHERE id=$2', [
+      rows[0].bus_id,
+      rows[1].id,
+    ]);
+    await client.query('COMMIT');
+  } finally {
+    await client.query(
+      'ALTER TABLE route_sheet_assignments ENABLE TRIGGER route_rotation_bus_day_unique',
+    );
+    client.release();
+  }
+  const publication = await admin.request(endpoint('publish'), 'POST', {
+    expectedRevision: 1,
+    expectedProgrammingRevision: 1,
+  });
+  expect(publication.status).toBe(409);
+  expect((await publication.json()).error.code).toBe('ROUTE_BUS_DAY_CONFLICT');
+  expect((await editor()).sheet.status).toBe('DRAFT');
+});
 test('la migración se revierte sin tocar las hojas y se vuelve a aplicar', async () => {
   expect((await save(generate(await editor()))).status).toBe(200);
   const count = async () =>
@@ -233,7 +320,7 @@ test('la migración se revierte sin tocar las hojas y se vuelve a aplicar', asyn
   const trigger = async () =>
     (
       await pool.query(
-        "SELECT count(*)::int AS n FROM pg_trigger WHERE tgname='route_rotation_bus_day_unique'",
+        "SELECT count(*)::int AS n FROM pg_trigger WHERE tgname IN ('route_rotation_bus_day_unique','route_rotation_calendar_kept')",
       )
     ).rows[0].n;
   const migration = require(`../../../migrations/${MIGRATION}`);
@@ -246,5 +333,5 @@ test('la migración se revierte sin tocar las hojas y se vuelve a aplicar', asyn
   expect(await trigger()).toBe(0);
   expect(await count()).toBe(before);
   await run(migration.up);
-  expect(await trigger()).toBe(1);
+  expect(await trigger()).toBe(2);
 });

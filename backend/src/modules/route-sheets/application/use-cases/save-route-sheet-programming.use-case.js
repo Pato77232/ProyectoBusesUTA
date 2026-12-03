@@ -3,6 +3,7 @@ const { RouteProgrammingConflictError } = require('../../domain/errors/route-pro
 const { ProgrammingSourceError } = require('../../domain/errors/programming-persistence-errors');
 const prepareRouteProgramming = require('../services/prepare-route-programming');
 const validateCommitments = require('../../domain/services/validate-programming-commitments');
+const assertRotationModeKept = require('../../domain/services/assert-rotation-mode-kept');
 const {
   assertProgrammingIdentities,
 } = require('../../domain/value-objects/programming-identities');
@@ -21,7 +22,7 @@ function saveRouteSheetProgramming({
     const request = parseProgrammingRequest({ expectedRevision, programming });
     if (!programmingRepository) throw new ProgrammingSourceError();
     return programmingRepository.withLockedProgramming(context, async (session) => {
-      const { sheet, revision, frequencyQueryPort } = session;
+      const { sheet, revision, frequencyQueryPort, storedUsesCalendar } = session;
       if (sheet.status !== 'DRAFT')
         throw new RouteProgrammingConflictError(
           'ROUTE_PROGRAMMING_NOT_EDITABLE',
@@ -37,6 +38,10 @@ function saveRouteSheetProgramming({
           'ROUTE_PROGRAMMING_DATE_CONFLICT',
           'El ciclo debe empezar en la fecha de la hoja.',
         );
+      assertRotationModeKept({
+        storedUsesCalendar,
+        candidateUsesCalendar: Boolean(request.programming.rotationCalendar),
+      });
       const candidate = await prepareRouteProgramming({
         programming: request.programming,
         cooperativeId: context.cooperativeId,

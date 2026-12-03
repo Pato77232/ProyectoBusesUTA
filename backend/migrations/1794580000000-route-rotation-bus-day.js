@@ -41,11 +41,27 @@ exports.up = (pgm) => {
       AFTER INSERT OR UPDATE OF bus_id, departure_at, required_service_id ON route_sheet_assignments
       DEFERRABLE INITIALLY DEFERRED
       FOR EACH ROW EXECUTE FUNCTION assert_route_rotation_bus_day();
+
+    -- Una hoja con calendario diario no vuelve a la programación manual (RN-30) para evitar la regla.
+    CREATE FUNCTION keep_route_rotation_calendar() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF OLD.rotation_calendar IS NOT NULL AND NEW.rotation_calendar IS NULL THEN
+        RAISE EXCEPTION 'Una hoja con calendario diario no puede pasar a programación manual.'
+          USING ERRCODE = '23514', CONSTRAINT = 'route_rotation_calendar_kept';
+      END IF;
+      RETURN NEW;
+    END $$;
+
+    CREATE TRIGGER route_rotation_calendar_kept
+      BEFORE UPDATE OF rotation_calendar ON route_sheet_programmings
+      FOR EACH ROW EXECUTE FUNCTION keep_route_rotation_calendar();
   `);
 };
 
 exports.down = (pgm) => {
   pgm.sql(`
+    DROP TRIGGER route_rotation_calendar_kept ON route_sheet_programmings;
+    DROP FUNCTION keep_route_rotation_calendar();
     DROP TRIGGER route_rotation_bus_day_unique ON route_sheet_assignments;
     DROP FUNCTION assert_route_rotation_bus_day();
   `);
