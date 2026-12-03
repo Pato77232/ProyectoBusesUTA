@@ -13,7 +13,7 @@ const { assertTestDatabase } = require('../../scripts/test-database');
 const PASSWORD = 'contraseña ficticia historial de logos';
 const env = { JWT_SECRET: 'test-only-cooperative-logo-history-secret-123456' };
 const FormData = globalThis.FormData;
-const MIGRATION = '1794540000000-cooperative-previous-logos';
+const MIGRATION = '1794560000000-cooperative-previous-logos';
 let pool;
 let hash;
 let server;

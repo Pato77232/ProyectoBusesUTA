@@ -1,3 +1,4 @@
+const recordVersion = require('./route-sheet-versions');
 const RouteSheetTariffRepository = require('../../domain/ports/route-sheet-tariff-repository');
 const { TariffNotFoundError } = require('../../domain/errors/route-tariff-errors');
 const { toRouteSheet } = require('../mappers/route-sheet-mapper');
@@ -83,6 +84,7 @@ class PgRouteSheetTariffRepository extends RouteSheetTariffRepository {
           tariff_frozen_by = $1 WHERE id = $3 AND cooperative_id = $4 RETURNING *`,
           [modifiedBy, JSON.stringify(tariff), routeSheetId, cooperativeId],
         );
+        await recordVersion(client, { routeSheetId, cooperativeId, modifiedBy }, 'PUBLISH');
         return toRouteSheet(published[0]);
       };
       const result = await operation({
