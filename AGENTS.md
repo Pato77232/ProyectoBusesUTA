@@ -40,7 +40,7 @@ Arquitectura limpia por módulos: `backend/src/modules/<modulo>/{domain,applicat
 - El plazo para subir el comprobante es de 3 a 5 minutos y es configurable, no un número fijo en el código.
 - Rechazar un comprobante exige justificación.
 - Descuentos automáticos: tercera edad, menor de edad y discapacidad.
-- El rol Chofer/Controlador **no** se implementa en esta fase.
+- El rol Chofer (`DRIVER`) se implementa solo según CRF-000030 ([spec](docs/specs/CRF-000030.md)), tarea por tarea y con el alcance aprobado allí. Cualquier otra funcionalidad del Chofer/Controlador sigue fuera de esta fase.
 
 ## Cómo trabajar
 1. Una tarea pequeña por vez (un caso de uso o un endpoint). No hagas módulos completos de una sola vez.
@@ -70,4 +70,4 @@ Arquitectura limpia por módulos: `backend/src/modules/<modulo>/{domain,applicat
 - Instalar o actualizar dependencias sin avisar y justificarlo.
 - Tocar archivos fuera del alcance de la tarea o refactorizar de paso.
 - Leer, mostrar o commitear secretos o archivos `.env`.
-- Implementar funcionalidad del Chofer/Controlador o de fases futuras.
+- Implementar funcionalidad del Chofer/Controlador no aprobada en CRF-000030, o de fases futuras.

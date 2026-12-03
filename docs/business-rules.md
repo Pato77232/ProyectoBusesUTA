@@ -24,7 +24,7 @@
 
 Estas reglas reemplazan expresamente los párrafos históricos incompatibles de este documento y las specs. Las propuestas técnicas de acuerdos-primera-entrega.md no son reglas aprobadas por esta referencia.
 
-- **RN-01/03:** SYSTEM_ADMIN crea cooperativa y designa su administrador principal; COOPERATIVE_ADMIN crea oficinistas solo de su cooperativa. Recuperación de contraseña y verificación de correo dentro del alcance solicitado, todavía requieren specs; MFA pendiente. Chofer/Controlador sigue fuera de esta fase. Su verificación física/cobro de diferencia se registra para fase futura.
+- **RN-01/03:** SYSTEM_ADMIN crea cooperativa y designa su administrador principal; COOPERATIVE_ADMIN crea oficinistas solo de su cooperativa. Recuperación de contraseña y verificación de correo dentro del alcance solicitado, todavía requieren specs; MFA pendiente. El rol Chofer se habilita por CRF-000030 ([spec](specs/CRF-000030.md)): COOPERATIVE_ADMIN crea choferes solo de su cooperativa. La verificación física y el cobro de diferencia siguen para fase futura.
 - **RN-12:** cubrir NORMAL, VIP y accesibilidad; las tres plantillas normales actuales no cubren toda la regla. Configuración ordinaria del bus se congela para la hoja establecida; cambios para la siguiente. Inventario accesible y sustitución excepcional requieren contratos adicionales.
 - **RN-20–23:** resolución ANT obligatoria, sin trámite/verificación externa. Recorrido con paradas ordenadas que admiten embarque; mostrar fecha y hora local del punto elegido, incluido cambio de día. Desactivar después del ciclo sin servicios futuros publicados ni pasajeros RESERVED/SOLD afectados. No cambiar origen, destino ni hora de la frecuencia.
 - **RN-30–32:** hoja por grupo operativo; viaje fechado vinculado a asignación, frecuencia y bus. Un bus puede realizar varias frecuencias compatibles. Validar salida/llegada fechadas, preparación explícita no negativa, ubicación inicial y continuidad o traslado registrado, bloqueos y cobertura de cada servicio requerido. Descanso/mantenimiento no equivalen a respaldo disponible. Patrón manual repetible en días según ROUTE-SHEETS-04; no deducir duración/rotación de conteos.
@@ -41,7 +41,7 @@ Fuente: *Project Charter y Modelo de Negocio* (octubre 2026). Cada regla tiene u
 
 ## 1. Alcance
 Plataforma web transaccional y multi-tenant para buscar, comparar y comprar pasajes interprovinciales de varias cooperativas, con boleto electrónico (QR) y gestión interna de flotas, frecuencias y hojas de ruta.
-**Fuera de alcance en esta fase:** el rol Chofer/Controlador (iniciar o finalizar rutas, escanear QR, vender asientos libres en paradas).
+**Fuera de alcance en esta fase:** las funciones del Chofer/Controlador no aprobadas en CRF-000030. Esa CRF autoriza, por tareas, iniciar y finalizar viajes, validar boletos por QR, vender asientos libres a bordo, la hoja de pasajeros y el reporte del viaje ([spec](specs/CRF-000030.md)).
 
 ## 2. Roles
 | Rol | Responsabilidades |
@@ -50,7 +50,7 @@ Plataforma web transaccional y multi-tenant para buscar, comparar y comprar pasa
 | Usuario de Cooperativa (Administrador Operativo) | Configuración institucional (colores, logo). Gestiona buses y grupos. Gestiona frecuencias y hojas de ruta. |
 | Oficinista | Venta física de boletos. Valida comprobantes de pago (aprueba o rechaza). |
 | Cliente (Usuario Final) | Busca viajes, elige asientos, compra. Mantiene historial de viajes y compras. Puede entrar como invitado. |
-| Chofer / Controlador | **No se implementa en esta fase.** |
+| Chofer | Según CRF-000030: opera solo los viajes que tiene asignados (iniciar y finalizar, abordaje por QR, venta a bordo, hoja de pasajeros y reporte). Se implementa por tareas; ver la [spec](specs/CRF-000030.md). |
 
 - **RN-01** Cada usuario tiene exactamente un rol. Los permisos se validan en el backend, no solo en la interfaz.
 - **RN-02 (multi-tenant)** Cada cooperativa es un inquilino aislado. Usuarios de cooperativa y oficinistas solo ven y modifican datos de su cooperativa. La búsqueda pública de viajes es de solo lectura y consolida varias cooperativas.
