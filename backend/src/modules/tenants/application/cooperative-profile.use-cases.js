@@ -38,4 +38,27 @@ const getOwnLogo =
   async (actor) =>
     found(await repository.findLogo(staffCooperative(actor)));
 
-module.exports = { getOwnProfile, updateOwnProfile, setOwnLogo, getOwnLogo };
+// CRF-000066: solo el administrador consulta y restituye el logo anterior de su cooperativa.
+function foundPrevious(value) {
+  if (!value) throw new CooperativeError('PREVIOUS_LOGO_NOT_FOUND');
+  return value;
+}
+
+const getOwnPreviousLogo =
+  ({ repository }) =>
+  async (actor) =>
+    foundPrevious(await repository.findPreviousLogo(adminCooperative(actor)));
+
+const restoreOwnLogo =
+  ({ repository }) =>
+  async (actor) =>
+    foundPrevious(await repository.restorePreviousLogo(adminCooperative(actor)));
+
+module.exports = {
+  getOwnProfile,
+  updateOwnProfile,
+  setOwnLogo,
+  getOwnLogo,
+  getOwnPreviousLogo,
+  restoreOwnLogo,
+};

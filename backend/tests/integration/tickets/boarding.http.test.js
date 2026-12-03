@@ -223,7 +223,7 @@ describe('CRF-000069: validar el QR al abordar', () => {
 
   test('la migración se revierte sin tocar los boletos y se vuelve a aplicar', async () => {
     const [ticket] = await issuedTickets();
-    await rollbackBefore(pool, '1794550000000-ticket-boardings');
+    await rollbackBefore(pool, '1794570000000-ticket-boardings');
     runMigration('down');
     const columns = async () =>
       (

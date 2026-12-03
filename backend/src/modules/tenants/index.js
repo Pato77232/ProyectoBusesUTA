@@ -19,6 +19,8 @@ function createProfileRoutes({ pool, auth }) {
     updateOwnProfile: profileUseCases.updateOwnProfile({ repository }),
     setOwnLogo: profileUseCases.setOwnLogo({ repository }),
     getOwnLogo: profileUseCases.getOwnLogo({ repository }),
+    getOwnPreviousLogo: profileUseCases.getOwnPreviousLogo({ repository }),
+    restoreOwnLogo: profileUseCases.restoreOwnLogo({ repository }),
     auth,
   });
 }

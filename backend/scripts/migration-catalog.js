@@ -60,7 +60,8 @@ const activeNames = Object.freeze([
   '1794520000000-customer-profiles',
   '1794530000000-link-frequency-stops-to-cantons',
   '1794540000000-create-route-sheet-versions',
-  '1794550000000-ticket-boardings',
+  '1794560000000-cooperative-previous-logos',
+  '1794570000000-ticket-boardings',
 ]);
 const migrationsDirectory = path.join(__dirname, '../migrations');
 // node-pg-migrate ancla este patrón; preservar explícitamente su exclusión de ocultos.
