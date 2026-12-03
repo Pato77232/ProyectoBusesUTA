@@ -4,6 +4,10 @@ const MESSAGES = Object.freeze({
   TICKET_UNAVAILABLE: [503, 'No se pudieron consultar los boletos en este momento.'],
   TICKET_INTEGRITY_ERROR: [500, 'No se pudieron emitir los boletos de esta reserva.'],
   GOOGLE_WALLET_DISABLED: [503, 'Google Wallet no está disponible en este momento.'],
+  // CRF-000069: validación del QR al abordar.
+  BOARDING_QR_INVALID: [400, 'Escanea el QR del boleto o escribe su código de 26 caracteres.'],
+  BOARDING_TICKET_NOT_FOUND: [404, 'No hay un boleto válido de tu cooperativa con este código.'],
+  BOARDING_FORBIDDEN: [403, 'Solo el personal de la cooperativa puede validar abordajes.'],
 });
 
 /** Error de Boletos con código y estado HTTP propios; los mensajes no exponen datos internos. */

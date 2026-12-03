@@ -8,11 +8,17 @@
   </head>
   <body>
     <main class="container py-4">
-      <a href="/pages/cooperativas.html">Volver a Administración General</a>
+      <nav
+        data-role-nav
+        class="mb-3"
+        aria-label="Menú de tu cuenta"
+        hidden
+      ></nav>
       <h1>Catálogo geográfico de Ecuador</h1>
       <p role="status" id="catalog-status">Cargando provincias y cantones…</p>
       <div id="provinces"></div>
     </main>
     <script type="module" src="/src/admin/geographic-catalog-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
   </body>
 </html>

@@ -1,0 +1,7 @@
+{"level":50,"time":1796299653580,"pid":2821,"hostname":"MacBook-Neo-de-Daniel.local","errorType":"Error","msg":"Error no controlado"}
+
+Test Suites: 152 passed, 152 total
+Tests:       2579 passed, 2579 total
+Snapshots:   0 total
+Time:        3.981 s
+Ran all test suites matching tests/unit.

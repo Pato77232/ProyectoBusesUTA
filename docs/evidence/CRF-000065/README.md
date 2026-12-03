@@ -42,3 +42,9 @@ Fetch comprobado: `origin/develop` avanzó a `96b4afc`. PR #193 y #195 están in
 La comparación textual, sin modificar ramas, detectó coincidencias/conflictos en catálogo y pruebas de migraciones, un fixture de hojas de ruta, Dockerfile, Cooperativas y estado del proyecto. [Detalle](coincidencias-remotas.json). La compatibilidad con el develop nuevo queda pendiente de conciliación y pruebas antes de integrar.
 
 [División de commits propuesta](commits-propuestos.md). Los cambios se guardaron en los cuatro commits autorizados; no se declara el cambio listo para integrar en develop.
+
+## Conciliación para publicar la rama
+
+Por la petición de Pablo de publicar en la rama del mismo nombre, se integró `origin/feature/CRF-000065-publicidad-rutas-destacadas` en `96b4afc`, conservando los cuatro commits locales. Los conflictos se resolvieron manteniendo ambos catálogos de migraciones, los menús remotos y el acceso a publicidad, las copias de Docker, ambas secciones del estado y las tablas de limpieza de los dos lados.
+
+Después de conciliar: lint backend/frontend aprobado; 158 suites unitarias, 2614 pruebas aprobadas; frontend 668/668; PostgreSQL aislado, 5 suites dirigidas y 27/27 aprobadas (publicidad, identidad de búsqueda y migraciones). No se repitió la integración global ni se afirma que todos sus fallos heredados estén resueltos. La conciliación es con la rama remota solicitada en 96b4afc, no con los commits posteriores de develop.

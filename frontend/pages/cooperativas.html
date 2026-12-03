@@ -30,17 +30,46 @@
               height="1446" /></span
         ></a>
         <div class="d-flex flex-wrap align-items-center gap-3">
-          <a href="/pages/administrador-cooperativa.html">Administradores</a>
           <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
             Cerrar sesión
           </button>
         </div>
       </div>
     </header>
-    <nav class="container pt-3" aria-label="Administración General"><a href="/pages/catalogos-buses.html">Catálogos de marcas y chasis</a> · <a href="/pages/catalogo-geografico.html">Catálogo geográfico</a></nav>
     <main id="contenido" class="container admin-layout" tabindex="-1">
       <p class="eyebrow">ADMINISTRACIÓN DEL SISTEMA</p>
-      <h1>Cooperativas</h1>
+      <h1>Administración General</h1>
+      <nav class="admin-grid mb-4" aria-label="Opciones por tema">
+        <section class="admin-card" aria-labelledby="topic-cooperatives">
+          <h2 id="topic-cooperatives">Cooperativas</h2>
+          <p>Registra cooperativas y consulta las que ya operan.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-dark" href="#create-title">Registrar cooperativa</a>
+            <a class="btn btn-outline-dark" href="#catalog-title"
+              >Cooperativas registradas</a
+            >
+          </div>
+        </section>
+        <section class="admin-card" aria-labelledby="topic-users">
+          <h2 id="topic-users">Usuarios</h2>
+          <p>Gestiona las cuentas de administrador de cada cooperativa.</p>
+          <a class="btn btn-dark" href="/pages/administrador-cooperativa.html"
+            >Administradores</a
+          >
+        </section>
+        <section class="admin-card" aria-labelledby="topic-catalogs">
+          <h2 id="topic-catalogs">Catálogos</h2>
+          <p>Mantén las marcas, los chasis y el catálogo geográfico.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-dark" href="/pages/catalogos-buses.html"
+              >Marcas y chasis</a
+            >
+            <a class="btn btn-outline-dark" href="/pages/catalogo-geografico.html"
+              >Catálogo geográfico</a
+            >
+          </div>
+        </section>
+      </nav>
       <p><a href="/pages/publicidad-rutas.html">Gestionar acuerdos de publicidad</a></p>
       <p id="admin-context"></p>
       <p

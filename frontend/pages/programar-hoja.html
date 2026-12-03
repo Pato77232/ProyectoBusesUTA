@@ -28,6 +28,7 @@
               height="1446" /></span
         ></a>
         <div class="d-flex flex-wrap align-items-center gap-3">
+          <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
           <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
             Cerrar sesión
           </button>
@@ -43,8 +44,8 @@
       </p>
       <nav class="editor-actions" aria-label="Navegación de programación">
         <a href="/pages/hojas-ruta.html">Volver a hojas de ruta</a
-        ><a href="/pages/frecuencias.html">Consultar frecuencias</a
-        ><a href="/pages/registrar-bus.html">Registrar un bus</a>
+        ><a data-sheet-admin-only hidden href="/pages/frecuencias.html">Consultar frecuencias</a
+        ><a data-sheet-admin-only hidden href="/pages/registrar-bus.html">Registrar un bus</a>
       </nav>
       <section class="editor-card" aria-labelledby="editor-status-title">
         <h2 id="editor-status-title">Estado de la consulta</h2>
@@ -147,6 +148,7 @@
         </section>
         <section class="editor-card" aria-labelledby="lifecycle-title">
           <h2 id="lifecycle-title">3. Publicación y siguiente ciclo</h2>
+          <p id="sheet-validation" class="editor-note"></p>
           <p id="lifecycle-help" class="editor-note"></p>
           <p>
             Estas acciones usan únicamente programación y tarifas guardadas. El
@@ -297,5 +299,6 @@
     </main>
     <script type="module" src="/src/route-sheets/editor-page.js"></script>
     <script type="module" src="/src/auth/logout-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
   </body>
 </html>

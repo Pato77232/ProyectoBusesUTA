@@ -1,0 +1,33 @@
+CRF-000024 · suite completa del backend
+Commit: 9e8f1f0 (develop 08bbd46 + corrección D1 de frontend/package.json; backend idéntico a develop)
+Fecha: 2026-12-02T11:52:26-05:00
+Base: PostgreSQL efímero propio recién creado (docker-compose.test.yml con puerto 55443)
+
+npm run lint: código 0
+npm run format:check: código 1 (2 archivos previos, fuera de esta CRF):
+[warn] src/modules/frequencies/application/create-frequency.use-case.js
+[warn] migrations/1794440000000-create-places.js
+
+npm test (unitarias): Tests:       2534 passed, 2534 total
+npm test (integración): Tests:       60 failed, 817 passed, 877 total
+Suites de integración que fallan:
+  FAIL tests/integration/fleet/bus.migration.test.js
+  FAIL tests/integration/fleet/custom-seat-layout.repository.test.js
+  FAIL tests/integration/fleet/seat-types-develop-upgrade.test.js
+  FAIL tests/integration/fleet/seat-types.test.js
+  FAIL tests/integration/frequencies/http.test.js
+  FAIL tests/integration/frequencies/migration.test.js
+  FAIL tests/integration/frequencies/pg-frequency.repository.test.js
+  FAIL tests/integration/route-sheets/commercial-trips.test.js
+  FAIL tests/integration/route-sheets/daily-rotation.test.js
+  FAIL tests/integration/route-sheets/route-sheet-modification-logs.http.test.js
+  FAIL tests/integration/route-sheets/route-sheet-routes.test.js
+
+Causa principal (104 de los mensajes de error): 'cannot truncate a table referenced in a foreign key constraint'.
+La tabla cooperative_logos (migración 1794460000000-cooperative-profile, commit c812a10) llegó a develop con
+C-14 / CRF-000060 (merge f99f9db) y referencia a cooperatives, pero no se agregó a las listas TRUNCATE de esas suites.
+
+Otras 4 suites fallan también solas sobre base limpia, ya antes del merge de C-13 (develop 1032baa):
+  fleet/seat-types-develop-upgrade (1/1), fleet/bus.migration (1/20), fleet/custom-seat-layout.repository (1/5),
+  route-sheets/daily-rotation (1/10). fleet/seat-types pasa 14/14 en 1032baa y falla 3/14 en 08bbd46.
+Ninguna pertenece a los módulos de esta CRF; no se modificaron pruebas.

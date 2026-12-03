@@ -10,6 +10,7 @@ const ERRORS = {
   INVALID_LOGO: [400, 'El logo debe ser una imagen PNG o JPEG válida de hasta 2000 × 2000 px.'],
   LOGO_TOO_LARGE: [413, 'El logo supera 1 MB.'],
   UNSUPPORTED_MEDIA_TYPE: [415, 'Envía el logo como archivo de formulario.'],
+  PREVIOUS_LOGO_NOT_FOUND: [404, 'Tu cooperativa no tiene un logo anterior para restituir.'],
 };
 const FIELD_MESSAGES = {
   'profile.name': 'Ingresa un nombre de 2 a 120 caracteres.',
@@ -26,9 +27,28 @@ function errorBody(error) {
   return { code: error.code, message, ...(FIELD_MESSAGES[error.field] && { field: error.field }) };
 }
 
-function createProfileRouter({ getOwnProfile, updateOwnProfile, setOwnLogo, getOwnLogo, auth }) {
+function sendLogo(res, logo) {
+  res
+    .set({
+      'Cache-Control': 'private, no-cache',
+      'Content-Type': logo.contentType,
+      'X-Content-Type-Options': 'nosniff',
+    })
+    .send(logo.bytes);
+}
+
+function createProfileRouter({
+  getOwnProfile,
+  updateOwnProfile,
+  setOwnLogo,
+  getOwnLogo,
+  getOwnPreviousLogo,
+  restoreOwnLogo,
+  auth,
+}) {
   const router = express.Router();
   const noStore = (res) => res.set('Cache-Control', 'no-store');
+  const admin = [auth.authenticate, auth.authorize('COOPERATIVE_ADMIN')];
 
   router.get('/', auth.authenticate, auth.authorize(...STAFF), async (req, res) => {
     noStore(res).json({ profile: await getOwnProfile(req.auth.user) });
@@ -53,14 +73,14 @@ function createProfileRouter({ getOwnProfile, updateOwnProfile, setOwnLogo, getO
     },
   );
   router.get('/logo', auth.authenticate, auth.authorize(...STAFF), async (req, res) => {
-    const logo = await getOwnLogo(req.auth.user);
-    res
-      .set({
-        'Cache-Control': 'private, no-cache',
-        'Content-Type': logo.contentType,
-        'X-Content-Type-Options': 'nosniff',
-      })
-      .send(logo.bytes);
+    sendLogo(res, await getOwnLogo(req.auth.user));
+  });
+  // CRF-000066: logo anterior y restitución, solo para el administrador de la cooperativa.
+  router.get('/logo/previous', ...admin, async (req, res) => {
+    sendLogo(res, await getOwnPreviousLogo(req.auth.user));
+  });
+  router.post('/logo/restore', ...admin, auth.csrfProtection, async (req, res) => {
+    noStore(res).json({ profile: await restoreOwnLogo(req.auth.user) });
   });
   router.use((error, req, res, next) => {
     const known =

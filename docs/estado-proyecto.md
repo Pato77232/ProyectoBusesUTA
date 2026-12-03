@@ -6,6 +6,42 @@
 |---|---|---|---|
 | [Publicidad pagada de rutas destacadas](specs/CRF-000065.md) | Pablo | CRF aprobada por el CCC según Pablo. Gestión local de acuerdos y cupos, selección de viajes publicados con provincia/cantón, ruta completa, vencimiento y búsqueda patrocinada. Backend: lint, 2586 unitarias y 27 integraciones dirigidas aprobadas; Pagos 4/4 tras ajustar limpieza. Frontend: lint y 643/643. Demo real observada. Cuatro commits locales autorizados por Pablo; sin push. | Revisión humana pendiente. La base reproduce 60 fallos globales; no se declara suite completa aprobada. Revisión humana y conciliación con develop 96b4afc pendientes; PR #193/#195 ya integradas. [Evidencia y límites](evidence/CRF-000065/README.md). |
 
+## CRF-000069 — implementación del 3 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Validar el QR del boleto al abordar](specs/CRF-000069.md), issue #198 | Shirley, asignada por el CCC | Rama `feature/CRF-000069-validar-qr-abordaje` desde `develop` `1d2f3d9`. C1: `AGENTS.md` autoriza la validación de abordaje del personal de cooperativa. Migración `1794570000000-ticket-boardings` (reversible). `POST /api/v1/tickets/boardings` para CLERK y COOPERATIVE_ADMIN con CSRF; marca atómica (C2). Reservas expone `findSoldForBoarding` (solo lectura; desviación a registrar). Pantalla `pages/validar-abordaje.html` con cámara (`BarcodeDetector`) y código escrito. Unitarias 2.596/2.596, integración de boletos 20/20 (C2: 4 simultáneas, 1 aprobada), frontend 649/649, Chrome 13/13 incluido el QR de Google Wallet. Cámara de un Android real: escaneo confirmado y segundo escaneo rechazado (`docs/evidence/CRF-000069`). Ronda 2 (correcciones del CCC): tras CRF-000025 la pantalla no tenía enlace; ahora está en el menú del oficinista y del administrador y en el panel de operaciones; frontend 663/663 y verificación en Chrome. | Pendiente: pruebas de Leslie de la ronda 2 y revisión del PR hacia `develop`. |
+
+## CRF-000033 / W-01 — implementación del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Agregar el boleto a Google Wallet](specs/CRF-000033.md), issue #155 | Shirley, asignada en el expediente | Rama `feature/CRF-000033-google-wallet` desde `develop` `1d2f3d9`; completa BOLETOS-03 (ya en `develop`). Decisión C1: cuenta de emisor del equipo y nombre del pasajero (opción a). El pase lleva `passengerNames` solo de su pasajero y `passengerType: SINGLE_PASSENGER` (requisito de Google comprobado en el validador de la consola); nunca la cédula. Configuración real en Google: proyecto `transviaje-wallet`, Issuer ID `3388000000023257382`, clase `transviaje_bus` creada desde la consola, cuenta de servicio con rol Desarrollador; clave fuera del repositorio (`docs/procedimientos/google-wallet-cuenta-emisor.md`). Backend: unitarias 2.579/2.579, integración de boletos y Wallet 13/13; la suite completa de integración da 865/888 con las mismas 23 fallas que `develop` `1d2f3d9` sin cambios (hojas de ruta y flota), ninguna de este CRF. Verificación real con API, PostgreSQL y Chrome 11/11 (con y sin Wallet, dueño, ajeno, QR, sin cédula). Google aceptó el enlace firmado y el pase se guardó desde el botón de «Mis boletos» y se vio en un Android (modo demo) con el mismo código del boleto. | Pendiente: PR hacia `develop`, pruebas de Leslie y revisión. Escanear el QR al abordar corresponde al rol Chofer/Controlador, fuera de esta fase. |
+
+## CRF-000066 / A-01 — primera ejecución del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Actualizar el logo de una cooperativa](specs/CRF-000066.md), issue #156 | Shirley, asignada en el expediente | Implementación en `feature/CRF-000066-actualizar-logo`, desde `develop` `aba7d79`. Migración `1794560000000-cooperative-previous-logos` (reversible; no toca el logo vigente); reemplazar el logo conserva el anterior en una transacción; `GET /me/logo/previous` y `POST /me/logo/restore` (solo administrador de la cooperativa de la sesión, CSRF) intercambian vigente y anterior. Perfil con vista del logo anterior y restitución con confirmación. Procedimiento estándar en `docs/procedimientos/actualizar-logo-cooperativa.md` (C2). Desviación: el logo de la búsqueda pasa a `no-cache` para reflejar el cambio al instante. Backend: lint, formato de los archivos cambiados, unitarias 2.576/2.576 e integración de logos, perfil, cooperativas y catálogo 87/87 en PostgreSQL aislado. Frontend: lint y 644/644. Verificación real con API, PostgreSQL y Chrome: 13/13 (reemplazo, panel, búsqueda, restitución, confirmación, 360 px). | Pendiente: C1 (el CCC revisa la autorización registrada como actividad), decisión de la desviación, PR hacia `develop`, pruebas de Leslie y revisión. |
+
+## CRF-000025 / C-25 — implementación local, 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| Organización del contenido, la interfaz y la experiencia de usuario (issue #147) | Edwin | En `feature/CRF-000025-organizacion-contenidos-interfaz`, desde `develop` a4ce8d6; sin commit. Menú compartido por rol (`frontend/src/shell/role-nav.js`) en 21 páginas internas, Administración General agrupada en Cooperativas, Usuarios y Catálogos, «Horarios de frecuencias» y «Mis boletos» a un clic desde su panel; la imagen sirve `perfil-cooperativa.html`. Frontend 645/645 y lint limpio; prueba de humo por rol en navegador aprobada a 1280 y 375 px. Sin cambios en backend. Corrección de la ronda 1 (David, 02/12/2026): la imagen publica `cooperative-branding.css` y `place-combobox.css`; 50/50 recursos responden 200 en la imagen reconstruida (antes 2 con 404) y la prueba por rol se repitió aprobada. | PR #193 abierto; registrar la corrección, volver a enviar a pruebas y nueva revisión. [Evidencia](evidence/CRF-000025/). |
+
+## CRF-000024 / C-24 — verificación del 2 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| Verificación de la venta de boletos para la demostración, issue #146 | Edwin, asignada por David | Verificada localmente en `feature/CRF-000024-verificar-boletos-demostracion`, desde `develop` `08bbd46`; sin push | Los cuatro criterios se cumplen con `npm run test:sale-demo` (pila completa, navegador real): venta hasta el boleto QR, compra con sesión (401 sin ella), menor solo con responsable adulto y comprobante con revisión o motivo obligatorios. Corrección D1 de `frontend/package.json` en `9e8f1f0`. Frontend 625/625; backend 2.534 unitarias e integración 817/877 por fallos previos de otros módulos (H2–H4). [Evidencia y guion](evidence/CRF-000024/README.md). Pendiente: revisión humana, desviación de D1 para David, commits restantes y push. |
+
+## CRF-000044 / C-06 — implementación local, 3 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Permisos de la hoja de ruta por rol](specs/CRF-000044.md), issue #128 | Pablo, reasignación registrada en el ticket | Implementación local en `feature/CRF-000044-permisos-hoja-ruta`, desde `origin/develop` `bf8f2e6`. Administrador y oficinista consultan/ajustan borradores y confirman publicación propia; el editor muestra `publishedBy` y `publishedAt` ya persistidos. Consulta auxiliar de grupos permitida al oficinista; gestión de grupos, renovación y sustitución excepcional conservan permisos administrativos. Backend unitarias 2579/2579; aceptación PostgreSQL CRF-44 7/7 y regresión seleccionada 153/153; frontend 644/644; Chrome con API simulada: roles, 360/1280, Tab y texto al 200 %. | Cinco commits y push a la rama del mismo nombre autorizados por Pablo el 3 de diciembre; corte documental de entrega, referencia remota a comprobar en Git. Revisión humana e integración pendientes. Integración global: 838 aprobadas / 56 fallidas; base bf8f2e6: 829 aprobadas / 60 fallidas, sin nombres de fallo nuevos. Detalle en el [reporte](evidence/CRF-000044/README.md); no se declara CI verde. |
+
 ## CRF-000064 / C-29 — implementación del 2 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |

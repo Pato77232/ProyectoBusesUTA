@@ -62,12 +62,12 @@ export function createEditorController({
       )
     )
       throw new Error("Sesión no verificable.");
-    if (user.role !== "COOPERATIVE_ADMIN") {
+    if (!["COOPERATIVE_ADMIN", "CLERK"].includes(user.role)) {
       clear();
       state.blocked = true;
       show(
         "forbidden",
-        "Necesitas una sesión de administrador de cooperativa.",
+        "Necesitas una sesión de administrador de cooperativa u oficinista.",
       );
       return false;
     }
@@ -86,6 +86,7 @@ export function createEditorController({
       return false;
     }
     actor = { id: user.id, cooperative_id: user.cooperative_id };
+    state.actorRole = user.role;
     return true;
   }
   async function fetchContext(id = sheetId) {

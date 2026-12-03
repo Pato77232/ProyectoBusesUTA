@@ -2,7 +2,11 @@ const express = require('express');
 const { TRIP_IMAGE_KINDS } = require('../domain/trip-image-request');
 
 // CRF-000062: las imágenes son públicas y cambian poco; caché corta para no saturar la API.
-const IMAGE_CACHE = 'public, max-age=300';
+// CRF-000066: el logo se reemplaza y se restituye con la misma URL, así que se revalida siempre.
+const IMAGE_CACHE = {
+  [TRIP_IMAGE_KINDS.BUS_PHOTO]: 'public, max-age=300',
+  [TRIP_IMAGE_KINDS.COOPERATIVE_LOGO]: 'public, no-cache',
+};
 
 module.exports = ({ search, upcoming, tripImage, tripBus }) => {
   const router = express.Router();
@@ -20,7 +24,7 @@ module.exports = ({ search, upcoming, tripImage, tripBus }) => {
       const image = await tripImage({ tripId: req.params.tripId, kind, query: req.query });
       res
         .set({
-          'Cache-Control': IMAGE_CACHE,
+          'Cache-Control': IMAGE_CACHE[kind],
           'Content-Type': image.contentType,
           'Content-Length': String(image.bytes.length),
           'X-Content-Type-Options': 'nosniff',

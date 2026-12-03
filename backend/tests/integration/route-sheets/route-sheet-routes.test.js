@@ -111,7 +111,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   assertTestDatabase();
   await pool.query(
-    'TRUNCATE advertising_routes, advertising_contracts, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+    'TRUNCATE advertising_routes, advertising_contracts, cooperative_logos, route_sheet_versions, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
   );
   cooperativeId = await createCooperative('Cooperativa de prueba');
   anotherCooperativeId = await createCooperative('Otra cooperativa');
@@ -182,4 +182,38 @@ test('obtener ventana de compra retorna maxCycles 2', async () => {
   const body = await res.json();
   expect(body.purchaseWindow.maxCycles).toBe(2);
   expect(body.purchaseWindow.cycleLengthWeeks).toBe(2);
+});
+
+test('CRF-44: oficinista crea y consulta hojas propias con identidad de sesión', async () => {
+  await createUser('clerk44@example.ec', 'CLERK', cooperativeId);
+  const busGroupId = await createBusGroup(cooperativeId);
+  const browser = new Browser();
+  await browser.signIn('clerk44@example.ec');
+  const body = { busGroupId, routeDate: '2026-12-04' };
+  expect((await browser.request('/api/v1/route-sheets', 'POST', body, '')).status).toBe(403);
+  const response = await browser.request('/api/v1/route-sheets', 'POST', body);
+  expect(response.status).toBe(201);
+  const { routeSheet } = await response.json();
+  expect(routeSheet.cooperativeId).toBe(cooperativeId);
+  expect((await browser.request('/api/v1/route-sheets')).status).toBe(200);
+  const foreign = await createBusGroup(anotherCooperativeId, 'Ajeno');
+  const denied = await browser.request('/api/v1/route-sheets', 'POST', { ...body, busGroupId: foreign });
+  expect((await denied.json()).error.code).toBe('BUS_GROUP_NOT_FROM_COOPERATIVE');
+  const other = new Browser();
+  await other.signIn('other@example.ec');
+  const foreignResponse = await other.request('/api/v1/route-sheets', 'POST', { ...body, busGroupId: foreign });
+  expect(foreignResponse.status).toBe(201);
+  const foreignSheet = (await foreignResponse.json()).routeSheet;
+  expect((await browser.request(`/api/v1/route-sheets/${foreignSheet.id}/editor`)).status).toBe(404);
+  expect((await browser.request(`/api/v1/route-sheets/${routeSheet.id}/renewals`, 'POST', {})).status).toBe(403);
+  expect((await browser.request(`/api/v1/route-sheets/${routeSheet.id}/bus-replacements`, 'POST', {})).status).toBe(403);
+});
+
+test.each(['CUSTOMER', 'SYSTEM_ADMIN'])('CRF-44: %s no accede directamente a hojas', async (role) => {
+  const email = `${role.toLowerCase()}44@example.ec`;
+  await createUser(email, role);
+  const browser = new Browser();
+  await browser.signIn(email);
+  const response = await browser.request('/api/v1/route-sheets');
+  expect(response.status).toBe(403);
 });

@@ -1,0 +1,14 @@
+{"level":30,"time":1796300023722,"pid":4791,"hostname":"MacBook-Neo-de-Daniel.local","port":53180,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300041990,"pid":4791,"hostname":"MacBook-Neo-de-Daniel.local","port":53562,"msg":"Servidor iniciado"}
+{"level":50,"time":1796300045964,"pid":4791,"hostname":"MacBook-Neo-de-Daniel.local","errorType":"error","msg":"Error no controlado"}
+{"level":30,"time":1796300049272,"pid":4791,"hostname":"MacBook-Neo-de-Daniel.local","port":53655,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300051513,"pid":4791,"hostname":"MacBook-Neo-de-Daniel.local","port":53719,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300053158,"pid":4791,"hostname":"MacBook-Neo-de-Daniel.local","port":53732,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300056587,"pid":4791,"hostname":"MacBook-Neo-de-Daniel.local","port":53784,"msg":"Servidor iniciado"}
+{"level":30,"time":1796300057517,"pid":4791,"hostname":"MacBook-Neo-de-Daniel.local","port":53794,"msg":"Servidor iniciado"}
+
+Test Suites: 12 passed, 12 total
+Tests:       153 passed, 153 total
+Snapshots:   0 total
+Time:        45.949 s
+Ran all test suites matching tests/integration/route-sheets|tests/integration/fleet/bus-group.http.test.js.
