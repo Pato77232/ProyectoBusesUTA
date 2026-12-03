@@ -1,5 +1,22 @@
 const express = require('express');
 
+// CRF-000069: hora del primer abordaje en horario de Ecuador para el mensaje del 409.
+const ecuadorTime = new Intl.DateTimeFormat('es-EC', {
+  timeZone: 'America/Guayaquil',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+
+function alreadyBoarded(boarding) {
+  return {
+    error: {
+      code: 'BOARDING_ALREADY_USED',
+      message: `Este boleto ya se usó para abordar el ${ecuadorTime.format(new Date(boarding.boardedAt))}.`,
+    },
+    boarding,
+  };
+}
+
 /**
  * Rutas de Boletos para el CUSTOMER autenticado y la reimpresión de boletería del CLERK.
  * El propietario sale de la sesión verificada; el navegador solo indica qué reserva quiere ver.
@@ -26,7 +43,9 @@ function createTicketRouter({
       auth.csrfProtection,
       async (req, res) => {
         const boarding = await validateBoarding({ qr: req.body?.qr, actor: req.auth?.user });
-        res.status(boarding.status === 'ALREADY_BOARDED' ? 409 : 200).json({ boarding });
+        if (boarding.status === 'ALREADY_BOARDED')
+          return res.status(409).json(alreadyBoarded(boarding));
+        res.json({ boarding });
       },
     );
   // BOOK-CAJA-02: el oficinista ve y reimprime los boletos de las ventas de boletería de su

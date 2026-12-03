@@ -141,7 +141,12 @@ describe('CRF-000069: validar el QR al abordar', () => {
     const admin = await as('admin@ambato.ec');
     const second = await validate(admin, ticket.code.toLowerCase());
     expect(second.status).toBe(409);
-    expect((await second.json()).boarding).toEqual({
+    const body = await second.json();
+    expect(body.error).toEqual({
+      code: 'BOARDING_ALREADY_USED',
+      message: expect.stringMatching(/^Este boleto ya se usó para abordar el .+\.$/),
+    });
+    expect(body.boarding).toEqual({
       status: 'ALREADY_BOARDED',
       code: ticket.code,
       boardedAt: first.boarding.boardedAt,
