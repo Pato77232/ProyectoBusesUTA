@@ -8,11 +8,11 @@ const ecuadorTime = new Intl.DateTimeFormat('es-EC', {
 });
 
 function alreadyBoarded(boarding) {
+  const when = ecuadorTime.format(new Date(boarding.boardedAt));
+  // «a. m.» ya termina en punto: no se agrega otro.
+  const message = `Este boleto ya se usó para abordar el ${when}${when.endsWith('.') ? '' : '.'}`;
   return {
-    error: {
-      code: 'BOARDING_ALREADY_USED',
-      message: `Este boleto ya se usó para abordar el ${ecuadorTime.format(new Date(boarding.boardedAt))}.`,
-    },
+    error: { code: 'BOARDING_ALREADY_USED', message },
     boarding,
   };
 }

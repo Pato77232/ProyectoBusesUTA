@@ -144,7 +144,9 @@ describe('CRF-000069: validar el QR al abordar', () => {
     const body = await second.json();
     expect(body.error).toEqual({
       code: 'BOARDING_ALREADY_USED',
-      message: expect.stringMatching(/^Este boleto ya se usó para abordar el .+\.$/),
+      message: expect.stringMatching(
+        /^Este boleto ya se usó para abordar el .+[^.]\.$|^Este boleto ya se usó para abordar el .+ m\.$/,
+      ),
     });
     expect(body.boarding).toEqual({
       status: 'ALREADY_BOARDED',
