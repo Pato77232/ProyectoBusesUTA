@@ -91,6 +91,7 @@ describe('BOLETOS-03: pase de Google Wallet', () => {
     });
     // CRF-000033 (C1, opción a): el nombre del pasajero sí va; la cédula nunca.
     expect(object.passengerNames).toBe('Ana Prueba');
+    expect(object.passengerType).toBe('SINGLE_PASSENGER');
     const json = JSON.stringify(object);
     expect(json).not.toContain('1710034065');
   });

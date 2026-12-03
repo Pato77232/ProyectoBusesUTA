@@ -53,6 +53,8 @@ function googleWalletTransitObject({ issuerId, classSuffix, sheet, ticket }) {
     },
     ticketNumber: ticket.code,
     passengerNames: passengerName.trim(),
+    // Google exige el tipo cuando se envía el nombre; cada boleto es de un solo pasajero.
+    passengerType: 'SINGLE_PASSENGER',
     barcode: { type: 'QR_CODE', value: ticket.qrPayload, alternateText: ticket.code },
     purchaseDetails: {
       ticketCost: {
