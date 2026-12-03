@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000030 / C-30 — implementación local, 3 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Módulo y usuario chofer](specs/CRF-000030.md), T1a (issue #152) | Edwin | En `feature/CRF-000030-modulo-usuario-chofer`, desde `develop` 8271631; sin commit. Rol `DRIVER` como personal de cooperativa (migración `1794560000000-driver-role` con reversión protegida), alta `POST /api/v1/auth/drivers` solo para el administrador de la cooperativa, y AGENTS.md y business-rules actualizados. Unitarias 2584/2584, integración propia 11/11, lint limpio; la suite de integración completa no tiene fallos nuevos frente a develop, salvo un tiempo de espera documentado. | Registrar en el expediente las respuestas D1 a las condiciones del CCC, commit y PR. Siguen T1b (pantalla) y T1c (asignación); T4 espera PR #200. [Evidencia](evidence/CRF-000030/). |
+
 ## CRF-000044 / C-06 — implementación local, 3 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
