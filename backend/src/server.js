@@ -99,7 +99,12 @@ async function start(env = process.env) {
       plannedTrips: createAdvertisingTripQueries({ pool, tripQueries: routeSheets.tripQueries }),
     });
     const search = createSearchModule({
-      tripSearch: createPublicTripSearch({ pool, tripQueries: routeSheets.tripQueries }),
+      sponsoredTripIds: advertising.sponsoredTripIds,
+      tripSearch: createPublicTripSearch({
+        pool,
+        tripQueries: routeSheets.tripQueries,
+        sponsoredTripIds: advertising.sponsoredTripIds,
+      }),
       cooperativeQueries: createPublicCooperativeQueries({ pool }),
       countAvailableSeats: bookings.countAvailableSeats,
       busPhotos: fleet.busPhotoQueries,

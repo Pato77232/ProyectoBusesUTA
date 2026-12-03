@@ -27,7 +27,7 @@ function validTrip(trip, cooperativeName) {
 }
 
 module.exports =
-  ({ tripSearch, cooperativeQueries, busPhotos }) =>
+  ({ tripSearch, cooperativeQueries, busPhotos, sponsoredTripIds }) =>
   async (input) => {
     let query;
     try {
@@ -60,12 +60,25 @@ module.exports =
       const active = result.trips.filter(
         (trip) => cooperativeById.get(trip.cooperativeId).status === 'ACTIVE',
       );
+      const sponsorSets = new Map();
+      if (sponsoredTripIds) {
+        for (const trip of active) {
+          const key = JSON.stringify([trip.origin, trip.destination]);
+          if (!sponsorSets.has(key))
+            sponsorSets.set(key, new Set(await sponsoredTripIds(trip.origin, trip.destination)));
+        }
+      }
       const imageOf = await createTripImages({ busPhotos, trips: active, cooperatives });
       const trips = active.map((trip) => {
         const cooperativeName = cooperativeById.get(trip.cooperativeId).name;
         if (!validTrip(trip, cooperativeName)) unavailable();
         // Proyección explícita: ni asientos ni datos de compradores.
         return {
+          ...(sponsoredTripIds && {
+            sponsored: sponsorSets
+              .get(JSON.stringify([trip.origin, trip.destination]))
+              .has(trip.tripId),
+          }),
           tripId: trip.tripId,
           cooperativeId: trip.cooperativeId,
           cooperativeName,
