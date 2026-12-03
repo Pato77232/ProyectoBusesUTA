@@ -39,7 +39,8 @@ function createTicketRouter({
     router.post(
       '/boardings',
       auth.authenticate,
-      auth.authorize('CLERK', 'COOPERATIVE_ADMIN'),
+      // CRF-000030 T4: el chofer valida solo boletos de su viaje en curso (lo decide el caso de uso).
+      auth.authorize('CLERK', 'COOPERATIVE_ADMIN', 'DRIVER'),
       auth.csrfProtection,
       async (req, res) => {
         const boarding = await validateBoarding({ qr: req.body?.qr, actor: req.auth?.user });

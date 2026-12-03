@@ -1,0 +1,236 @@
+// CRF-000030 T4: el chofer valida el QR del boleto de su viaje en curso, con el servidor real.
+const http = require('node:http');
+const { start } = require('../../../src/server');
+const { createHasher } = require('../../../src/modules/auth/infrastructure/password-hasher');
+const PgBookingSaleConfirmer = require('../../../src/modules/bookings/infrastructure/pg-booking-sale-confirmer');
+const PgBusRepository = require('../../../src/modules/fleet/infrastructure/pg-bus.repository');
+const PgTripOperationRepository = require('../../../src/modules/route-sheets/infrastructure/repositories/pg-trip-operation-repository');
+const operateDriverTrips = require('../../../src/modules/route-sheets/application/use-cases/operate-driver-trips.use-case');
+const { runMigration, testPool } = require('../../helpers/database');
+const { assertTestDatabase } = require('../../../scripts/test-database');
+const { fleetFixtures, busRequest } = require('../../helpers/fleet-bus');
+const { soldRowWithTrip } = require('../../helpers/sold-booking-ticket-trip');
+const makeFixture = require('../../helpers/route-programming');
+const Browser = require('../../helpers/session-browser');
+
+const PASSWORD = 'clave-abordaje-chofer-ficticia-2030';
+const DATE = '2030-01-01';
+const BOOKING = 'venta-abordaje-chofer';
+const BOARDINGS = '/api/v1/tickets/boardings';
+// Primer viaje del fixture: Ambato 07:00 → Latacunga 08:00 (UTC-5).
+const FIRST_DEPARTURE = Date.parse(`${DATE}T07:00:00-05:00`);
+const MINUTE = 60 * 1000;
+let pool, running, baseUrl, hash, owner, admin, customer, driver, otherDriver, clerk;
+let tripIds, driverIds;
+
+async function clear() {
+  assertTestDatabase();
+  await pool.query('TRUNCATE route_sheet_trip_drivers, route_sheet_trip_operations');
+  await pool.query(
+    'TRUNCATE tickets, booking_guest_access_tokens, booking_benefit_reviews, booking_proof_receipt_results, booking_seat_allocations, bookings, booking_trip_locks',
+  );
+  await pool.query('TRUNCATE cooperatives,users,auth_sessions CASCADE');
+}
+
+async function insertUser(email, role, cooperativeId = null) {
+  return (
+    await pool.query(
+      'INSERT INTO users(email,password_hash,role,cooperative_id) VALUES($1,$2,$3,$4) RETURNING id',
+      [email, hash, role, cooperativeId],
+    )
+  ).rows[0].id;
+}
+
+async function signIn(email) {
+  const browser = new Browser(baseUrl);
+  await browser.login(email, PASSWORD);
+  return browser;
+}
+
+async function publishSheet(busId) {
+  const fixture = makeFixture({ ...owner, busId, date: DATE });
+  for (const f of fixture.frequencies)
+    await pool.query(
+      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
+      [
+        f.id,
+        owner.cooperativeId,
+        f.origin,
+        f.destination,
+        f.departureTime,
+        f.antResolutionNumber,
+        owner.busGroupId,
+      ],
+    );
+  const created = await admin.request('/api/v1/route-sheets', 'POST', {
+    busGroupId: owner.busGroupId,
+    routeDate: DATE,
+  });
+  const endpoint = `/api/v1/route-sheets/${(await created.json()).routeSheet.id}`;
+  expect((await admin.request(endpoint + '/programming', 'PUT', fixture.body)).status).toBe(200);
+  const tariff = await admin.request(endpoint + '/tariff', 'PUT', {
+    expectedRevision: 0,
+    policy: {
+      vipSurchargeBps: 0,
+      minorDiscountBps: 5000,
+      seniorDiscountBps: 5000,
+      disabilityDiscountBps: 5000,
+    },
+    frequencies: fixture.frequencies.map((f) => ({
+      frequencyId: f.id,
+      prices: [{ fromPosition: 0, toPosition: 1, amountCents: 450 }],
+    })),
+  });
+  expect(tariff.status).toBe(200);
+  const published = await admin.request(endpoint + '/publish', 'POST', {});
+  expect(published.status).toBe(200);
+  return (await published.json()).routeSheet.commercial.tripIds;
+}
+
+// Venta pagada del cliente sobre el primer viaje publicado (fixture de CRF-000069).
+async function soldBookingOn(tripId, ownerId) {
+  const row = soldRowWithTrip();
+  const summary = JSON.parse(JSON.stringify(row.summary).replaceAll('trip-ticket', tripId));
+  summary.cooperativeId = owner.cooperativeId;
+  await pool.query('INSERT INTO booking_trip_locks VALUES($1,$2)', [owner.cooperativeId, tripId]);
+  await pool.query(
+    `INSERT INTO bookings(id,cooperative_id,trip_id,owner_id,from_position,to_position,status,summary,
+    base_price_cents,discount_cents,total_price_cents,created_at,expires_at,
+    proof_window_started_at,proof_window_seconds,proof_reception_state,accepted_proof_id,proof_received_at)
+    VALUES($1,$2,$3,$4,0,1,'PENDING_PAYMENT',$5,1000,0,1000,'2026-11-04T14:00:00Z',
+    '2026-11-04T14:05:00Z','2026-11-04T14:00:00Z',300,'RECEIVED','proof-ticket','2026-11-04T14:01:00Z')`,
+    [BOOKING, owner.cooperativeId, tripId, ownerId, summary],
+  );
+  for (const passenger of summary.passengers)
+    await pool.query(
+      `INSERT INTO booking_seat_allocations VALUES($1,$2,$3,$4,0,1,'RESERVED',true)`,
+      [BOOKING, owner.cooperativeId, tripId, passenger.seatId],
+    );
+  await new PgBookingSaleConfirmer({
+    pool,
+    clock: () => new Date('2026-11-04T14:02:00Z'),
+  }).confirmSale({
+    bookingId: BOOKING,
+    cooperativeId: owner.cooperativeId,
+    paymentProofId: 'proof-ticket',
+  });
+}
+
+async function issuedTickets() {
+  const response = await customer.request(`/api/v1/tickets/bookings/${BOOKING}`);
+  expect(response.status).toBe(200);
+  return (await response.json()).tickets;
+}
+
+const assign = (tripId, driverId) =>
+  pool.query(
+    'INSERT INTO route_sheet_trip_drivers(trip_id,cooperative_id,driver_id,assigned_by) VALUES($1,$2,$3,$3)',
+    [tripId, owner.cooperativeId, driverId],
+  );
+const operations = (now) =>
+  operateDriverTrips({
+    tripOperationRepository: new PgTripOperationRepository(pool),
+    now: () => new Date(now),
+  });
+const identity = (driverId) => ({
+  tripId: tripIds[0],
+  cooperativeId: owner.cooperativeId,
+  driverId,
+});
+const validate = (browser, qr) => browser.request(BOARDINGS, 'POST', { qr });
+const errorCode = async (response) => (await response.json()).error.code;
+
+beforeAll(async () => {
+  assertTestDatabase();
+  runMigration();
+  pool = testPool();
+  hash = await (await createHasher()).hash(PASSWORD);
+  const probe = http.createServer();
+  await new Promise((resolve) => probe.listen(0, '127.0.0.1', resolve));
+  const port = probe.address().port;
+  await new Promise((resolve) => probe.close(resolve));
+  running = await start({
+    PORT: String(port),
+    DATABASE_URL: assertTestDatabase(),
+    JWT_SECRET: 'abordaje-chofer-qa-secret-abc-1234567890',
+    NODE_ENV: 'test',
+    BOOKING_EXPIRATION_ENABLED: 'false',
+  });
+  baseUrl = `http://127.0.0.1:${port}`;
+});
+
+afterAll(async () => {
+  if (running) await running.stop();
+  if (pool) {
+    // Las reversiones de otras suites exigen que no queden choferes ni operaciones.
+    await clear();
+    await pool.end();
+  }
+});
+
+beforeEach(async () => {
+  await clear();
+  ({ first: owner } = await fleetFixtures(pool));
+  const busId = (await new PgBusRepository(pool).create(busRequest({ ...owner }))).id;
+  await insertUser('abordaje-admin@example.ec', 'COOPERATIVE_ADMIN', owner.cooperativeId);
+  await insertUser('abordaje-oficinista@example.ec', 'CLERK', owner.cooperativeId);
+  const ownerId = await insertUser('abordaje-cliente@example.ec', 'CUSTOMER');
+  driverIds = [
+    await insertUser('abordaje-chofer@example.ec', 'DRIVER', owner.cooperativeId),
+    await insertUser('abordaje-chofer2@example.ec', 'DRIVER', owner.cooperativeId),
+  ];
+  admin = await signIn('abordaje-admin@example.ec');
+  clerk = await signIn('abordaje-oficinista@example.ec');
+  customer = await signIn('abordaje-cliente@example.ec');
+  driver = await signIn('abordaje-chofer@example.ec');
+  otherDriver = await signIn('abordaje-chofer2@example.ec');
+  tripIds = await publishSheet(busId);
+  await soldBookingOn(tripIds[0], ownerId);
+  await assign(tripIds[0], driverIds[0]);
+  await assign(tripIds[1], driverIds[1]);
+});
+
+test('el chofer valida el QR de su viaje en curso y el segundo intento se rechaza', async () => {
+  await operations(FIRST_DEPARTURE - 30 * MINUTE).start(identity(driverIds[0]));
+  const [ticket] = await issuedTickets();
+  const response = await validate(driver, ticket.qrPayload);
+  expect(response.status).toBe(200);
+  expect((await response.json()).boarding).toMatchObject({ status: 'BOARDED', code: ticket.code });
+  const stored = await pool.query('SELECT boarded_by FROM tickets WHERE code=$1', [ticket.code]);
+  expect(stored.rows[0].boarded_by).toBe(driverIds[0]);
+  const again = await validate(driver, ticket.qrPayload);
+  expect(again.status).toBe(409);
+  expect((await again.json()).boarding.status).toBe('ALREADY_BOARDED');
+});
+
+test('sin iniciar o con el viaje finalizado el chofer no valida, y al finalizar tampoco el personal', async () => {
+  const [ticket] = await issuedTickets();
+  const before = await validate(driver, ticket.qrPayload);
+  expect(before.status).toBe(409);
+  expect(await errorCode(before)).toBe('BOARDING_TRIP_NOT_IN_PROGRESS');
+  await operations(FIRST_DEPARTURE).start(identity(driverIds[0]));
+  await operations(FIRST_DEPARTURE + 70 * MINUTE).finish(identity(driverIds[0]));
+  const after = await validate(driver, ticket.qrPayload);
+  expect(after.status).toBe(409);
+  expect(await errorCode(after)).toBe('BOARDING_TRIP_FINISHED');
+  // Decisión de Edwin: al finalizar el viaje se cierra el abordaje para todos.
+  for (const staff of [clerk, admin]) {
+    const closed = await validate(staff, ticket.qrPayload);
+    expect(closed.status).toBe(409);
+    expect(await errorCode(closed)).toBe('BOARDING_TRIP_FINISHED');
+  }
+  const stored = await pool.query('SELECT boarded_at FROM tickets WHERE code=$1', [ticket.code]);
+  expect(stored.rows[0].boarded_at).toBeNull();
+});
+
+test('el chofer de otro viaje recibe 404 sin datos y el oficinista sigue validando', async () => {
+  await operations(FIRST_DEPARTURE).start(identity(driverIds[0]));
+  const [ticket] = await issuedTickets();
+  const foreign = await validate(otherDriver, ticket.qrPayload);
+  expect(foreign.status).toBe(404);
+  expect(await errorCode(foreign)).toBe('BOARDING_TICKET_NOT_FOUND');
+  expect(
+    JSON.stringify(await (await validate(otherDriver, ticket.qrPayload)).json()),
+  ).not.toContain(ticket.passenger.fullName);
+  expect((await validate(clerk, ticket.qrPayload)).status).toBe(200);
+});

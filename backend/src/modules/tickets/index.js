@@ -12,13 +12,15 @@ const { readGoogleWalletConfig } = require('./infrastructure/google-wallet-confi
 
 /**
  * API pública de Boletos. `soldBookings` es la lectura de ventas de Reservas
- * (createBookingTicketQueries), entregada por la composición del servidor. Sin `auth`
+ * (createBookingTicketQueries), entregada por la composición del servidor; `driverTrips`, la
+ * lectura de viajes del chofer de Hojas de ruta (CRF-000030). Sin `auth`
  * no se crean rutas HTTP.
  */
 function createTicketsModule({
   pool,
   auth,
   soldBookings,
+  driverTrips,
   clock = () => new Date(),
   qrRenderer = createSvgQrRenderer(),
   env = process.env,
@@ -36,7 +38,13 @@ function createTicketsModule({
   const viewOwnerTickets = createViewOwnerTickets({ issueOwnerTickets, qrRenderer });
   const getGoogleWalletLink = createGetGoogleWalletLink({ issueOwnerTickets, googleWallet });
   // CRF-000069: validación del QR al abordar por el personal de la cooperativa.
-  const validateBoarding = createValidateBoarding({ ticketRepository, soldBookings, clock });
+  // CRF-000030 T4: con `driverTrips` (Hojas de ruta) también valida el chofer de su viaje en curso.
+  const validateBoarding = createValidateBoarding({
+    ticketRepository,
+    soldBookings,
+    driverTrips,
+    clock,
+  });
   return Object.freeze({
     issueOwnerTickets,
     viewOwnerTickets,

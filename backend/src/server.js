@@ -120,6 +120,7 @@ async function start(env = process.env) {
       pool,
       auth,
       soldBookings: createBookingTicketQueries({ pool }),
+      driverTrips: routeSheets.driverTripQueries,
     });
     const app = createApp({
       auth,
