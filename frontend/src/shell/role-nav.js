@@ -57,6 +57,7 @@ export const ROLE_MENUS = Object.freeze({
         items: [
           page("perfil-cooperativa", "Perfil"),
           page("oficinistas", "Oficinistas"),
+          page("choferes", "Choferes"),
         ],
       },
     ],
