@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000069 — implementación del 3 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Validar el QR del boleto al abordar](specs/CRF-000069.md), issue #198 | Shirley, asignada por el CCC | Rama `feature/CRF-000069-validar-qr-abordaje` desde `develop` `1d2f3d9`. C1: `AGENTS.md` autoriza la validación de abordaje del personal de cooperativa. Migración `1794550000000-ticket-boardings` (reversible). `POST /api/v1/tickets/boardings` para CLERK y COOPERATIVE_ADMIN con CSRF; marca atómica (C2). Reservas expone `findSoldForBoarding` (solo lectura; desviación a registrar). Pantalla `pages/validar-abordaje.html` con cámara (`BarcodeDetector`) y código escrito. Unitarias 2.596/2.596, integración de boletos 20/20 (C2: 4 simultáneas, 1 aprobada), frontend 649/649, Chrome 13/13 incluido el QR de Google Wallet. | Pendiente: prueba con la cámara de un Android, PR hacia `develop`, pruebas de Leslie y revisión. |
+
 ## CRF-000064 / C-29 — implementación del 2 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
