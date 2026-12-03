@@ -492,3 +492,30 @@ test('cambio de frecuencia exige reconfigurar matriz sin alterar la tarifa anter
     ).status,
   ).toBe(200);
 });
+
+test('conserva las versiones al guardar y publicar, con acceso por cooperativa', async () => {
+  const history = async () => (await admin.request(path('versions'))).json();
+  expect(await history()).toEqual({ versions: [] });
+  expect((await other.request(path('versions'))).status).toBe(404);
+  await ready();
+  const first = (await history()).versions[0];
+  expect(first).toMatchObject({
+    version_number: 1,
+    action: 'SAVE',
+    author_id: f.context.modifiedBy,
+    created_at: expect.any(String),
+    assignments: expect.arrayContaining([
+      expect.objectContaining({
+        bus_id: f.body.programming.agendas[0].busId,
+      }),
+    ]),
+    rest_days: expect.any(Array),
+  });
+  expect((await program()).status).toBe(409);
+  expect((await publish()).status).toBe(200);
+  expect((await publish()).status).toBe(200);
+  const { versions } = await history();
+  expect(versions).toHaveLength(2);
+  expect(versions[0]).toMatchObject({ version_number: 2, action: 'PUBLISH' });
+  expect(versions[1]).toEqual(first);
+});

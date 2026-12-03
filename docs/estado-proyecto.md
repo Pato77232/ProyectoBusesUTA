@@ -1249,3 +1249,9 @@ de ambas ramas preservados. Pasaron 2.446 unitarias, 589 pruebas frontend y
 44 integraciones dirigidas, lint y formato. No se repitió toda la integración
 después de esta unión; la aprobación humana y CI siguen pendientes.
 Evidencia: `docs/evidence/CRF-000041/pr174-resolucion.md`.
+
+### CRF-000048 · Historial de versiones
+
+| Solicitud | Responsable | Estado | Evidencia |
+| --- | --- | --- | --- |
+| [CRF-000048](specs/CRF-000048.md), issue #159 | Leslie | Implementación local en la rama registrada | Guardado, publicación, consulta por cooperativa y vista de historial. Migración aplicada, revertida y reaplicada en PostgreSQL aislado. |
