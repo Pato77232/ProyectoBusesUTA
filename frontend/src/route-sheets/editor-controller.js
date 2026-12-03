@@ -1,6 +1,6 @@
 import { isUuid } from "./contracts.js";
 import { createLifecycleActions } from "./lifecycle-actions.js";
-import { swapCalendarBus } from "./calendar-cell-swap.js";
+import { describeCalendarSwap, swapCalendarBus } from "./calendar-cell-swap.js";
 import { createDailyProgramming, dailyCalendar } from "./daily-programming.js";
 import {
   readEditor,
@@ -316,6 +316,10 @@ export function createEditorController({
         unit: busId,
       });
       if (rotationCalendar === previous.rotationCalendar) return;
+      const description = describeCalendarSwap(
+        dailyCalendar(previous, state.context),
+        { row: rowIndex, day, unit: busId },
+      );
       state.models.programming = createDailyProgramming(state.context, newId, {
         ...previous,
         rotationCalendar,
@@ -324,7 +328,8 @@ export function createEditorController({
       state.calendar = dailyCalendar(state.models.programming, state.context);
       show(
         "editing",
-        "Intercambio aplicado solo a ese día. Al guardar se valida la cobertura del ciclo.",
+        description ||
+          "Intercambio aplicado solo a ese día. Al guardar se valida la cobertura del ciclo.",
       );
     } catch (error) {
       show("invalid", error.message);

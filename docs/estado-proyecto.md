@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000043 / C-05 — implementación del 3 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Una frecuencia por bus y día](specs/CRF-000043.md), issue #127 | Shirley, asignada por el CCC | Rama `feature/CRF-000043-una-frecuencia-por-bus-dia` desde `develop` `96b4afc`. Regla de dominio `assert-one-frequency-per-bus-day` en el calendario diario (409 `ROUTE_BUS_DAY_CONFLICT` con fecha y horas); salida nocturna por fecha de salida; respaldo diferido en la base (migración `1794580000000-route-rotation-bus-day`, reversible); el intercambio de celdas revalida la regla y explica qué cambió. Separación confirmada por David: la regla rige el calendario en generación, ajustes, intercambios, guardado y confirmación; la programación manual anterior conserva RN-30 y el calendario no puede pasar a ella (`ROUTE_ROTATION_MODE_REQUIRED`, disparador `route_rotation_calendar_kept`). Unitarias 2.616/2.616, integración C-05 7/7, frontend 675/675, lint y formato OK; verificación en Chrome. Integración de hojas de ruta: 19 fallos previos idénticos a `develop` (4 suites con `runMigration('down')`). | Pendiente: PR hacia `develop`, pruebas de Leslie y revisión. [Evidencia](evidence/CRF-000043/README.md). |
+
 ## CRF-000069 — implementación del 3 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
