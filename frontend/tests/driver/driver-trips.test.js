@@ -140,3 +140,54 @@ test("el chofer tiene destino de inicio, enlace de sesión y menú propios", asy
     [panel],
   );
 });
+
+// CRF-000030 T4: el chofer valida el abordaje desde la pantalla de CRF-000069.
+test("el chofer entra a validar abordaje y desde ahí vuelve a su panel", async () => {
+  const { canValidateBoarding, boardingFailure, createBoardingController } =
+    await import("../../src/tickets/boarding-core.js");
+  const { roleNavLinks } = await import("../../src/shell/role-nav.js");
+  const driver = { role: "DRIVER", cooperative_id: "c" };
+  assert.equal(canValidateBoarding(driver), true);
+  assert.equal(canValidateBoarding({ role: "DRIVER" }), false);
+  assert.equal(
+    canValidateBoarding({ role: "CUSTOMER", cooperative_id: "c" }),
+    false,
+  );
+  const renders = [];
+  await createBoardingController({
+    client: { request: async () => ({ user: driver }) },
+    view: { render: (state) => renders.push(state) },
+  }).start();
+  assert.equal(renders.at(-1).mode, "ready");
+  const failure = boardingFailure({
+    status: 409,
+    code: "BOARDING_TRIP_NOT_IN_PROGRESS",
+    message: "Inicia tu viaje para validar el abordaje.",
+  });
+  assert.equal(failure.tone, "warning");
+  assert.deepEqual(failure.lines, [
+    "Inicia tu viaje para validar el abordaje.",
+  ]);
+  // La pantalla de abordaje no está en su menú: se abre desde el viaje en curso.
+  assert.deepEqual(
+    roleNavLinks("DRIVER", "/pages/validar-abordaje.html").map(
+      ({ href }) => href,
+    ),
+    ["/pages/viajes-chofer.html"],
+  );
+});
+
+test("un viaje finalizado se anuncia en la pantalla de abordaje", async () => {
+  const { boardingFailure } =
+    await import("../../src/tickets/boarding-core.js");
+  const result = boardingFailure({
+    status: 409,
+    code: "BOARDING_TRIP_FINISHED",
+    message: "El viaje ya finalizó; no admite más abordajes.",
+  });
+  assert.equal(result.tone, "warning");
+  assert.equal(result.title, "Viaje finalizado");
+  assert.deepEqual(result.lines, [
+    "El viaje ya finalizó; no admite más abordajes.",
+  ]);
+});

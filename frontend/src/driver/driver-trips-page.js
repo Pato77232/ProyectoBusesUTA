@@ -41,6 +41,16 @@ function renderTrip(trip, busy) {
     button.dataset.action = trip.action;
     button.disabled = busy;
     cell.append(button);
+    // CRF-000030 T4: con el viaje en curso se validan los boletos al abordar.
+    if (trip.action === "finish") {
+      const boarding = node(
+        "a",
+        "Validar abordaje",
+        "btn btn-dark btn-sm ms-2",
+      );
+      boarding.href = "/pages/validar-abordaje.html";
+      cell.append(boarding);
+    }
   } else
     cell.append(node("span", trip.reason ?? "", "text-body-secondary small"));
   row.append(cell);
