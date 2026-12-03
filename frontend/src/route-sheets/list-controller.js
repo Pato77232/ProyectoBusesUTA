@@ -37,11 +37,11 @@ export function createRouteSheetListController({ client, view, draftView }) {
     const { user } = await client.request("/api/v1/auth/me");
     if (!user || !isUuid(user.id) || typeof user.role !== "string")
       throw new Error("Sesión no verificable.");
-    if (user.role !== "COOPERATIVE_ADMIN") {
+    if (!["COOPERATIVE_ADMIN", "CLERK"].includes(user.role)) {
       blocked = true;
       show(
         "forbidden",
-        "Necesitas una sesión de administrador de cooperativa para consultar hojas de ruta.",
+        "Necesitas una sesión de administrador de cooperativa u oficinista para consultar hojas de ruta.",
       );
       return false;
     }

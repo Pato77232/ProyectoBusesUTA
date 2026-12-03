@@ -896,9 +896,14 @@ export function createEditorView(document, actions) {
       !state.context.programming.revision ||
       !state.context.tariff.revision;
     const published = state.context?.sheet.status === "PUBLISHED";
+    const validation = state.context?.sheet;
+    find("#sheet-validation").textContent =
+      published && validation.publishedBy && validation.publishedAt
+        ? `Validada por ${validation.publishedBy} · ${new Date(validation.publishedAt).toLocaleString("es-EC", { timeZone: "America/Guayaquil" })}`
+        : "La confirmación definitiva registra quién valida la hoja y cuándo.";
     find("#sheet-publish").hidden = published;
     find("#sheet-publish").disabled = lifecycleDisabled || published;
-    find("#sheet-renew").hidden = !published;
+    find("#sheet-renew").hidden = !published || state.actorRole === "CLERK";
     find("#sheet-renew").disabled =
       lifecycleDisabled || !published || !!state.destination;
     find("#renewal-destination").hidden =
@@ -925,6 +930,8 @@ export function createEditorView(document, actions) {
   return {
     touch,
     render(state) {
+      for (const link of document.querySelectorAll("[data-sheet-admin-only]"))
+        link.hidden = state.actorRole !== "COOPERATIVE_ADMIN";
       last = state;
       find("#editor-content").hidden = !state.context;
       find("#editor-review-panel").hidden = !state.review;
