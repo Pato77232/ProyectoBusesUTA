@@ -5,6 +5,8 @@ const { programmingIdentities } = require('../../domain/value-objects/programmin
 const lockWrites = require('../programming-write-lock');
 const { readProgramming, writeProgramming } = require('./programming-records');
 
+const recordVersion = require('./route-sheet-versions');
+
 async function findIdentities(client, context, candidate) {
   const entries = programmingIdentities(candidate);
   const { rows } = await client.query(
@@ -68,6 +70,21 @@ class PgRouteSheetProgrammingRepository extends RouteSheetProgrammingRepository 
     this.frequencySessionFactory = frequencySessionFactory;
   }
 
+  async findVersions({ routeSheetId, cooperativeId }) {
+    const { rows } = await this.pool.query(
+      `SELECT COALESCE(jsonb_agg(to_jsonb(v) - 'cooperative_id' - 'route_sheet_id'
+                               ORDER BY v.version_number DESC)
+                       FILTER (WHERE v.version_number IS NOT NULL), '[]'::jsonb) AS versions
+       FROM route_sheets s
+       LEFT JOIN route_sheet_versions v ON v.route_sheet_id = s.id AND v.cooperative_id = s.cooperative_id
+       WHERE s.id = $1 AND s.cooperative_id = $2
+       GROUP BY s.id`,
+      [routeSheetId, cooperativeId],
+    );
+    if (!rows[0]) throw new ProgrammingNotFoundError();
+    return { versions: rows[0].versions };
+  }
+
   async findSnapshot({ routeSheetId, cooperativeId }) {
     const client = await this.pool.connect();
     try {
@@ -127,7 +144,11 @@ class PgRouteSheetProgrammingRepository extends RouteSheetProgrammingRepository 
         frequencyQueryPort: this.frequencySessionFactory?.(client),
         findCommitments: (candidate) => findCommitments(client, context, candidate),
         findIdentities: (candidate) => findIdentities(client, context, candidate),
-        save: (candidate) => writeProgramming(client, context, candidate, revision + 1),
+        save: async (candidate) => {
+          const saved = await writeProgramming(client, context, candidate, revision + 1);
+          await recordVersion(client, context, 'SAVE');
+          return saved;
+        },
       });
       await client.query('COMMIT');
       return result;

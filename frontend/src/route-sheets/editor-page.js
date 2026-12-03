@@ -50,3 +50,55 @@ busReplacement.load();
 document
   .querySelector("#daily-generate")
   .addEventListener("click", () => controller.generate());
+
+const historyButton = document.querySelector("#load-history");
+historyButton.addEventListener("click", async () => {
+  const status = document.querySelector("#history-status");
+  const results = document.querySelector("#history-versions");
+  historyButton.disabled = true;
+  results.replaceChildren();
+  status.textContent = "Cargando historial…";
+  try {
+    const { versions } = await client.request(
+      `/api/v1/route-sheets/${encodeURIComponent(sheetId)}/versions`,
+    );
+    status.textContent = versions.length ? "" : "Todavía no existen versiones registradas";
+    for (const version of versions) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      const action = version.action === "PUBLISH" ? "Publicación" : "Guardado";
+      const date = new Date(version.created_at).toLocaleString("es-EC");
+      summary.textContent = `Versión ${version.version_number} · ${action} · ${date} · Autor ${version.author_id}`;
+      details.append(summary);
+      for (const [title, rows] of [["Asignaciones", version.assignments], ["Descansos", version.rest_days]]) {
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+        const list = document.createElement("ul");
+        for (const row of rows) {
+          const item = document.createElement("li");
+          const start = row.departure_at ?? row.start_at ?? row.rest_date;
+          const end = row.arrival_at ?? row.end_at;
+          item.textContent = [
+            `Bus ${row.bus_id}`,
+            row.frequency_id && `Frecuencia ${row.frequency_id}`,
+            start && new Date(start).toLocaleString("es-EC"),
+            end && new Date(end).toLocaleString("es-EC"),
+            row.reason,
+          ].filter(Boolean).join(" · ");
+          list.append(item);
+        }
+        if (!rows.length) {
+          const item = document.createElement("li");
+          item.textContent = "Sin registros";
+          list.append(item);
+        }
+        details.append(heading, list);
+      }
+      results.append(details);
+    }
+  } catch {
+    status.textContent = "No se pudo consultar el historial. Intenta de nuevo.";
+  } finally {
+    historyButton.disabled = false;
+  }
+});

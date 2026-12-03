@@ -33,6 +33,10 @@ function createRouter({ auth, ...useCases }) {
     auth.csrfProtection,
     programming.save,
   );
+  if (useCases.getVersionsUseCase) {
+    const versions = createProgrammingController({ getProgramming: useCases.getVersionsUseCase });
+    router.get('/:id/versions', auth.authorize('COOPERATIVE_ADMIN'), versions.get);
+  }
   router.get('/:id/programming', auth.authorize('COOPERATIVE_ADMIN'), programming.get);
   router.put(
     '/:id/tariff',
