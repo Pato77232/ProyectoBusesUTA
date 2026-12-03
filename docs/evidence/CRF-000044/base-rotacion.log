@@ -1,0 +1,23 @@
+{"level":30,"time":1796299841577,"pid":3812,"hostname":"MacBook-Neo-de-Daniel.local","port":50283,"msg":"Servidor iniciado"}
+FAIL tests/integration/route-sheets/daily-rotation.test.js (5.067 s)
+  ● la reversión protege horarios reales y es reversible sobre datos vacíos
+
+    expect(received).toThrow()
+
+    Received function did not throw
+
+      323 |
+      324 | test('la reversión protege horarios reales y es reversible sobre datos vacíos', async () => {
+    > 325 |   expect(() => runMigration('down')).toThrow();
+          |                                      ^
+      326 |   expect((await editor()).frequencies.every((f) => f.schedule)).toBe(true);
+      327 |   await clear();
+      328 |   runMigration('down');
+
+      at Object.toThrow (tests/integration/route-sheets/daily-rotation.test.js:325:38)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 9 passed, 10 total
+Snapshots:   0 total
+Time:        5.258 s
+Ran all test suites matching tests/integration/route-sheets/daily-rotation.test.js.

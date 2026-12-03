@@ -220,7 +220,7 @@ test('aísla hoja de otra cooperativa y exige sesión, rol y CSRF', async () => 
   await other.login('tariff-other@example.ec');
   await clerk.login('tariff-clerk@example.ec');
   expect((await other.request(path(), 'PUT', body())).status).toBe(404);
-  expect((await clerk.request(path(), 'PUT', body())).status).toBe(403);
+  expect((await clerk.request(path(), 'PUT', body(), 'incorrecto')).status).toBe(403);
   expect((await new Browser().request(path(), 'PUT', body())).status).toBe(401);
   expect((await admin.request(path(), 'PUT', body(), 'incorrecto')).status).toBe(403);
   expect((await row()).tariff_draft).toBeNull();
@@ -310,4 +310,10 @@ test('la política persiste ceros explícitos, 100 % y dos decimales porcentuale
     seniorDiscountBps: 125,
     discountStrategy: 'MAX_ELIGIBLE',
   });
+});
+
+test('CRF-44: oficinista configura tarifas propias', async () => {
+  await clerk.login('tariff-clerk@example.ec');
+  expect((await clerk.request(path(), 'PUT', body())).status).toBe(200);
+  expect((await row()).tariff_revision).toBe(1);
 });

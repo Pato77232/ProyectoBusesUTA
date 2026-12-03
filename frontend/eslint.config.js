@@ -17,6 +17,8 @@ export default [
       'tests/auth/**/*.js',
       'src/frequencies/**/*.js',
       'tests/frequencies/**/*.js',
+      'src/shell/**/*.js',
+      'tests/shell/**/*.js',
     ],
     languageOptions: {
       ecmaVersion: 2022,

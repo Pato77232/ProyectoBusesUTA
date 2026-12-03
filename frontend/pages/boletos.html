@@ -24,14 +24,7 @@
             />
           </span>
         </a>
-        <nav aria-label="Navegación del cliente">
-          <ul class="nav-list">
-            <li><a href="buscar-viajes.html">Buscar viajes</a></li>
-            <li><a href="historial-reservas.html">Mis reservas</a></li>
-            <li><a href="boletos.html" aria-current="page">Mis boletos</a></li>
-            <li><a href="login.html" data-session-link>Iniciar sesión</a></li>
-          </ul>
-        </nav>
+        <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
       </div>
     </header>
     <main class="container py-5" id="contenido">
@@ -55,6 +48,6 @@
       <section id="tickets-sheet" aria-labelledby="tickets-title" hidden></section>
     </main>
     <script type="module" src="../src/tickets/tickets-page.js"></script>
-    <script type="module" src="../src/auth/session-link-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
   </body>
 </html>

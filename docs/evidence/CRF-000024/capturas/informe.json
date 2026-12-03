@@ -1,0 +1,73 @@
+{
+  "fecha": "2026-12-02T17:07:11.198Z",
+  "criterios": {
+    "compraExigeSesion": {
+      "dialogoInicioSesion": true,
+      "apiSinSesion": {
+        "status": 401,
+        "code": "UNAUTHENTICATED"
+      }
+    },
+    "menor": {
+      "sinResponsable": {
+        "summary": false,
+        "invalid": [
+          "guardianFullName"
+        ],
+        "notice": "Un menor de edad al viajar necesita el nombre de un responsable adulto."
+      },
+      "responsableMenorDeEdad": {
+        "summary": false,
+        "invalid": [
+          "guardianBirthDate"
+        ],
+        "notice": "El responsable debe ser mayor de edad en la fecha del viaje."
+      },
+      "responsableAdulto": {
+        "resumen": true,
+        "totalCentavos": "225"
+      },
+      "adultoTotalCentavos": "450"
+    },
+    "comprobante": {
+      "aprobarSinRevisar": "Confirma que revisaste el archivo y el total antes de aprobar.",
+      "rechazarSinMotivo": "Escribe el motivo del rechazo. Es obligatorio.",
+      "trasAprobar": [
+        {
+          "reserva": "SOLD",
+          "asientos": [
+            "SOLD"
+          ]
+        },
+        {
+          "reserva": "SOLD",
+          "asientos": [
+            "SOLD"
+          ]
+        }
+      ]
+    },
+    "boletos": {
+      "10-boleto-adulto": {
+        "qr": 1,
+        "texto": "Boleto 1 de 1Ambato → QuitoTipo: NormalFecha de viajemartes, 1 de enero de 2030Salida7:00 a. m. · AmbatoLlegada estimada10:00 a. m. · QuitoPasajeroPasajero Adulto de PruebaCédula0100000009AsientoPasajero 1 de la compraValor$4,50Emitido2 dic 2026, 12:07 p. m.XQBZ3LAKFZGOJQNQCGP7LLHUUYReserva 6d63f046-e95a-4f20-9a36-c137b25f0df1"
+      },
+      "11-boleto-menor": {
+        "qr": 1,
+        "texto": "Boleto 1 de 1Ambato → QuitoTipo: NormalFecha de viajemartes, 1 de enero de 2030Salida7:00 a. m. · AmbatoLlegada estimada10:00 a. m. · QuitoPasajeroNiña de PruebaCédula0100000009AsientoPasajero 1 de la compraValor$2,25Emitido2 dic 2026, 12:07 p. m.RUBM7VGWJHFLFDI5LW4ZM7YMVQReserva 39b168b6-b6ff-48f9-9a18-7c275e8eaad6"
+      }
+    }
+  },
+  "pasos": [
+    "Hoja Ambato → Quito publicada para el 2030-01-01: tarifa USD 4,50 y descuento de menor 50 %",
+    "Sin sesión: «Ver asientos» abre el inicio de sesión y POST /api/v1/bookings → 401 UNAUTHENTICATED",
+    "Menor sin responsable: no hay resumen y se marca el responsable adulto",
+    "Menor con responsable menor de 18: rechazado por la fecha de nacimiento del responsable",
+    "Menor con responsable adulto: reserva creada y comprobante subido",
+    "Adulto: reserva creada y comprobante subido. Totales: menor 225 ¢, adulto 450 ¢",
+    "Oficinista: aprobar sin revisar → «Confirma que revisaste el archivo y el total antes de aprobar.»; rechazar sin motivo → «Escribe el motivo del rechazo. Es obligatorio.»; nada cambia",
+    "Oficinista aprueba los dos comprobantes tras revisarlos: reservas y asientos SOLD",
+    "Boletos con QR en «Mis boletos» para el adulto y para la menor"
+  ],
+  "resultado": "aprobado"
+}

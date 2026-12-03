@@ -1,0 +1,5 @@
+/index.html → place-combobox.css: cargada, 9 reglas
+/pages/buscar-viajes.html → place-combobox.css: cargada, 9 reglas
+/pages/comprobantes.html → cooperative-branding.css: cargada, 10 reglas
+/pages/operaciones-cooperativa.html → cooperative-branding.css: cargada, 10 reglas
+/pages/perfil-cooperativa.html → cooperative-branding.css: cargada, 10 reglas

@@ -34,6 +34,8 @@ class PgRouteSheetEditorRepository extends Port {
           busGroupId: row.bus_group_id,
           routeDate: row.date,
           status: row.status,
+          publishedBy: row.published_by,
+          publishedAt: row.published_at,
           hasLegacyAssignments: row.legacy,
         },
         programming: programming ?? { routeSheetId, cooperativeId, revision: 0, programming: null },

@@ -316,3 +316,15 @@ test("doble confirmación conserva un único PUT", async () => {
   await Promise.all([f.controller.confirm(), f.controller.confirm()]);
   assert.equal(f.puts().length, 1);
 });
+
+test("oficinista carga y guarda ajustes del borrador propio", async () => {
+  const f = setup();
+  f.user.role = "CLERK";
+  await f.controller.load();
+  assert.equal(f.last.mode, "ready");
+  f.controller.edit("tariff", (model) => { model.policy.vipSurchargeBps = "1.25"; });
+  f.controller.review("tariff");
+  await f.controller.confirm();
+  assert.equal(f.last.context.tariff.revision, 2);
+  assert.equal(f.puts()[0].options.data.policy.vipSurchargeBps, 125);
+});
