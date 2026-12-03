@@ -168,6 +168,7 @@ function createRouteSheetsModule({
       prepareRenewalUseCase,
       saveProgrammingUseCase,
       getProgrammingUseCase,
+      getVersionsUseCase: getProgrammingFactory({ programmingRepository, read: 'findVersions' }),
       assertLegacyProgrammingOperation,
       createRouteSheetUseCase,
       getRouteSheetByDateAndGroupUseCase,

@@ -44,7 +44,7 @@ let benefitBusy = false;
 function forgetBenefits() {
   benefitBuyer.forget();
   element("benefit-buyer-status").textContent =
-    "Completa los pasajeros antes de solicitar la revisión.";
+    "Completa los datos de los pasajeros antes de solicitar la revisión.";
 }
 function purchaseInput() {
   return {

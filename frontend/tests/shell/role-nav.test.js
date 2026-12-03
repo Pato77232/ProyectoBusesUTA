@@ -108,6 +108,7 @@ test("programar una hoja pertenece a Hojas de ruta sin enlace directo", () => {
 
 test("el oficinista y el cliente no duplican su panel", () => {
   assert.deepEqual(hrefs(roleNavLinks("CLERK", "/pages/boleteria.html")), [
+    "/pages/hojas-ruta.html",
     "/pages/boleteria.html",
     "/pages/comprobantes.html",
     "/pages/acreditaciones.html",
@@ -143,9 +144,9 @@ test("renderiza enlaces y marca la página actual", () => {
   const anchors = nav.children[0].children.map((item) => item.children[0]);
   assert.deepEqual(
     anchors.map(({ textContent }) => textContent),
-    ["Vender en boletería", "Comprobantes", "Acreditar beneficios"],
+    ["Hojas de ruta", "Vender en boletería", "Comprobantes", "Acreditar beneficios"],
   );
-  assert.deepEqual(anchors[1].attributes, { "aria-current": "page" });
+  assert.deepEqual(anchors[2].attributes, { "aria-current": "page" });
   assert.deepEqual(anchors[0].attributes, {});
 });
 
@@ -168,7 +169,16 @@ test("con sesión monta el menú del rol autenticado", async () => {
     nav,
     path: "/pages/acreditaciones.html",
   });
-  assert.equal(links.length, 3);
+  assert.equal(links.length, 4);
   assert.equal(nav.hidden, false);
   assert.deepEqual(await mountRoleNav({ client: client({}), nav: null }), []);
+});
+
+test("CRF-000044 (C-06): el oficinista llega a las hojas de ruta desde su menú", () => {
+  assert.deepEqual(hrefs(roleNavLinks("CLERK", "/pages/comprobantes.html")).slice(0, 1), [
+    "/pages/hojas-ruta.html",
+  ]);
+  const editor = roleNavLinks("CLERK", "/pages/programar-hoja.html");
+  assert.ok(hrefs(editor).includes("/pages/hojas-ruta.html"));
+  assert.ok(editor.every(({ current }) => !current));
 });

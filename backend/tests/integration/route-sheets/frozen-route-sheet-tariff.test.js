@@ -363,14 +363,14 @@ test('la lectura propaga fallos técnicos y no presenta null como si no existier
   );
 });
 
-test('publicación exige sesión, rol de administrador, CSRF y pertenencia', async () => {
+test('publicación exige sesión, rol autorizado, CSRF y pertenencia', async () => {
   await pool.query(
-    "INSERT INTO users(email,password_hash,role,cooperative_id) VALUES('frozen-clerk@example.ec',$1,'CLERK',$2)",
-    [hash, data.coop],
+    "INSERT INTO users(email,password_hash,role,cooperative_id) VALUES('frozen-customer@example.ec',$1,'CUSTOMER',NULL)",
+    [hash],
   );
-  const clerk = new Browser();
-  await clerk.login('frozen-clerk@example.ec');
-  expect((await clerk.request(path('publish'), 'POST', {})).status).toBe(403);
+  const customer = new Browser();
+  await customer.login('frozen-customer@example.ec');
+  expect((await customer.request(path('publish'), 'POST', {})).status).toBe(403);
   const foreign = await fixtures('Otra autorizacion', 'frozen-other@example.ec');
   const other = new Browser();
   await other.login('frozen-other@example.ec');

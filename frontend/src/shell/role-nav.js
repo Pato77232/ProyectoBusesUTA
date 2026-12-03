@@ -66,11 +66,14 @@ export const ROLE_MENUS = Object.freeze({
     sections: [
       {
         title: "Oficina",
+        // CRF-000044 (C-06): el oficinista entra a las hojas de ruta desde su menú.
         items: [
+          page("hojas-ruta", "Hojas de ruta"),
           page("boleteria", "Vender en boletería"),
           page("comprobantes", "Comprobantes"),
           page("acreditaciones", "Acreditar beneficios"),
         ],
+        alsoOn: ["/pages/programar-hoja.html"],
       },
     ],
   },

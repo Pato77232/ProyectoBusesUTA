@@ -59,13 +59,17 @@ export function addStop(draft) {
   });
 }
 
-export function editStop(draft, id, value) {
+export function editStop(draft, id, value, cantonCode) {
   return reconcile({
     ...draft,
     stops: draft.stops.map((stop) =>
-      stop.id === id ? { ...stop, value } : stop,
+      stop.id === id ? { ...stop, value, ...(cantonCode !== undefined && { cantonCode }) } : stop,
     ),
   });
+}
+
+export function clearStops(draft) {
+  return reconcile({ ...draft, stops: [] });
 }
 
 export function removeStop(draft, id) {
