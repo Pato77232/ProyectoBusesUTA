@@ -39,6 +39,11 @@ class BusRepository {
   async listSeats() {
     throw new Error('BusRepository.listSeats debe implementarse.');
   }
+
+  /** FLEET-11: devuelve `{ id, status }` o null si el bus no es de la cooperativa. */
+  async updateStatus() {
+    throw new Error('BusRepository.updateStatus debe implementarse.');
+  }
 }
 
 module.exports = BusRepository;

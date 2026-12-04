@@ -1,6 +1,6 @@
 const express = require('express');
 const { z } = require('zod');
-const validateCredentials = require('./credentials');
+const { validateNewAccount } = require('./credentials');
 const authErrors = require('./auth-errors');
 function validateCooperativeId(req, res, next) {
   if (!z.uuid().safeParse(req.params.cooperativeId).success)
@@ -17,7 +17,7 @@ function createAdminRouter({ authenticate, authorize, csrf, createAdmin }) {
     authorize('SYSTEM_ADMIN'),
     csrf.protect,
     validateCooperativeId,
-    validateCredentials,
+    validateNewAccount,
     async (req, res) => {
       const user = await createAdmin({
         ...req.credentials,

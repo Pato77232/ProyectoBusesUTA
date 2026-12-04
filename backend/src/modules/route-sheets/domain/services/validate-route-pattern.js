@@ -1,4 +1,6 @@
 const validateBusAgenda = require('./validate-bus-agenda');
+const validateDailyRotation = require('./validate-daily-rotation');
+const assertOneFrequencyPerBusDay = require('./assert-one-frequency-per-bus-day');
 const { parseScheduledInstant } = require('../value-objects/scheduled-instant');
 const { createDayCyclePeriod, toScheduledIso } = require('../value-objects/day-cycle-period');
 const {
@@ -114,6 +116,12 @@ function assertCoverage(agendas, requiredServices) {
 }
 
 function validateRoutePattern(input) {
+  // CRF-000043: la regla de una frecuencia por bus y día rige el calendario diario
+  // (C-03/C-04). La programación manual anterior conserva su contrato (RN-30).
+  if (input?.rotationCalendar) {
+    assertOneFrequencyPerBusDay(input.agendas);
+    return validateDailyRotation(input);
+  }
   requireObject(input, 'Patrón');
   const cooperativeId = requireText(input.cooperativeId, 'cooperativeId');
   const busGroupId = requireText(input.busGroupId, 'busGroupId');

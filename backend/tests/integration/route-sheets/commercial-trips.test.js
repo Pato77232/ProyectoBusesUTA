@@ -74,8 +74,16 @@ async function preparedSheet(
   } else
     for (const v of data.frequencies)
       await pool.query(
-        'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
-        [v.id, data.cooperativeId, v.origin, v.destination, v.departureTime, v.antResolutionNumber],
+        'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
+        [
+          v.id,
+          data.cooperativeId,
+          v.origin,
+          v.destination,
+          v.departureTime,
+          v.antResolutionNumber,
+          data.busGroupId,
+        ],
       );
   const created = await client.request('/api/v1/route-sheets', 'POST', {
     busGroupId: data.busGroupId,
@@ -414,10 +422,7 @@ test('down no destruye información comercial y los reintentos siguen estables',
   const applied = (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC')).rows;
   expect(applied.map(({ name }) => name)).toContain(target);
   try {
-    for (const { name } of applied) {
-      if (name === target) break;
-      runMigration('down');
-    }
+    await rollbackBefore(pool, target);
     expect(
       (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC LIMIT 1')).rows[0].name,
     ).toBe(target);
@@ -508,4 +513,31 @@ test('las referencias compuestas no permiten mezclar viaje y ciclo de otra hoja'
     ),
   ).rejects.toMatchObject({ code: '23503' });
   expect(await count('route_sheet_trips')).toBe(3);
+});
+
+
+test('CRF-44: oficinista valida; actor y fecha se conservan al reintentar', async () => {
+  const clerk = (await pool.query(
+    "INSERT INTO users(email,password_hash,role,cooperative_id) VALUES('clerk44@example.ec',$1,'CLERK',$2) RETURNING id",
+    [hash, owner.cooperativeId],
+  )).rows[0];
+  const browser = new Browser(url);
+  await browser.login('clerk44@example.ec', PASSWORD);
+  expect((await browser.request(endpoint(f, 'publish'), 'POST', { publishedBy: randomUUID() })).status).toBe(400);
+  const result = await browser.request(endpoint(f, 'publish'), 'POST', {});
+  expect(result.status).toBe(200);
+  const row = await sheetRow();
+  expect(row.published_by).toBe(clerk.id);
+  expect(row.published_at).toBeInstanceOf(Date);
+  const editor = await browser.request(endpoint(f, 'editor'));
+  expect(editor.status).toBe(200);
+  const snapshot = await editor.json();
+  expect(snapshot.sheet.publishedBy).toBe(clerk.id);
+  expect(snapshot.sheet.publishedAt).toBe(row.published_at.toISOString());
+  expect((await publish()).status).toBe(200);
+  const replay = await sheetRow();
+  expect(replay.published_by).toBe(clerk.id);
+  expect(replay.published_at).toEqual(row.published_at);
+  const update = await browser.request(endpoint(f, 'programming'), 'PUT', f.body);
+  expect(update.status).toBe(409);
 });

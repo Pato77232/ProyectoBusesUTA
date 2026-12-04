@@ -1,4 +1,5 @@
 const { contact } = require('../domain/passenger-contact');
+const { withPassengerField } = require('../domain/passenger-fields');
 const {
   createAvailabilityRequest,
   createAvailabilityTrip,
@@ -32,19 +33,25 @@ function copyPurchaseInput(input, acceptance = false) {
     fromPosition: input.fromPosition,
     toPosition: input.toPosition,
   });
-  const passengers = input.passengers.map((passenger) => {
+  const passengers = input.passengers.map((passenger, index) => {
     if (
       !passenger ||
       typeof passenger !== 'object' ||
       Array.isArray(passenger) ||
-      Object.keys(passenger).some((key) => ![...PASSENGER_FIELDS, 'contact'].includes(key)) ||
-      PASSENGER_FIELDS.some((key) => typeof passenger[key] !== 'string')
+      Object.keys(passenger).some(
+        (key) => ![...PASSENGER_FIELDS, 'contact', 'kind'].includes(key),
+      ) ||
+      (passenger.kind === 'ONBOARD'
+        ? Object.keys(passenger).length !== 2 || typeof passenger.seatId !== 'string'
+        : PASSENGER_FIELDS.some((key) => typeof passenger[key] !== 'string'))
     ) {
       throw new BookingValidationError();
     }
     return Object.freeze({
       ...passenger,
-      ...(passenger.contact !== undefined ? { contact: contact(passenger.contact) } : {}),
+      ...(passenger.contact !== undefined
+        ? { contact: withPassengerField(index, () => contact(passenger.contact)) }
+        : {}),
     });
   });
   return Object.freeze({
@@ -200,6 +207,7 @@ async function resolveSummary(request, ownerId, dependencies, trip) {
   const preliminary = createBookingSummary(request, {
     ...time,
     trip,
+    onboard: dependencies.allowOnboard === true,
     passengerBenefits: passengers.map(({ seatId }) => ({ seatId, disabilityVerified: false })),
   });
   const verification = await optionalVerification(
@@ -221,7 +229,12 @@ async function resolveSummary(request, ownerId, dependencies, trip) {
   );
   const passengerBenefits = verifiedBenefits(verification, preliminary);
   const currentTrip = trip.commercial ? await readPurchaseTrip(dependencies, request) : trip;
-  const context = { ...serverTime(dependencies), trip: currentTrip, passengerBenefits };
+  const context = {
+    ...serverTime(dependencies),
+    trip: currentTrip,
+    passengerBenefits,
+    onboard: dependencies.allowOnboard === true,
+  };
   return { summary: createBookingSummary(request, context), context };
 }
 

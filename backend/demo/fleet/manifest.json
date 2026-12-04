@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "CRF-000055",
+  "purpose": "DEMONSTRATION_ONLY",
+  "bodyworkBrand": "DEMO C55 Carrocería ficticia",
+  "groups": [
+    {
+      "key": "long",
+      "name": "DEMO C55 · Rutas largas",
+      "category": "LONG_ROUTE",
+      "baseCount": 2,
+      "extraCount": 2,
+      "layoutKey": "DOUBLE_DECK_2_1",
+      "chassisOption": "DEMO C55 Modelo dos pisos"
+    },
+    {
+      "key": "cantonal",
+      "name": "DEMO C55 · Cantonales",
+      "category": "CANTONAL",
+      "baseCount": 2,
+      "extraCount": 0,
+      "layoutKey": "DEMO_C55_CANTONAL",
+      "chassisOption": "DEMO C55 Modelo cantonal"
+    },
+    {
+      "key": "urban",
+      "name": "DEMO C55 · Urbanos y rurales",
+      "category": "URBAN_RURAL",
+      "baseCount": 2,
+      "extraCount": 0,
+      "layoutKey": "DEMO_C55_RANCHERA",
+      "chassisOption": "DEMO C55 Modelo urbano rural"
+    }
+  ],
+  "buses": [
+    {
+      "groupKey": "long",
+      "plate": "DTA-5501",
+      "vin": "DEMO0550000000001",
+      "unitNumber": 5501,
+      "color": "Blanco y violeta",
+      "purpose": "BASE"
+    },
+    {
+      "groupKey": "long",
+      "plate": "DTA-5502",
+      "vin": "DEMO0550000000002",
+      "unitNumber": 5502,
+      "color": "Blanco y violeta",
+      "purpose": "BASE"
+    },
+    {
+      "groupKey": "long",
+      "plate": "DTA-5503",
+      "vin": "DEMO0550000000003",
+      "unitNumber": 5503,
+      "color": "Gris y violeta",
+      "purpose": "ADDITIONAL"
+    },
+    {
+      "groupKey": "long",
+      "plate": "DTA-5504",
+      "vin": "DEMO0550000000004",
+      "unitNumber": 5504,
+      "color": "Gris y violeta",
+      "purpose": "ADDITIONAL"
+    },
+    {
+      "groupKey": "cantonal",
+      "plate": "DTA-5505",
+      "vin": "DEMO0550000000005",
+      "unitNumber": 5505,
+      "color": "Blanco y azul",
+      "purpose": "BASE"
+    },
+    {
+      "groupKey": "cantonal",
+      "plate": "DTA-5506",
+      "vin": "DEMO0550000000006",
+      "unitNumber": 5506,
+      "color": "Blanco y azul",
+      "purpose": "BASE"
+    },
+    {
+      "groupKey": "urban",
+      "plate": "DTA-5507",
+      "vin": "DEMO0550000000007",
+      "unitNumber": 5507,
+      "color": "Blanco y verde",
+      "purpose": "BASE"
+    },
+    {
+      "groupKey": "urban",
+      "plate": "DTA-5508",
+      "vin": "DEMO0550000000008",
+      "unitNumber": 5508,
+      "color": "Blanco y verde",
+      "purpose": "BASE"
+    }
+  ]
+}

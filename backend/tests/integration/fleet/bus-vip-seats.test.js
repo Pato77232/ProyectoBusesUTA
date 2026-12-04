@@ -1,6 +1,7 @@
 const os = require('node:os');
 const { createFleetModule } = require('../../../src/modules/fleet');
 const PgBusRepository = require('../../../src/modules/fleet/infrastructure/pg-bus.repository');
+const { rollbackBefore } = require('../../helpers/migration-target');
 const { assertTestDatabase } = require('../../../scripts/test-database');
 const { runMigration, testPool } = require('../../helpers/database');
 const { busRequest, fleetFixtures } = require('../../helpers/fleet-bus');
@@ -24,10 +25,7 @@ const appliedNames = async () =>
 async function revertToVipMigration() {
   const applied = await appliedNames();
   expect(applied).toContain(THIS_MIGRATION);
-  for (const name of applied) {
-    if (name === THIS_MIGRATION) break;
-    runMigration('down');
-  }
+  await rollbackBefore(pool, THIS_MIGRATION);
   expect((await appliedNames())[0]).toBe(THIS_MIGRATION);
 }
 
@@ -51,7 +49,9 @@ beforeAll(() => {
 });
 beforeEach(async () => {
   assertTestDatabase();
-  await pool.query('TRUNCATE bus_photos, bus_seats, buses, bus_groups, cooperatives CASCADE');
+  await pool.query(
+    'TRUNCATE bookings, bus_photos, bus_seats, buses, bus_groups, cooperatives CASCADE',
+  );
   fixtures = await fleetFixtures(pool);
 });
 afterAll(async () => {

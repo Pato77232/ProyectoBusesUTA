@@ -20,6 +20,7 @@ const createVerifiedGuestBuyerIdentity = require('./infrastructure/verified-gues
 const readBookingConfig = require('./infrastructure/booking-config');
 const defaultCalendarDateAt = require('./infrastructure/booking-clock');
 const getSeatAvailability = require('./application/get-seat-availability.use-case');
+const countAvailableSeatsUseCase = require('./application/count-available-seats');
 const getBookingSummary = require('./application/get-booking-summary.use-case');
 const createBooking = require('./application/create-booking.use-case');
 const getBookingAttempt = require('./application/get-booking-attempt.use-case');
@@ -36,6 +37,8 @@ const createBenefitReviewRouter = require('./interfaces/benefit-review-router');
 const { createCounterSales } = require('./application/counter-sales');
 const PgCounterCashSales = require('./infrastructure/pg-counter-cash-sales');
 const createCounterRouter = require('./interfaces/counter-router');
+const createDriverOnboardSales = require('./application/driver-onboard-sales');
+const createDriverOnboardSalesRouter = require('./interfaces/driver-onboard-sales-router');
 
 function createBookingsModule({
   pool,
@@ -47,6 +50,7 @@ function createBookingsModule({
     },
   },
   availabilityQueries = null,
+  driverTrips = null,
   passengerVerifier,
   guestEmailAccess,
   clock = () => new Date(),
@@ -126,6 +130,7 @@ function createBookingsModule({
     segmentCatalog,
     allocationReader: repository,
   });
+  const countAvailableSeats = countAvailableSeatsUseCase({ getSeatAvailability: seatAvailability });
   const seatMap = getSeatMap({
     seatMapCatalog: purchaseCatalog
       ? routeSheetSeatMapCatalog({ tripQueries: availabilityQueries })
@@ -143,6 +148,31 @@ function createBookingsModule({
         }),
       })
     : undefined;
+  // CRF-000030 T5: la venta a bordo lee el viaje sin el cierre por hora de salida.
+  const onboardQueries = availabilityQueries?.onboard;
+  const driverOnboardSalesRouter =
+    purchaseCatalog && driverTrips && onboardQueries
+      ? createDriverOnboardSalesRouter({
+          auth,
+          sales: createDriverOnboardSales({
+            dependencies: {
+              ...dependencies,
+              purchaseCatalog: routeSheetPurchaseCatalog({ tripQueries: onboardQueries }),
+            },
+            driverTrips,
+            cashSales: new PgCounterCashSales({ pool, clock }),
+            onboardTrips: onboardQueries,
+            getSeatAvailability: getSeatAvailability({
+              tripCatalog,
+              segmentCatalog: routeSheetAvailabilityCatalog({ tripQueries: onboardQueries }),
+              allocationReader: repository,
+            }),
+            getSeatMap: getSeatMap({
+              seatMapCatalog: routeSheetSeatMapCatalog({ tripQueries: onboardQueries }),
+            }),
+          }),
+        })
+      : undefined;
   const expirationConfig = readExpirationConfig(env);
   const expire = expireBooking({ repository: lifecycle, clock });
   const coordinator = (onFailure) =>
@@ -177,6 +207,7 @@ function createBookingsModule({
       },
     }),
     paymentQueries: Object.freeze({ findForPayment: findForPayment({ repository, clock }) }),
+    countAvailableSeats,
     saleConfirmer,
     guestPurchase,
     guestAccess,
@@ -195,7 +226,9 @@ function createBookingsModule({
     benefitReviewRouter: benefitReviews
       ? createBenefitReviewRouter({ auth, reviews: benefitReviews })
       : undefined,
+    seatMapQueries: Object.freeze({ findSeatMap: seatMap }),
     counterRouter,
+    driverOnboardSalesRouter,
     router: createRouter({
       auth,
       getSeatAvailability: seatAvailability,

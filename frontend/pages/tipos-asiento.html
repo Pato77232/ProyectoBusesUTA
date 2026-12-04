@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#202020" />
+    <title>Tipos de asiento · transViaje</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="/assets/vendor/bootstrap-5.3.8/bootstrap.min.css"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+    />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+    <link rel="stylesheet" href="/src/styles/admin.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div
+        class="container d-flex align-items-center justify-content-between gap-3"
+      >
+        <a class="brand" href="/" aria-label="transViaje, inicio">
+          <span class="brand-logo-frame" aria-hidden="true">
+            <img
+              class="brand-logo"
+              src="/assets/brand/logo-transviaje.png"
+              alt=""
+              width="1600"
+              height="1446"
+            />
+          </span>
+        </a>
+        <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
+      </div>
+    </header>
+    <main id="contenido" class="container admin-layout" tabindex="-1">
+      <a href="/pages/operaciones-cooperativa.html">Volver a operaciones</a>
+      <p class="eyebrow">FLOTA</p>
+      <h1>Tipos de asiento</h1>
+      <p>
+        Crea tipos con nombre y color. El tratamiento Normal o VIP utiliza las
+        tarifas vigentes y se elige una sola vez. Editar o desactivar un tipo
+        conserva los buses y viajes ya configurados.
+      </p>
+      <p id="type-status" class="admin-notice" role="status" tabindex="-1">
+        Comprobando tu sesión…
+      </p>
+      <form id="type-form" class="admin-card">
+        <fieldset id="type-fields" disabled>
+          <legend>Crear o editar tipo</legend>
+          <label class="form-label" for="type-name">Nombre</label>
+          <input
+            id="type-name"
+            class="form-control"
+            name="name"
+            required
+            maxlength="50"
+            autocomplete="off"
+          />
+          <label class="form-label" for="type-color">Color</label>
+          <input
+            id="type-color"
+            class="form-control form-control-color"
+            type="color"
+            name="color"
+            value="#2563eb"
+            required
+          />
+          <label class="form-label" for="type-pricing"
+            >Tratamiento de tarifa (no cambia después de crear)</label
+          >
+          <select
+            id="type-pricing"
+            class="form-select"
+            name="pricingCategory"
+            required
+          >
+            <option value="NORMAL">Normal, sin recargo VIP</option>
+            <option value="VIP">VIP, con el recargo vigente</option>
+          </select>
+          <button id="type-submit" class="btn btn-dark mt-3" type="submit">
+            Crear tipo
+          </button>
+          <button
+            id="type-cancel"
+            class="btn btn-outline-dark mt-3"
+            type="button"
+            hidden
+          >
+            Cancelar edición
+          </button>
+        </fieldset>
+      </form>
+      <h2 class="mt-4">Catálogo de tu cooperativa</h2>
+      <div id="type-list" class="admin-grid"></div>
+      <noscript>Activa JavaScript para administrar los tipos.</noscript>
+    </main>
+    <script type="module" src="/src/fleet/seat-type-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
+  </body>
+</html>

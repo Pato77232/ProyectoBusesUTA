@@ -24,7 +24,16 @@ export function createRouteSheetListController({ client, view, draftView }) {
     });
   }
   function show(mode, message, extra = {}) {
-    view.render({ mode, message, rows: [], groups: [], ...extra });
+    // CRF-000030 T1c: solo el administrador asigna choferes a las hojas publicadas.
+    const assignDrivers = actor?.role === "COOPERATIVE_ADMIN";
+    view.render({
+      mode,
+      message,
+      rows: [],
+      groups: [],
+      assignDrivers,
+      ...extra,
+    });
     if (["signed-out", "forbidden", "session-changed"].includes(mode)) {
       available = false;
       groups = [];
@@ -37,11 +46,11 @@ export function createRouteSheetListController({ client, view, draftView }) {
     const { user } = await client.request("/api/v1/auth/me");
     if (!user || !isUuid(user.id) || typeof user.role !== "string")
       throw new Error("Sesión no verificable.");
-    if (user.role !== "COOPERATIVE_ADMIN") {
+    if (!["COOPERATIVE_ADMIN", "CLERK"].includes(user.role)) {
       blocked = true;
       show(
         "forbidden",
-        "Necesitas una sesión de administrador de cooperativa para consultar hojas de ruta.",
+        "Necesitas una sesión de administrador de cooperativa u oficinista para consultar hojas de ruta.",
       );
       return false;
     }
@@ -58,7 +67,11 @@ export function createRouteSheetListController({ client, view, draftView }) {
       );
       return false;
     }
-    actor = { id: user.id, cooperative_id: user.cooperative_id };
+    actor = {
+      id: user.id,
+      cooperative_id: user.cooperative_id,
+      role: user.role,
+    };
     return true;
   }
   async function load(input = {}) {

@@ -30,7 +30,6 @@
               height="1446" /></span
         ></a>
         <div class="d-flex flex-wrap align-items-center gap-3">
-          <a href="/pages/administrador-cooperativa.html">Administradores</a>
           <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
             Cerrar sesión
           </button>
@@ -39,7 +38,39 @@
     </header>
     <main id="contenido" class="container admin-layout" tabindex="-1">
       <p class="eyebrow">ADMINISTRACIÓN DEL SISTEMA</p>
-      <h1>Cooperativas</h1>
+      <h1>Administración General</h1>
+      <nav class="admin-grid mb-4" aria-label="Opciones por tema">
+        <section class="admin-card" aria-labelledby="topic-cooperatives">
+          <h2 id="topic-cooperatives">Cooperativas</h2>
+          <p>Registra cooperativas y consulta las que ya operan.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-dark" href="#create-title">Registrar cooperativa</a>
+            <a class="btn btn-outline-dark" href="#catalog-title"
+              >Cooperativas registradas</a
+            >
+          </div>
+        </section>
+        <section class="admin-card" aria-labelledby="topic-users">
+          <h2 id="topic-users">Usuarios</h2>
+          <p>Gestiona las cuentas de administrador de cada cooperativa.</p>
+          <a class="btn btn-dark" href="/pages/administrador-cooperativa.html"
+            >Administradores</a
+          >
+        </section>
+        <section class="admin-card" aria-labelledby="topic-catalogs">
+          <h2 id="topic-catalogs">Catálogos</h2>
+          <p>Mantén las marcas, los chasis y el catálogo geográfico.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-dark" href="/pages/catalogos-buses.html"
+              >Marcas y chasis</a
+            >
+            <a class="btn btn-outline-dark" href="/pages/catalogo-geografico.html"
+              >Catálogo geográfico</a
+            >
+          </div>
+        </section>
+      </nav>
+      <p><a href="/pages/publicidad-rutas.html">Gestionar acuerdos de publicidad</a></p>
       <p id="admin-context"></p>
       <p
         id="admin-status"
@@ -67,6 +98,14 @@
             aria-describedby="admin-status"
           >
             <fieldset disabled>
+              <ol class="admin-steps" aria-label="Pasos del registro">
+                <li data-step-label="1" aria-current="step">
+                  Datos de la cooperativa
+                </li>
+                <li data-step-label="2">Cuenta del administrador</li>
+              </ol>
+              <div data-step="1" role="group" aria-labelledby="step-1-title">
+              <h3 id="step-1-title" class="h6">Paso 1 de 2 · Datos de la cooperativa</h3>
               <div class="mb-3">
                 <label class="form-label" for="admin-name">Nombre</label
                 ><input
@@ -107,7 +146,12 @@
                   id="admin-phone"
                   name="phone"
                   type="tel"
+                  autocomplete="tel"
+                  aria-describedby="admin-phone-help"
                 />
+                <p id="admin-phone-help" class="form-text">
+                  Celular 09XXXXXXXX o fijo 0[2-7]XXXXXXX.
+                </p>
               </div>
               <div class="mb-3">
                 <label class="form-label" for="admin-address"
@@ -118,9 +162,76 @@
                   name="address"
                 />
               </div>
-              <button class="btn btn-dark" type="submit">
-                Registrar cooperativa
+              <button id="admin-next" class="btn btn-dark" type="button">
+                Siguiente
               </button>
+              </div>
+              <div
+                data-step="2"
+                role="group"
+                aria-labelledby="step-2-title"
+                hidden
+              >
+                <h3 id="step-2-title" class="h6">
+                  Paso 2 de 2 · Cuenta del administrador principal
+                </h3>
+                <p class="form-text">
+                  La cooperativa y esta cuenta se guardan juntas: si algo falla,
+                  no se registra ninguna de las dos.
+                </p>
+                <div class="mb-3">
+                  <label class="form-label" for="admin-account-email"
+                    >Correo del administrador</label
+                  ><input
+                    class="form-control"
+                    id="admin-account-email"
+                    name="adminEmail"
+                    type="email"
+                    autocomplete="off"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="admin-password"
+                    >Contraseña</label
+                  ><input
+                    class="form-control"
+                    id="admin-password"
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    aria-describedby="admin-password-help"
+                    required
+                  />
+                  <p id="admin-password-help" class="form-text">
+                    Entre 15 y 128 caracteres.
+                  </p>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="admin-confirmation"
+                    >Confirmar contraseña</label
+                  ><input
+                    class="form-control"
+                    id="admin-confirmation"
+                    name="confirmation"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                  />
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <button
+                    id="admin-back"
+                    class="btn btn-outline-dark"
+                    type="button"
+                  >
+                    Volver
+                  </button>
+                  <button class="btn btn-dark" type="submit">
+                    Registrar cooperativa y administrador
+                  </button>
+                </div>
+              </div>
             </fieldset>
           </form>
           <div
@@ -132,7 +243,14 @@
         </section>
         <section class="admin-card" aria-labelledby="catalog-title">
           <h2 id="catalog-title">Cooperativas registradas</h2>
-          <p>Elige una para asignar su administrador principal.</p>
+          <p>Consulta el estado, edita los datos o activa e inactiva cooperativas.</p>
+          <a
+            id="admin-export"
+            class="btn btn-outline-dark mb-3"
+            href="/api/v1/cooperatives/export.csv"
+            hidden
+            >Exportar listado CSV</a
+          >
           <button
             id="admin-refresh"
             class="btn btn-outline-dark mb-3"
@@ -142,6 +260,7 @@
             Actualizar catálogo
           </button>
           <ul id="admin-list" class="admin-list"></ul>
+          <div id="cooperative-editor" class="admin-result" hidden></div>
         </section>
       </div>
     </main>

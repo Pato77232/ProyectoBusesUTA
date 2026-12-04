@@ -12,6 +12,7 @@
       integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
     />
     <link rel="stylesheet" href="/src/styles/app.css" />
+    <link rel="stylesheet" href="/src/styles/seat-layouts.css" />
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -30,7 +31,10 @@
           </span>
         </a>
         <div class="d-flex flex-wrap align-items-center gap-3">
-          <button type="button" class="btn btn-outline-dark btn-sm" data-logout>Cerrar sesión</button>
+          <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
+          <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
+            Cerrar sesión
+          </button>
         </div>
       </div>
     </header>
@@ -38,6 +42,9 @@
     <main id="contenido" class="form-page container" tabindex="-1">
       <p class="eyebrow">FLOTA</p>
       <h1>Registrar bus</h1>
+      <p>
+        <a href="/pages/plantillas-asientos.html">Diseñar y guardar una plantilla de asientos</a>
+      </p>
       <p><a href="/pages/buses.html">Consultar el inventario de buses</a></p>
       <p class="form-page-intro">
         Todos los campos son obligatorios, salvo las marcas de asientos no ofrecidos, VIP y espacios
@@ -66,11 +73,13 @@
                   class="form-control"
                   id="plate"
                   name="plate"
+                  autocapitalize="characters"
+                  spellcheck="false"
                   autocomplete="off"
                   aria-describedby="plate-hint plate-error"
                   required
                 />
-                <p class="field-hint" id="plate-hint">Ejemplo: TBM-2213</p>
+                <p class="field-hint" id="plate-hint">Formato obligatorio: ABC-1234. Usa el guion y cuatro dígitos.</p>
                 <p class="field-error" id="plate-error" hidden></p>
               </div>
               <div class="col-sm-6">
@@ -87,7 +96,7 @@
                 <p class="field-error" id="unitNumber-error" hidden></p>
               </div>
               <div class="col-12">
-                <label class="form-label" for="vin">Chasis</label>
+                <label class="form-label" for="vin">Número de chasis / VIN de esta unidad</label>
                 <input
                   class="form-control"
                   id="vin"
@@ -100,16 +109,15 @@
               </div>
               <div class="col-sm-6">
                 <label class="form-label" for="bodyworkBrand">Marca de carrocería</label>
-                <input
-                  class="form-control"
-                  id="bodyworkBrand"
-                  name="bodyworkBrand"
-                  autocomplete="off"
-                  aria-describedby="bodyworkBrand-error"
-                  required
-                />
+                <select class="form-select" id="bodyworkBrand" name="bodyworkBrand" aria-describedby="bodyworkBrand-error" required><option value="">Elige una marca</option></select>
                 <p class="field-error" id="bodyworkBrand-error" hidden></p>
               </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="chassisOptionId">Modelo / opción de chasis</label>
+                <select class="form-select" id="chassisOptionId" name="chassisOptionId" aria-describedby="chassisOptionId-error" required><option value="">Elige una opción de chasis</option></select>
+                <p class="field-error" id="chassisOptionId-error" hidden></p>
+              </div>
+              <div class="col-12"><button type="button" class="btn btn-outline-dark" id="reload-bus-catalogs">Actualizar marcas y chasis</button><p>Si falta una opción, solicítala a Administración General. El VIN identifica esta unidad y se escribe por separado.</p></div>
               <div class="col-sm-6">
                 <label class="form-label" for="color">Color</label>
                 <input
@@ -152,21 +160,24 @@
             </select>
             <p class="field-error" id="seatLayoutId-error" hidden></p>
             <div id="seat-section" class="seat-section" hidden>
-              <h3>Asientos no ofrecidos</h3>
-              <p class="field-hint">Marca solo los asientos que este bus no venderá.</p>
               <p id="seat-notice" class="field-hint" role="status" hidden>
-                Cambiaste de plantilla, así que se limpiaron los asientos marcados.
+                Cambiaste de plantilla, así que se limpiaron la selección y la configuración anterior.
               </p>
-              <div id="seat-decks"></div>
-              <h3 class="seat-subtitle">Asientos VIP</h3>
-              <p class="field-hint">Marca los asientos que se venderán con recargo VIP.</p>
-              <div id="vip-decks"></div>
-              <h3 class="seat-subtitle">Espacios para silla de ruedas</h3>
-              <p class="field-hint">
-                Identifica posiciones accesibles. No son asientos normales ni VIP y no se venderán
-                automáticamente. El acompañante necesita otro asiento normal.
-              </p>
-              <div id="accessible-decks"></div>
+              <p><button id="reload-seat-types" class="btn btn-outline-dark" type="button">Actualizar tipos sin borrar el formulario</button></p>
+              <div id="type-assignments"></div>
+              <div id="legacy-seat-controls">
+                <h3>Asientos no ofrecidos</h3>
+                <p class="field-hint">Marca solo los asientos que este bus no venderá.</p>
+                <div id="seat-decks"></div>
+                <div id="legacy-vip">
+                  <h3 class="seat-subtitle">Asientos VIP</h3>
+                  <p class="field-hint">Marca los asientos que se venderán con recargo VIP.</p>
+                  <div id="vip-decks"></div>
+                </div>
+                <h3 class="seat-subtitle">Espacios para silla de ruedas</h3>
+                <p class="field-hint">Identifica posiciones accesibles. No se venderán automáticamente.</p>
+                <div id="accessible-decks"></div>
+              </div>
             </div>
           </section>
 
@@ -203,5 +214,6 @@
     </footer>
     <script type="module" src="/src/fleet/bus-page.js"></script>
     <script type="module" src="/src/auth/logout-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
   </body>
 </html>

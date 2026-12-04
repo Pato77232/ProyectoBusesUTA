@@ -1,0 +1,11 @@
+{
+  "node": "v24.22.2",
+  "realServerStarted": true,
+  "login": 200,
+  "visible": true,
+  "actualDownload": true,
+  "utf8BOM": true,
+  "leadingZerosInFile": true,
+  "specialCharactersInFile": true,
+  "formulaUnneutralized": true
+}

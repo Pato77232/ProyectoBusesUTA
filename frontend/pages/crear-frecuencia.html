@@ -30,6 +30,7 @@
               height="1446" /></span
         ></a>
         <div class="d-flex flex-wrap align-items-center gap-3">
+          <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
           <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
             Cerrar sesión
           </button>
@@ -60,6 +61,19 @@
             <h2 id="frequency-title">Recorrido y autorización</h2>
             <p>Los campos de esta sección son obligatorios.</p>
             <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="bus_group_id">Grupo de buses</label>
+                <select
+                  class="form-select"
+                  id="bus_group_id"
+                  name="bus_group_id"
+                  required
+                  aria-describedby="bus_group_id-error"
+                >
+                  <option value="">Selecciona un grupo</option>
+                </select>
+                <p class="field-error" id="bus_group_id-error" hidden></p>
+              </div>
               <div class="col-sm-6">
                 <label class="form-label" for="origin">Origen</label
                 ><input
@@ -136,16 +150,22 @@
           </section>
           <section class="form-card" aria-labelledby="stops-title">
             <h2 id="stops-title">Paradas intermedias</h2>
-            <p id="stops-hint">
-              Opcionales. Sin paradas, la frecuencia es directa. Ordénalas según
-              el recorrido; sus fechas y horas se programarán en la hoja de
-              ruta.
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="has-stops"
+                aria-controls="stop-fields" aria-describedby="stops-mode-hint" />
+              <label class="form-check-label" for="has-stops">Tiene paradas intermedias</label>
+            </div>
+            <p id="stops-mode-hint" class="field-hint">
+              Al desmarcar la casilla se eliminan las paradas y se vuelve al tramo directo.
             </p>
-            <ol id="stop-list" class="frequency-stop-list"></ol>
-            <button type="button" id="add-stop" class="btn btn-outline-dark">
-              Añadir parada
-            </button>
-            <p id="stop-status" role="status" class="field-hint"></p>
+            <div id="stop-fields" hidden>
+              <p id="stops-hint">Busca cada parada por provincia y cantón. Ordena las paradas según el recorrido.</p>
+              <ol id="stop-list" class="frequency-stop-list"></ol>
+              <button type="button" id="add-stop" class="btn btn-outline-dark">
+                Añadir parada
+              </button>
+              <p id="stop-status" role="status" class="field-hint"></p>
+            </div>
           </section>
           <section class="form-card" aria-labelledby="prices-title">
             <h2 id="prices-title">
@@ -207,5 +227,6 @@
     </main>
     <script type="module" src="/src/frequencies/frequency-page.js"></script>
     <script type="module" src="/src/auth/logout-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
   </body>
 </html>

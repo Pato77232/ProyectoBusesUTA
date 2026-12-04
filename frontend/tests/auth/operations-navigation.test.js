@@ -14,7 +14,7 @@ test("el inicio conserva administración global y no agrega accesos a roles desc
     href: "/pages/cooperativas.html",
     label: "Administrar cooperativas",
   });
-  assert.equal(loginDestination("DRIVER"), null);
+  assert.equal(loginDestination("CONTROLLER"), null);
   assert.equal(loginDestination(undefined), null);
 });
 

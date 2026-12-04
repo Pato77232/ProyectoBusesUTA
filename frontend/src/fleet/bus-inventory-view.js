@@ -1,3 +1,10 @@
+import {
+  busStatus,
+  nextStatus,
+  statusChange,
+  statusLabel,
+} from "./bus-status.js";
+
 const PHOTO_BASE = "/api/v1/buses";
 
 function makeElement(tag, className, text) {
@@ -13,6 +20,36 @@ function createBusInventoryView(
   const statusNode = document.querySelector("#inventory-status");
   const retryNode = document.querySelector("#inventory-retry");
   const titleNode = document.querySelector("#inventory-title");
+  const filtersNode = document.querySelector("#inventory-filters");
+  const groupNode = document.querySelector("#inventory-group");
+  const countNode = document.querySelector("#inventory-count");
+  let onStatusChange = null;
+  let selectedGroupName = "";
+  let totalBuses = 0;
+  let emptyMessage = "";
+
+  function hideInventory() {
+    clear();
+    filtersNode.hidden = true;
+    groupNode.disabled = true;
+  }
+
+  function filters(groups, selectedId, total) {
+    totalBuses = total;
+    selectedGroupName =
+      groups.find((group) => group.id === selectedId)?.name ?? "";
+    const all = makeElement("option", "", "Todos");
+    all.value = "";
+    groupNode.replaceChildren(all);
+    for (const group of groups) {
+      const option = makeElement("option", "", group.name);
+      option.value = group.id;
+      groupNode.append(option);
+    }
+    groupNode.value = selectedId;
+    groupNode.disabled = total === 0 && !selectedId;
+    filtersNode.hidden = false;
+  }
 
   function clear() {
     root.replaceChildren();
@@ -31,8 +68,17 @@ function createBusInventoryView(
     titleNode.textContent = "Buses de tu cooperativa";
     statusNode.hidden = true;
     retryNode.hidden = true;
-    if (buses.length === 0) {
-      status("Todavía no hay buses registrados en tu cooperativa.", "info");
+    countNode.textContent = selectedGroupName
+      ? `${buses.length} de ${totalBuses} buses · Grupo: ${selectedGroupName}`
+      : `${buses.length} buses · Todos los grupos`;
+    emptyMessage =
+      buses.length === 0
+        ? selectedGroupName
+          ? `No hay buses en el grupo «${selectedGroupName}». Elige «Todos» para ver la flota completa.`
+          : "Todavía no hay buses registrados en tu cooperativa."
+        : "";
+    if (emptyMessage) {
+      status(emptyMessage, "info");
       return;
     }
     const list = makeElement("div", "row g-3");
@@ -63,12 +109,82 @@ function createBusInventoryView(
         "aria-label",
         `Ver detalle de la unidad ${bus.unitNumber}, ${bus.plate}`,
       );
-      body.append(heading, plate, group, capacity, photos, link);
+      const actions = makeElement("div", "d-flex flex-wrap gap-2");
+      actions.append(link, statusControl(bus, body));
+      body.append(
+        heading,
+        statusBadge(bus),
+        plate,
+        group,
+        capacity,
+        photos,
+        actions,
+      );
+      if (busStatus(bus) === "INACTIVE") card.classList.add("border-secondary");
       card.append(body);
       column.append(card);
       list.append(column);
     }
     root.append(list);
+  }
+
+  function statusBadge(bus) {
+    const status = busStatus(bus);
+    const badge = makeElement(
+      "p",
+      `badge mb-2 ${status === "INACTIVE" ? "text-bg-secondary" : "text-bg-success"}`,
+      `Estado: ${statusLabel(status)}`,
+    );
+    return badge;
+  }
+
+  // Confirmación dentro de la tarjeta: el visor no admite confirm() y así se lee con lector de pantalla.
+  function statusControl(bus, body) {
+    const target = nextStatus(busStatus(bus));
+    const texts = statusChange(bus, target);
+    const toggle = makeElement(
+      "button",
+      target === "INACTIVE"
+        ? "btn btn-outline-danger"
+        : "btn btn-outline-success",
+      texts.action,
+    );
+    toggle.type = "button";
+    toggle.setAttribute(
+      "aria-label",
+      `${texts.action} la unidad ${bus.unitNumber}, ${bus.plate}`,
+    );
+    toggle.addEventListener("click", () => {
+      if (body.querySelector(".bus-status-confirm")) return;
+      const panel = makeElement(
+        "div",
+        "bus-status-confirm alert alert-warning mt-3 mb-0",
+      );
+      panel.setAttribute("role", "group");
+      panel.setAttribute("aria-label", texts.question);
+      const question = makeElement("p", "fw-semibold mb-1", texts.question);
+      const detail = makeElement("p", "mb-2", texts.detail);
+      const yes = makeElement("button", "btn btn-dark btn-sm", texts.confirm);
+      const no = makeElement("button", "btn btn-link btn-sm", "Cancelar");
+      yes.type = "button";
+      no.type = "button";
+      yes.addEventListener("click", async () => {
+        yes.disabled = true;
+        no.disabled = true;
+        yes.textContent = "Guardando…";
+        await onStatusChange?.(bus, target);
+      });
+      no.addEventListener("click", () => {
+        panel.remove();
+        toggle.focus();
+      });
+      const buttons = makeElement("div", "d-flex flex-wrap gap-2");
+      buttons.append(yes, no);
+      panel.append(question, detail, buttons);
+      body.append(panel);
+      yes.focus();
+    });
+    return toggle;
   }
 
   function addValue(container, label, value) {
@@ -81,7 +197,7 @@ function createBusInventoryView(
   }
 
   function showDetails(bus) {
-    clear();
+    hideInventory();
     titleNode.textContent = `Detalle del bus · unidad ${bus.unitNumber}`;
     statusNode.hidden = true;
     retryNode.hidden = true;
@@ -92,8 +208,14 @@ function createBusInventoryView(
     );
     back.href = "/pages/buses.html";
     const summary = makeElement("dl", "row");
+    addValue(summary, "Estado", statusLabel(busStatus(bus)));
     addValue(summary, "Placa", bus.plate);
-    addValue(summary, "Chasis", bus.vin);
+    addValue(summary, "Número de chasis / VIN", bus.vin);
+    addValue(
+      summary,
+      "Modelo / opción de chasis",
+      bus.chassisOption || "Sin catálogo (registro anterior)",
+    );
     addValue(summary, "Número de unidad", bus.unitNumber);
     addValue(summary, "Marca de carrocería", bus.bodyworkBrand);
     addValue(summary, "Color", bus.color);
@@ -154,14 +276,22 @@ function createBusInventoryView(
   }
 
   return {
-    loading: (message) => status(message, "info"),
+    loading: (message) => {
+      hideInventory();
+      status(message, "info");
+    },
     signedOut: (message) => {
+      hideInventory();
       status(message, "error");
       root.replaceChildren(makeElement("a", "btn btn-dark", "Iniciar sesión"));
       root.firstElementChild.href = "/pages/login.html";
     },
-    blocked: (message) => status(message, "error"),
+    blocked: (message) => {
+      hideInventory();
+      status(message, "error");
+    },
     notFound: (message) => {
+      hideInventory();
       status(message, "error");
       const link = makeElement(
         "a",
@@ -171,7 +301,25 @@ function createBusInventoryView(
       link.href = "/pages/buses.html";
       root.replaceChildren(link);
     },
-    failed: (message) => status(message, "error", true),
+    failed: (message) => {
+      hideInventory();
+      status(message, "error", true);
+    },
+    notice: (message) =>
+      status([message, emptyMessage].filter(Boolean).join(" "), "success"),
+    // El inventario se conserva: solo se informa el fallo y se reactivan los botones.
+    statusFailed: (message) => {
+      status(message, "error");
+      for (const panel of root.querySelectorAll(".bus-status-confirm"))
+        panel.remove();
+    },
+    onStatusChange: (handler) => {
+      onStatusChange = handler;
+    },
+    onGroupChange: (handler) => {
+      groupNode.addEventListener("change", () => handler(groupNode.value));
+    },
+    filters,
     showList,
     showDetails,
   };

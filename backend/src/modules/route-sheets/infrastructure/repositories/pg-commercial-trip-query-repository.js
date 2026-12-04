@@ -31,7 +31,7 @@ async function readSnapshot(client, tripId) {
   ).rows[0];
   const programming = (
     await client.query(
-      'SELECT revision,start_at,end_exclusive FROM route_sheet_programmings WHERE route_sheet_id=$1 AND cooperative_id=$2',
+      'SELECT revision,start_at,end_exclusive,rotation_calendar FROM route_sheet_programmings WHERE route_sheet_id=$1 AND cooperative_id=$2',
       pair,
     )
   ).rows[0];
@@ -126,6 +126,7 @@ async function readSnapshot(client, tripId) {
           revision: programming.revision,
           startAt: iso(programming.start_at),
           endExclusive: iso(programming.end_exclusive),
+          ...(programming.rotation_calendar && { rotationCalendar: programming.rotation_calendar }),
         }
       : null,
     assignment: assignment

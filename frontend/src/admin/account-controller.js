@@ -5,6 +5,12 @@ import {
   validateAccount,
 } from "./admin-core.js";
 
+// Personal que crea el administrador de la cooperativa (CRF-000030 agrega choferes).
+const STAFF = {
+  clerks: { path: "/api/v1/auth/clerks", role: "CLERK" },
+  drivers: { path: "/api/v1/auth/drivers", role: "DRIVER" },
+};
+
 export function createAccountController({
   client,
   view,
@@ -27,7 +33,9 @@ export function createAccountController({
       authorized = true;
       view.showAccess(user);
       if (isAdmin) {
-        cooperatives = await fetchCooperatives(client);
+        cooperatives = (await fetchCooperatives(client)).filter(
+          (item) => item.status === "ACTIVE",
+        );
         const selected = cooperatives.some(
           (item) => item.id === requestedCooperativeId,
         )
@@ -37,7 +45,7 @@ export function createAccountController({
       }
       view.notice(
         isAdmin && !cooperatives.length
-          ? "No hay cooperativas registradas."
+          ? "No hay cooperativas activas para asignar cuentas."
           : "Completa los datos de la cuenta.",
       );
     } catch (error) {
@@ -70,9 +78,10 @@ export function createAccountController({
       view.invalid(invalid.field, invalid.message);
       return;
     }
+    const staff = STAFF[kind] ?? STAFF.clerks;
     const path = isAdmin
       ? `/api/v1/cooperatives/${cooperativeId}/admins`
-      : "/api/v1/auth/clerks";
+      : staff.path;
     busy = true;
     view.setBusy(true);
     view.notice("Creando la cuenta…");
@@ -83,7 +92,7 @@ export function createAccountController({
       });
       if (
         result?.user?.email !== email.trim().toLowerCase() ||
-        result.user.role !== (isAdmin ? "COOPERATIVE_ADMIN" : "CLERK") ||
+        result.user.role !== (isAdmin ? "COOPERATIVE_ADMIN" : staff.role) ||
         result.user.cooperative_id !==
           (isAdmin ? cooperativeId : actor.cooperative_id)
       ) {
@@ -92,6 +101,11 @@ export function createAccountController({
       view.showResult(result.user);
       view.notice("La cuenta se creó correctamente. Ya puede iniciar sesión.");
     } catch (error) {
+      // VALID-01: el servidor indica el campo; el mensaje se muestra junto a él.
+      if (["email", "password"].includes(error?.field)) {
+        view.invalid(error.field, error.message);
+        return;
+      }
       const result = accountError(error);
       uncertain = Boolean(result.uncertain);
       if (result.access) {

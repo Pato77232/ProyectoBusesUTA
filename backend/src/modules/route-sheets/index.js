@@ -4,6 +4,7 @@ const createFrequencyCommitmentQueries = require('./infrastructure/create-freque
 
 module.exports = {
   createRouteSheetsModule,
+  createAdvertisingTripQueries: require('./infrastructure/create-advertising-trip-queries'),
   createFrequencyCommitmentQueries,
   createPublicTripSearch: require('./infrastructure/create-public-trip-search'),
 };

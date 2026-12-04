@@ -35,10 +35,10 @@ async function createBus(scope, n, layout) {
   return (await new PgBusRepository(pool).create(busRequest({ ...scope, data, layout }))).id;
 }
 
-async function insertFrequencies(fixture, cooperativeId) {
+async function insertFrequencies(fixture, cooperativeId, busGroupId) {
   for (const frequency of fixture.frequencies)
     await pool.query(
-      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
+      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
       [
         frequency.id,
         cooperativeId,
@@ -46,13 +46,14 @@ async function insertFrequencies(fixture, cooperativeId) {
         frequency.destination,
         frequency.departureTime,
         frequency.antResolutionNumber,
+        busGroupId,
       ],
     );
 }
 
 async function publishSheet(busId) {
   const fixture = makeFixture({ ...owner, busId, date: DATE });
-  await insertFrequencies(fixture, owner.cooperativeId);
+  await insertFrequencies(fixture, owner.cooperativeId, owner.busGroupId);
   const created = await admin.request('/api/v1/route-sheets', 'POST', {
     busGroupId: owner.busGroupId,
     routeDate: DATE,
@@ -262,7 +263,7 @@ test('rechaza un bus de reemplazo con otra salida en esos horarios', async () =>
       destination: city[frequency.destination],
     });
   fixture.body.programming.agendas[0].initialAvailability.locationKey = 'Riobamba';
-  await insertFrequencies(fixture, owner.cooperativeId);
+  await insertFrequencies(fixture, owner.cooperativeId, otherGroupId);
   const draft = await admin.request('/api/v1/route-sheets', 'POST', {
     busGroupId: otherGroupId,
     routeDate: DATE,

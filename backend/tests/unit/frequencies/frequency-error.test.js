@@ -5,6 +5,7 @@ const {
   FrequencySegmentPricesMismatchError,
   FrequencyAlreadyExistsError,
   FrequencyNotFoundError,
+  BusGroupNotFoundError,
 } = require('../../../src/modules/frequencies/domain/frequency-error');
 
 test.each([
@@ -13,6 +14,7 @@ test.each([
   ['FREQUENCY_SEGMENT_PRICES_MISMATCH', FrequencySegmentPricesMismatchError],
   ['FREQUENCY_ALREADY_EXISTS', FrequencyAlreadyExistsError],
   ['FREQUENCY_NOT_FOUND', FrequencyNotFoundError],
+  ['BUS_GROUP_NOT_FOUND', BusGroupNotFoundError],
 ])('el error %s es un error de dominio con su código y su nombre', (code, ErrorClass) => {
   // Arrange / Act
   const error = new ErrorClass();

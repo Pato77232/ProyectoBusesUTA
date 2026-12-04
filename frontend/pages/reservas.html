@@ -45,7 +45,7 @@
           >
         </h1>
         <p>
-          Elige dónde viajar, completa los pasajeros y revisa todo antes de
+          Elige dónde viajar, completa los datos de los pasajeros y revisa todo antes de
           confirmar.
         </p>
       </div>
@@ -149,6 +149,13 @@
               <span>□ Libre</span><span>✓ Elegido</span><span>× Ocupado</span
               ><span>Borde grueso: VIP</span>
             </div>
+            <div
+              id="seat-category-legend"
+              class="booking-legend seat-category-legend"
+              role="list"
+              aria-label="Categorías de asiento"
+              hidden
+            ></div>
             <label class="d-block mb-3"
               ><input id="include-accessible" type="checkbox" /> Consultar
               espacios para silla de ruedas (acompañante en asiento normal
@@ -173,7 +180,7 @@
             <p class="booking-kicker">CADA PASAJERO CUENTA</p>
             <h2>¿Quiénes viajan?</h2>
             <p>
-              Completa un pasajero por asiento. Los descuentos y su acreditación
+              Completa los datos de un pasajero por asiento. Los descuentos y su acreditación
               se revisan en el servidor.
             </p>
             <div id="passenger-fields"></div>
@@ -206,7 +213,7 @@
               aria-live="polite"
               tabindex="-1"
             >
-              Completa los pasajeros antes de solicitar la revisión.
+              Completa los datos de los pasajeros antes de solicitar la revisión.
             </p>
             <div class="booking-actions">
               <button

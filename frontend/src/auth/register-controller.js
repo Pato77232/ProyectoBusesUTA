@@ -1,4 +1,7 @@
+import { essentialsProblems } from "./customer-profile.js";
+
 const REGISTER_PATH = "/api/v1/auth/register";
+const PROFILE_FIELDS = ["fullName", "identificationNumber", "birthDate"];
 const MIN_PASSWORD_LENGTH = 15;
 const MAX_PASSWORD_LENGTH = 128;
 const MAX_EMAIL_LENGTH = 254;
@@ -13,11 +16,26 @@ export function createRegisterController({
   client,
   view,
   onRegistered = () => {},
+  today,
 }) {
   let state = "form";
 
-  async function submit({ email, password, confirmation }) {
+  // CRF-000023: `profile` (nombre, cédula y nacimiento) se valida y se envía con la cuenta.
+  async function submit({ email, password, confirmation, profile }) {
     if (state !== "form") return;
+    if (profile !== undefined) {
+      const problems = essentialsProblems(profile, today);
+      const field = PROFILE_FIELDS.find((name) => problems[name]);
+      if (field) {
+        view.clearPassword();
+        view.render({
+          mode: "form",
+          message: problems[field],
+          errorField: field,
+        });
+        return;
+      }
+    }
     const validEmail =
       typeof email === "string" &&
       email.trim().length <= MAX_EMAIL_LENGTH &&
@@ -52,7 +70,17 @@ export function createRegisterController({
     try {
       await client.request(REGISTER_PATH, {
         method: "POST",
-        data: { email, password },
+        data: {
+          email,
+          password,
+          ...(profile !== undefined
+            ? {
+                fullName: profile.fullName.trim(),
+                identificationNumber: profile.identificationNumber.trim(),
+                birthDate: profile.birthDate,
+              }
+            : {}),
+        },
       });
       state = "success";
       view.render({
@@ -61,6 +89,16 @@ export function createRegisterController({
       });
       registeredEmail = email.trim();
     } catch (error) {
+      // VALID-01: el servidor indica el campo; el mensaje se muestra junto a él.
+      if (["email", "password", ...PROFILE_FIELDS].includes(error?.field)) {
+        state = "form";
+        view.render({
+          mode: state,
+          message: error.message,
+          errorField: error.field,
+        });
+        return;
+      }
       state = ERRORS[error.code] ? "form" : "uncertain";
       view.render({
         mode: state,

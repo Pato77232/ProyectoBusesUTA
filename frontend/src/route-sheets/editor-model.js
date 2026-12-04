@@ -100,7 +100,8 @@ export function readEditor(value, sheetId, tenant) {
       typeof bus.plate !== "string" ||
       !bus.plate.trim() ||
       !Number.isSafeInteger(bus.unitNumber) ||
-      bus.unitNumber < 1
+      bus.unitNumber < 1 ||
+      ![undefined, "ACTIVE", "INACTIVE"].includes(bus.status)
     )
       fail("Catálogo de buses no verificable.");
   for (const frequency of value.frequencies)
@@ -214,6 +215,9 @@ export function programModel(context) {
   return {
     cycleStartDate: source.cycleStartDate,
     cycleLengthDays: String(source.cycleLengthDays),
+    ...(source.rotationCalendar && {
+      rotationCalendar: globalThis.structuredClone(source.rotationCalendar),
+    }),
     requiredServices: source.requiredServices.map((s) => ({
       id: s.id,
       frequencyId: s.frequencyId,
@@ -337,7 +341,40 @@ export function tariffModel(context, previous) {
     }),
   };
 }
+/**
+ * FLEET-11: antes de revisar el guardado, ninguna agenda puede usar un bus inactivo.
+ * No se aplica al cargar: una hoja guardada con un bus luego inactivado debe poder abrirse
+ * para reemplazarlo.
+ */
+export function assertActiveAgendaBuses(model, context) {
+  for (const agenda of model.agendas) {
+    const bus = context.buses.find((item) => item.id === agenda.busId);
+    if (bus?.status === "INACTIVE")
+      fail(
+        `La unidad ${bus.unitNumber} está inactiva. Elige otra unidad o actívala en la flota.`,
+      );
+  }
+}
+
 export function programmingBody(model, context) {
+  if (model.rotationCalendar) {
+    const rows = model.rotationCalendar.rows;
+    const count = model.agendas.length;
+    if (
+      rows.length !== count ||
+      rows.some(
+        (row) =>
+          row.busIds.length !== count || new Set(row.busIds).size !== count,
+      ) ||
+      Array.from(
+        { length: count },
+        (_, day) => new Set(rows.map((row) => row.busIds[day])).size,
+      ).some((size) => size !== count)
+    )
+      fail(
+        "Revisa los intercambios: cada bus debe ocupar una posición al día y pasar una sola vez por cada fila durante el ciclo.",
+      );
+  }
   if (model.cycleStartDate !== context.sheet.routeDate)
     fail("El inicio debe coincidir con la fecha de la hoja.");
   const requiredServices = model.requiredServices.map((s) => ({
@@ -433,6 +470,9 @@ export function programmingBody(model, context) {
       cycleLengthDays: whole(model.cycleLengthDays, 1),
       requiredServices,
       agendas,
+      ...(model.rotationCalendar && {
+        rotationCalendar: globalThis.structuredClone(model.rotationCalendar),
+      }),
     },
   };
 }

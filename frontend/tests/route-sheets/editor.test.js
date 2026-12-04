@@ -55,6 +55,53 @@ function setup() {
   f.puts = () => f.calls.filter((r) => r.options?.method === "PUT");
   return f;
 }
+test("generar consulta todos los activos y exige frecuencias más dos descansos", async () => {
+  for (const activeCount of [0, 1, 2, 3, 4, 5]) {
+    const f = setup();
+    f.raw.programming.programming = null;
+    f.raw.programming.revision = 0;
+    await f.controller.load();
+    const original = f.raw.buses[0];
+    f.raw.buses = Array.from({ length: activeCount }, (_, index) => ({
+      ...original,
+      unitNumber: index + 1,
+      id:
+        index === 0
+          ? original.id
+          : `0000010${index}-0000-4000-8000-000000000001`,
+      status: "ACTIVE",
+    }));
+    f.raw.frequencies[0].schedule = {
+      arrivalTime: "09:00",
+      points: [
+        { position: 0, departureMinutes: 420 },
+        { position: 1, arrivalMinutes: 480, departureMinutes: 485 },
+        { position: 2, arrivalMinutes: 540 },
+      ],
+    };
+    await f.controller.generate();
+    assert.equal(f.puts().length, 0);
+    if (activeCount < 3) {
+      assert.equal(f.last.mode, "invalid");
+      assert.match(
+        f.last.message,
+        new RegExp(`Faltan ${3 - activeCount} buses activos`),
+      );
+    } else {
+      assert.equal(f.last.mode, "editing");
+      assert.equal(f.last.calendar.days.length, activeCount);
+      assert.equal(
+        f.last.models.programming.requiredServices.length,
+        activeCount,
+      );
+      f.controller.review("programming");
+      await f.controller.confirm();
+      assert.equal(f.last.mode, "success");
+      assert.equal(f.puts().length, 1);
+      assert.ok(f.last.models.programming.rotationCalendar);
+    }
+  }
+});
 test("fechas locales conservan medianoche y fracciones sin depender de la zona del equipo", () => {
   for (const value of [
     "2030-01-02T00:00",
@@ -268,4 +315,16 @@ test("doble confirmación conserva un único PUT", async () => {
   f.controller.review("tariff");
   await Promise.all([f.controller.confirm(), f.controller.confirm()]);
   assert.equal(f.puts().length, 1);
+});
+
+test("oficinista carga y guarda ajustes del borrador propio", async () => {
+  const f = setup();
+  f.user.role = "CLERK";
+  await f.controller.load();
+  assert.equal(f.last.mode, "ready");
+  f.controller.edit("tariff", (model) => { model.policy.vipSurchargeBps = "1.25"; });
+  f.controller.review("tariff");
+  await f.controller.confirm();
+  assert.equal(f.last.context.tariff.revision, 2);
+  assert.equal(f.puts()[0].options.data.policy.vipSurchargeBps, 125);
 });

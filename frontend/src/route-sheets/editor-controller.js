@@ -1,16 +1,20 @@
 import { isUuid } from "./contracts.js";
 import { createLifecycleActions } from "./lifecycle-actions.js";
+import { describeCalendarSwap, swapCalendarBus } from "./calendar-cell-swap.js";
+import { createDailyProgramming, dailyCalendar } from "./daily-programming.js";
 import {
   readEditor,
   programModel,
   tariffModel,
   programmingBody,
+  assertActiveAgendaBuses,
   tariffBody,
   canonical,
   addRequired,
   removeRequired,
   addActivity,
 } from "./editor-model.js";
+
 export function createEditorController({
   client,
   sheetId,
@@ -30,6 +34,8 @@ export function createEditorController({
     review: null,
     uncertain: null,
     destination: null,
+    fleetWarning: "",
+    calendar: null,
   };
   let actor;
   const root = `/api/v1/route-sheets/${sheetId}`;
@@ -43,6 +49,8 @@ export function createEditorController({
     state.models = null;
     state.review = null;
     state.destination = null;
+    state.fleetWarning = "";
+    state.calendar = null;
   }
   async function verify() {
     const { user } = await client.request("/api/v1/auth/me");
@@ -54,12 +62,12 @@ export function createEditorController({
       )
     )
       throw new Error("Sesión no verificable.");
-    if (user.role !== "COOPERATIVE_ADMIN") {
+    if (!["COOPERATIVE_ADMIN", "CLERK"].includes(user.role)) {
       clear();
       state.blocked = true;
       show(
         "forbidden",
-        "Necesitas una sesión de administrador de cooperativa.",
+        "Necesitas una sesión de administrador de cooperativa u oficinista.",
       );
       return false;
     }
@@ -78,6 +86,7 @@ export function createEditorController({
       return false;
     }
     actor = { id: user.id, cooperative_id: user.cooperative_id };
+    state.actorRole = user.role;
     return true;
   }
   async function fetchContext(id = sheetId) {
@@ -105,11 +114,14 @@ export function createEditorController({
   }
   function install(context) {
     state.destination = null;
+    state.fleetWarning = "";
+    state.calendar = null;
     state.context = context;
     state.models = {
       programming: programModel(context),
       tariff: tariffModel(context),
     };
+    state.calendar = dailyCalendar(state.models.programming, context);
     state.dirty = { programming: false, tariff: false };
     state.review = null;
     state.conflict = false;
@@ -128,6 +140,18 @@ export function createEditorController({
       const context = await fetchContext();
       if (!context) return;
       install(context);
+      if (
+        !context.programming.programming &&
+        context.sheet.status === "DRAFT"
+      ) {
+        try {
+          state.models.programming = createDailyProgramming(context, newId);
+          state.calendar = dailyCalendar(state.models.programming, context);
+          state.dirty.programming = true;
+        } catch (error) {
+          state.fleetWarning = error.message;
+        }
+      }
       if (lifecycle.restore()) return;
       show(
         "ready",
@@ -163,6 +187,7 @@ export function createEditorController({
     if (!editable()) return;
     try {
       change(state.models[kind]);
+      if (kind === "programming") state.calendar = null;
       state.dirty[kind] = true;
       state.mode = "editing";
       state.message =
@@ -188,7 +213,9 @@ export function createEditorController({
       "programming",
       (m) => {
         if (
-          !state.context.buses.some((b) => b.id === busId) ||
+          !state.context.buses.some(
+            (b) => b.id === busId && b.status !== "INACTIVE",
+          ) ||
           m.agendas.some((a) => a.busId === busId)
         )
           throw new Error(
@@ -239,8 +266,71 @@ export function createEditorController({
       return;
     }
     try {
+      if (kind === "programming")
+        assertActiveAgendaBuses(state.models.programming, state.context);
       state.review = { kind, body: globalThis.structuredClone(bodyFor(kind)) };
       show("review", "Revisa el reemplazo antes de confirmar su guardado.");
+    } catch (error) {
+      show("invalid", error.message);
+    }
+  }
+  async function generate() {
+    if (!editable()) return;
+    state.busy = true;
+    show("loading", "Consultando frecuencias y buses activos del grupo…");
+    try {
+      const fresh = await fetchContext();
+      if (!fresh) return;
+      if (
+        fresh.sheet.status !== "DRAFT" ||
+        fresh.programming.revision !== state.context.programming.revision
+      ) {
+        state.conflict = true;
+        show("conflict", "La hoja cambió. Recarga antes de generar.");
+        return;
+      }
+      state.context = fresh;
+      state.models.programming = createDailyProgramming(fresh, newId);
+      state.dirty.programming = true;
+      state.calendar = dailyCalendar(state.models.programming, fresh);
+      state.fleetWarning = "";
+      show(
+        "editing",
+        "Borrador generado. Puedes intercambiar buses por día y guardar antes de confirmar la hoja.",
+      );
+    } catch (error) {
+      if (!accessError(error))
+        show("invalid", error.message || "No se pudo generar el calendario.");
+    } finally {
+      state.busy = false;
+      view.touch(state);
+    }
+  }
+  function swapDaily(rowIndex, day, busId) {
+    if (!editable() || !state.models.programming.rotationCalendar) return;
+    const previous = state.models.programming;
+    try {
+      const rotationCalendar = swapCalendarBus(previous.rotationCalendar, {
+        row: rowIndex,
+        day,
+        unit: busId,
+      });
+      if (rotationCalendar === previous.rotationCalendar) return;
+      const description = describeCalendarSwap(
+        dailyCalendar(previous, state.context),
+        { row: rowIndex, day, unit: busId },
+      );
+      state.models.programming = createDailyProgramming(state.context, newId, {
+        ...previous,
+        rotationCalendar,
+      });
+      state.dirty.programming = true;
+      state.calendar = dailyCalendar(state.models.programming, state.context);
+      show(
+        "editing",
+        description ||
+          "Intercambio aplicado solo a ese día. Al guardar se valida la cobertura del ciclo.",
+      );
     } catch (error) {
       show("invalid", error.message);
     }
@@ -248,6 +338,10 @@ export function createEditorController({
   function cancel() {
     if (state.busy) return;
     state.review = null;
+    state.fleetWarning = "";
+    state.calendar = state.models
+      ? dailyCalendar(state.models.programming, state.context)
+      : null;
     show("editing", "Guardado cancelado. Tus cambios locales siguen aquí.");
   }
   function reload() {
@@ -276,6 +370,7 @@ export function createEditorController({
       state.dirty.tariff = false;
     }
     state.review = null;
+    state.fleetWarning = "";
     state.uncertain = null;
   }
   async function confirm() {
@@ -466,6 +561,8 @@ export function createEditorController({
     activity,
     block,
     review,
+    generate,
+    swapDaily,
     cancel,
     confirm,
     reconcile,

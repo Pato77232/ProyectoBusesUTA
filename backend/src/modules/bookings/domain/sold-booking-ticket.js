@@ -1,3 +1,4 @@
+const { descriptor } = require('./seat-type-descriptor');
 const ErrorType = require('./booking-ticket-error');
 function nonEmpty(value) {
   return typeof value === 'string' && value.trim().length > 0;
@@ -55,8 +56,33 @@ function passengersFor(summary, allocations, scope) {
     );
     seats.set(allocation.seatId, true);
   }
+  const onboard = summary.passengerSchemaVersion === 1;
+  if (summary.passengerSchemaVersion !== undefined && !onboard) throw new ErrorType();
   return Object.freeze(
     Array.from(summary.passengers, (passenger) => {
+      if (onboard) {
+        assert(
+          passenger &&
+            Object.keys(passenger).every((key) =>
+              ['seatId', 'kind', 'seatCategory', 'seatType', 'quote'].includes(key),
+            ) &&
+            passenger.kind === 'ONBOARD' &&
+            nonEmpty(passenger.seatId) &&
+            seats.delete(passenger.seatId) &&
+            ['NORMAL', 'VIP'].includes(passenger.seatCategory) &&
+            Number.isSafeInteger(passenger.quote?.totalPriceCents) &&
+            passenger.quote.totalPriceCents >= 0 &&
+            passenger.quote.discountCents === 0,
+        );
+        return Object.freeze({
+          seatId: passenger.seatId,
+          kind: 'ONBOARD',
+          ...(summary.seatTypesVersion === 1 && {
+            seatType: descriptor(passenger.seatType, passenger.seatCategory),
+          }),
+          totalPriceCents: passenger.quote.totalPriceCents,
+        });
+      }
       assert(
         passenger &&
           nonEmpty(passenger.seatId) &&
@@ -69,6 +95,9 @@ function passengersFor(summary, allocations, scope) {
       );
       return Object.freeze({
         seatId: passenger.seatId,
+        ...(summary.seatTypesVersion === 1 && {
+          seatType: descriptor(passenger.seatType, passenger.seatCategory),
+        }),
         fullName: passenger.fullName,
         identificationNumber: passenger.identificationNumber,
         totalPriceCents: passenger.quote.totalPriceCents,
@@ -88,6 +117,7 @@ function soldBookingTicket(row, target) {
   assert(
     summary &&
       summary.schemaVersion === 2 &&
+      (summary.seatTypesVersion === undefined || summary.seatTypesVersion === 1) &&
       summary.currency === 'USD' &&
       summary.tripId === row.tripId &&
       summary.cooperativeId === row.cooperativeId &&
@@ -159,4 +189,16 @@ function soldBookingTicketForOwner(row, target) {
   if (sale === null) return null;
   return Object.freeze({ ...sale, trip: frozenTrip(row.summary, sale) });
 }
-module.exports = { request, ownerRequest, soldBookingTicket, soldBookingTicketForOwner };
+// CRF-000069: venta con su recorrido para validar el abordaje en la cooperativa del boleto.
+function soldBookingTicketWithTrip(row, target) {
+  const sale = soldBookingTicket(row, target);
+  if (sale === null) return null;
+  return Object.freeze({ ...sale, trip: frozenTrip(row.summary, sale) });
+}
+module.exports = {
+  request,
+  ownerRequest,
+  soldBookingTicket,
+  soldBookingTicketForOwner,
+  soldBookingTicketWithTrip,
+};

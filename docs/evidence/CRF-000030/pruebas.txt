@@ -1,0 +1,20 @@
+CRF-000030 T1a · resultados de pruebas (03/12/2026)
+
+Unitarias propias: tests/unit/auth/driver-role.test.js, 5/5 superadas
+  - crea el chofer con correo normalizado en la cooperativa recibida
+  - un error de hash impide crear el chofer
+  - DRIVER es un rol interno: exige cooperativa
+  - la sesión del chofer autentica con su cooperativa activa
+  - la sesión del chofer se bloquea si su cooperativa está inactiva
+
+Integración propia: tests/integration/auth/driver-role.http.test.js, 11/11 superadas en la suite completa (no figura entre los fallos de integracion.txt)
+  - el administrador crea un chofer en su cooperativa y el chofer inicia sesión
+  - SYSTEM_ADMIN, CUSTOMER, CLERK y DRIVER no pueden crear choferes (4 casos)
+  - el chofer no obtiene permisos de otros roles
+  - sin sesión, sin CSRF o con rol o cooperativa en el cuerpo no se crea el chofer
+  - un correo existente no crea otra cuenta
+  - con la cooperativa inactiva el chofer no inicia sesión y pierde la sesión abierta
+  - la base exige cooperativa para el chofer
+  - la migración no se revierte con choferes y se revierte y reaplica sin ellos
+
+Suite unitaria completa (npm run test:unit): 2584/2584. npm run lint sin errores. format:check solo avisa de migrations/1794440000000-create-places.js, previo en develop.

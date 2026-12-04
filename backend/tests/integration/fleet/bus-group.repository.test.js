@@ -1,4 +1,5 @@
 const { runMigration, testPool } = require('../../helpers/database');
+const { rollbackThrough } = require('../../helpers/migration-target');
 const { assertTestDatabase } = require('../../../scripts/test-database');
 const PgBusGroupRepository = require('../../../src/modules/fleet/infrastructure/pg-bus-group.repository');
 const { createBusGroupData } = require('../../../src/modules/fleet/domain/bus-group');
@@ -108,18 +109,12 @@ test('migración sube, baja y vuelve a subir', async () => {
   }
 
   try {
-    for (const { name } of applied) {
-      runMigration('down');
-      const remaining = (await pool.query('SELECT name FROM pgmigrations')).rows;
-      expect(remaining.map((migration) => migration.name)).not.toContain(name);
-      if (name === routeSheetsMigration) {
-        expect(await tables()).toEqual({ bus_groups: 'bus_groups', route_sheets: null });
-      }
-      if (name === busGroupsMigration) {
-        expect(await tables()).toEqual({ bus_groups: null, route_sheets: null });
-        break;
-      }
+    if (hasRouteSheets) {
+      await rollbackThrough(pool, routeSheetsMigration);
+      expect(await tables()).toEqual({ bus_groups: 'bus_groups', route_sheets: null });
     }
+    await rollbackThrough(pool, busGroupsMigration);
+    expect(await tables()).toEqual({ bus_groups: null, route_sheets: null });
   } finally {
     runMigration();
   }

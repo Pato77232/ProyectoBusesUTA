@@ -27,6 +27,11 @@ function createBooking(dependencies) {
       throw new BookingValidationError();
     const acceptedRevision = input.acceptedSummaryRevision;
     const request = copyPurchaseInput(input, true);
+    if (
+      request.passengers.some((passenger) => passenger.kind === 'ONBOARD') &&
+      dependencies.allowOnboard !== true
+    )
+      throw new BookingValidationError();
     const requestKey = Object.hasOwn(input, 'requestKey')
       ? validateRequestKey(input.requestKey)
       : null;

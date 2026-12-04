@@ -1,6 +1,7 @@
 const express = require('express');
 const { cookieOptions } = require('./cookies');
 const validateCredentials = require('./credentials');
+const { validateNewAccount, validateRegistration } = validateCredentials;
 const authErrors = require('./auth-errors');
 const AuthError = require('../domain/auth-error');
 const { z } = require('zod');
@@ -20,8 +21,10 @@ function createRouter({
   logout,
   register,
   createClerk,
+  createDriver,
   requestPasswordReset,
   confirmPasswordReset,
+  customerProfiles,
 }) {
   const router = express.Router();
   router.use((req, res, next) => {
@@ -40,9 +43,16 @@ function createRouter({
     res.clearCookie('access_token', cookieOptions(req));
     res.status(204).end();
   });
-  router.post('/register', csrf.protect, validateCredentials, async (req, res) => {
-    await register(req.credentials);
+  router.post('/register', csrf.protect, validateRegistration, async (req, res) => {
+    await register({ ...req.credentials, profile: req.profile });
     res.status(201).end();
+  });
+  // CRF-000023: perfil del cliente (datos fundamentales y facturación).
+  router.get('/profile', authenticate, authorize('CUSTOMER'), async (req, res) => {
+    res.json(await customerProfiles.read(req.auth.user));
+  });
+  router.put('/profile', authenticate, authorize('CUSTOMER'), csrf.protect, async (req, res) => {
+    res.json(await customerProfiles.save(req.auth.user, req.body));
   });
   router.post('/password-reset', csrf.protect, async (req, res) => {
     const parsed = resetRequest.safeParse(req.body);
@@ -69,9 +79,24 @@ function createRouter({
     authenticate,
     authorize('COOPERATIVE_ADMIN'),
     csrf.protect,
-    validateCredentials,
+    validateNewAccount,
     async (req, res) => {
       const user = await createClerk({
+        ...req.credentials,
+        cooperativeId: req.auth.user.cooperative_id,
+      });
+      res.status(201).json({ user });
+    },
+  );
+  // CRF-000030 T1a: el administrador crea choferes solo de su cooperativa.
+  router.post(
+    '/drivers',
+    authenticate,
+    authorize('COOPERATIVE_ADMIN'),
+    csrf.protect,
+    validateNewAccount,
+    async (req, res) => {
+      const user = await createDriver({
         ...req.credentials,
         cooperativeId: req.auth.user.cooperative_id,
       });

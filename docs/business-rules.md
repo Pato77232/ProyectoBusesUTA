@@ -1,5 +1,23 @@
 # Reglas de negocio
 
+> Precisión de CRF-000043 (C-05), aprobada por el CCC: en el calendario diario de la hoja un bus
+> cubre como máximo una frecuencia por día. El día es la fecha local de salida, así que una
+> salida nocturna que llega al día siguiente pertenece a la fecha en que sale. Antes de validar,
+> el personal puede intercambiar unidades entre celdas y la regla se vuelve a comprobar. La
+> programación manual anterior conserva su contrato. [Contrato y límites](specs/CRF-000043.md).
+
+> Precisión de CRF-000041, 1 de diciembre de 2026, confirmada por David: el nuevo
+> calendario diario automático toma todas las frecuencias registradas activas y
+> buses activos del grupo. Requiere B >= F + 2 y genera B días y B posiciones,
+> con F comerciales y B - F descansos de día completo. Cada bus ocupa una sola
+> posición por día y cada fila una vez por ciclo. Los descansos no son frecuencias
+> ANT ni generan ventas. El borrador es editable y se confirma como definitiva
+> mediante la publicación vigente. Se reutilizan horarios reales de Frecuencias;
+> no se pide al operador declarar traslados o ubicaciones en este modo básico.
+> Las hojas históricas y la programación manual anterior conservan su contrato.
+> Sustitución por avería: CRF-000049, solo el día elegido y conservando pasajeros.
+> [Contrato y límites](specs/CRF-000041.md).
+
 > Precisión de acreditación y cotización, 4 de noviembre: David confirma que la secretaria revisa fecha de nacimiento/discapacidad antes del total aceptado; se encuadra en el rol actual Oficinista/CLERK. La edad se calcula con la fecha local del punto de embarque elegido. La comprobación presencial posterior del chofer se documenta para fase futura, sin implementar ese rol. David decide dejar pendiente el registro de revisión y preparar únicamente la integración comercial; no hay acreditación simulada de producción. Desglose exacto con fracciones de centavo, redondeo mitad hacia arriba del total final por pasajero y ajuste explícito de presentación. Un resultado cero corresponde a emisión sin pago/comprobante en una tarea posterior: la confirmación actual se bloquea con mensaje explícito, sin alterar el descuento. [Contrato y límites](specs/BOOK-03-L03-T1.md). No se atribuye aprobación individual de Leslie ni implementación del flujo humano.
 
 > Precisión tarifaria confirmada por el solicitante el 1 de noviembre: [ROUTE-SHEETS-05 §10](specs/ROUTE-SHEETS-05.md). Un solo descuento, el mayor acreditado; VIP primero y después descuento. Recargo VIP y descuentos entre 0–100 %, hasta dos decimales, cero explícito; base positiva hasta USD 99 999 999,99. Configuración por administrador, congelación al publicar y renovación mediante copia editable en nuevo borrador. Tarifas explícitas de todas las combinaciones, sin suma automática. Resuelve los pendientes anteriores incompatibles; no acredita implementación de publicación ni adaptación de Bookings.
@@ -12,7 +30,7 @@
 
 Estas reglas reemplazan expresamente los párrafos históricos incompatibles de este documento y las specs. Las propuestas técnicas de acuerdos-primera-entrega.md no son reglas aprobadas por esta referencia.
 
-- **RN-01/03:** SYSTEM_ADMIN crea cooperativa y designa su administrador principal; COOPERATIVE_ADMIN crea oficinistas solo de su cooperativa. Recuperación de contraseña y verificación de correo dentro del alcance solicitado, todavía requieren specs; MFA pendiente. Chofer/Controlador sigue fuera de esta fase. Su verificación física/cobro de diferencia se registra para fase futura.
+- **RN-01/03:** SYSTEM_ADMIN crea cooperativa y designa su administrador principal; COOPERATIVE_ADMIN crea oficinistas solo de su cooperativa. Recuperación de contraseña y verificación de correo dentro del alcance solicitado, todavía requieren specs; MFA pendiente. El rol Chofer se habilita por CRF-000030 ([spec](specs/CRF-000030.md)): COOPERATIVE_ADMIN crea choferes solo de su cooperativa. La verificación física y el cobro de diferencia siguen para fase futura.
 - **RN-12:** cubrir NORMAL, VIP y accesibilidad; las tres plantillas normales actuales no cubren toda la regla. Configuración ordinaria del bus se congela para la hoja establecida; cambios para la siguiente. Inventario accesible y sustitución excepcional requieren contratos adicionales.
 - **RN-20–23:** resolución ANT obligatoria, sin trámite/verificación externa. Recorrido con paradas ordenadas que admiten embarque; mostrar fecha y hora local del punto elegido, incluido cambio de día. Desactivar después del ciclo sin servicios futuros publicados ni pasajeros RESERVED/SOLD afectados. No cambiar origen, destino ni hora de la frecuencia.
 - **RN-30–32:** hoja por grupo operativo; viaje fechado vinculado a asignación, frecuencia y bus. Un bus puede realizar varias frecuencias compatibles. Validar salida/llegada fechadas, preparación explícita no negativa, ubicación inicial y continuidad o traslado registrado, bloqueos y cobertura de cada servicio requerido. Descanso/mantenimiento no equivalen a respaldo disponible. Patrón manual repetible en días según ROUTE-SHEETS-04; no deducir duración/rotación de conteos.
@@ -29,7 +47,7 @@ Fuente: *Project Charter y Modelo de Negocio* (octubre 2026). Cada regla tiene u
 
 ## 1. Alcance
 Plataforma web transaccional y multi-tenant para buscar, comparar y comprar pasajes interprovinciales de varias cooperativas, con boleto electrónico (QR) y gestión interna de flotas, frecuencias y hojas de ruta.
-**Fuera de alcance en esta fase:** el rol Chofer/Controlador (iniciar o finalizar rutas, escanear QR, vender asientos libres en paradas).
+**Fuera de alcance en esta fase:** las funciones del Chofer/Controlador no aprobadas en CRF-000030. Esa CRF autoriza, por tareas, iniciar y finalizar viajes, validar boletos por QR, vender asientos libres a bordo, la hoja de pasajeros y el reporte del viaje ([spec](specs/CRF-000030.md)).
 
 ## 2. Roles
 | Rol | Responsabilidades |
@@ -38,7 +56,7 @@ Plataforma web transaccional y multi-tenant para buscar, comparar y comprar pasa
 | Usuario de Cooperativa (Administrador Operativo) | Configuración institucional (colores, logo). Gestiona buses y grupos. Gestiona frecuencias y hojas de ruta. |
 | Oficinista | Venta física de boletos. Valida comprobantes de pago (aprueba o rechaza). |
 | Cliente (Usuario Final) | Busca viajes, elige asientos, compra. Mantiene historial de viajes y compras. Puede entrar como invitado. |
-| Chofer / Controlador | **No se implementa en esta fase.** |
+| Chofer | Según CRF-000030: opera solo los viajes que tiene asignados (iniciar y finalizar, abordaje por QR, venta a bordo, hoja de pasajeros y reporte). Se implementa por tareas; ver la [spec](specs/CRF-000030.md). |
 
 - **RN-01** Cada usuario tiene exactamente un rol. Los permisos se validan en el backend, no solo en la interfaz.
 - **RN-02 (multi-tenant)** Cada cooperativa es un inquilino aislado. Usuarios de cooperativa y oficinistas solo ven y modifican datos de su cooperativa. La búsqueda pública de viajes es de solo lectura y consolida varias cooperativas.

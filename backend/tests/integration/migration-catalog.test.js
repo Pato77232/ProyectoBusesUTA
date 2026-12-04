@@ -50,10 +50,20 @@ async function worker(url, action, input = {}) {
 const migrate = (url, direction = 'up') => worker(url, 'migrate', { direction });
 // Revierte por nombre hasta dejar `name` como última migración aplicada.
 async function downTo(pool, url, name) {
-  const last = async () =>
-    (await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC LIMIT 1')).rows[0]?.name;
   expect(activeNames).toContain(name);
-  while ((await last()) !== name) await migrate(url, 'down');
+  const { rows } = await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC');
+  const position = rows.findIndex((row) => row.name === name);
+  expect(position).toBeGreaterThanOrEqual(0);
+  if (position > 0) {
+    const report = await worker(url, 'downThrough', { target: rows[position - 1].name });
+    expect(report.ok).toBe(true);
+    expect(report.steps.map(({ migration, ok }) => ({ migration, ok }))).toEqual(
+      rows.slice(0, position).map((row) => ({ migration: row.name, ok: true })),
+    );
+  }
+  expect((await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC')).rows).toEqual(
+    rows.slice(position),
+  );
 }
 const rawRun = (url, names) => worker(url, 'raw', { names });
 async function snapshot(pool) {
@@ -196,7 +206,7 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
     await migrate(url);
     const after = await snapshot(pool);
     for (const [table, rows] of Object.entries(before.data)) {
-      expect(comparableRows(table, after.data[table])).toEqual(
+      expect(comparableRows(table, after.data[table], after.data)).toEqual(
         table === 'pgmigrations' ? expect.arrayContaining(rows) : comparableRows(table, rows),
       );
     }
@@ -209,6 +219,8 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
         .filter((table) => !Object.hasOwn(before.data, table))
         .sort(),
     ).toEqual([
+      'advertising_contracts',
+      'advertising_routes',
       'auth_email_actions',
       'auth_guest_buyers',
       'auth_guest_sessions',
@@ -221,15 +233,39 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'booking_seat_allocations',
       'booking_trip_locks',
       'bookings',
+      'bus_catalog_entries',
+      'bus_seat_type_assignments',
+      'cooperative_logos',
+      'cooperative_previous_logos',
+      'customer_profiles',
+      'place_cantons',
+      'place_provinces',
       'route_sheet_bus_replacements',
       'route_sheet_renewals',
       'route_sheet_trip_bus_replacements',
+      'route_sheet_trip_drivers',
+      'route_sheet_trip_operations',
+      'route_sheet_versions',
+      'seat_layout_versions',
+      'seat_layouts',
+      'seat_types',
       'tickets',
+    ]);
+    expect(after.data.frequencies.map(({ row }) => JSON.parse(row))).toEqual([
+      expect.objectContaining({
+        origin: 'Ambato',
+        destination: 'Quito',
+        origin_canton_code: '1801',
+        destination_canton_code: '1701',
+        bus_group_id: expect.any(String),
+      }),
     ]);
     expect(after.data.bookings).toEqual([]);
     expect(after.data.route_sheet_bus_replacements).toEqual([]);
+    expect(after.data.customer_profiles).toEqual([]);
     expect(after.data.route_sheet_renewals).toEqual([]);
     expect(after.data.route_sheet_trip_bus_replacements).toEqual([]);
+    expect(after.data.route_sheet_versions).toEqual([]);
     expect(after.data.tickets).toEqual([]);
   });
 });
@@ -361,7 +397,7 @@ test('también actualiza la base anterior de 17 migraciones conservando sus fila
     await expect(migrate(url)).resolves.toHaveLength(activeNames.length - 17);
     const after = await snapshot(pool);
     for (const [table, rows] of Object.entries(before.data)) {
-      expect(comparableRows(table, after.data[table])).toEqual(
+      expect(comparableRows(table, after.data[table], after.data)).toEqual(
         table === 'pgmigrations' ? expect.arrayContaining(rows) : comparableRows(table, rows),
       );
     }
@@ -444,7 +480,7 @@ test('actualiza develop con Reservas existentes sin perder plazos ni ocupaciones
         });
         expect(updatedRows).toEqual(oldRows);
       } else {
-        expect(comparableRows(table, after.data[table])).toEqual(
+        expect(comparableRows(table, after.data[table], after.data)).toEqual(
           table === 'pgmigrations' ? expect.arrayContaining(rows) : comparableRows(table, rows),
         );
       }
@@ -471,7 +507,59 @@ async function expectBookingIdType(pool, expected) {
   expect(rows).toHaveLength(2);
   expect(rows.every((row) => row.data_type === expected)).toBe(true);
 }
-function comparableRows(table, rows) {
+function comparableRows(table, rows, data) {
+  if (table === 'frequency_stops')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      if ('canton_code' in value && value.place === 'Latacunga')
+        expect(value.canton_code).toBe('0501');
+      delete value.canton_code;
+      return { row: JSON.stringify(value) };
+    });
+  // CRF-000041: el horario nuevo queda pendiente explícitamente en datos históricos.
+  if (table === 'frequencies')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      if ('schedule' in value) expect(value.schedule).toBeNull();
+      delete value.schedule;
+      delete value.origin_canton_code;
+      delete value.destination_canton_code;
+      if ('bus_group_id' in value) {
+        const groups = data.bus_groups
+          .map(({ row }) => JSON.parse(row))
+          .filter((group) => group.cooperative_id === value.cooperative_id);
+        expect(groups).toHaveLength(1);
+        expect(value.bus_group_id).toBe(groups[0].id);
+        delete value.bus_group_id;
+      }
+      return { row: JSON.stringify(value) };
+    });
+  // FLEET-11: los buses existentes se actualizan como activos; la columna nueva no altera la fila.
+  if (table === 'buses')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      if ('status' in value) expect(value.status).toBe('ACTIVE');
+      delete value.status;
+      // CRF-000053: la migración no inventa marca/modelo para buses existentes.
+      if ('chassis_option_id' in value) expect(value.chassis_option_id).toBeNull();
+      if ('chassis_option' in value) expect(value.chassis_option).toBeNull();
+      delete value.chassis_option_id;
+      delete value.chassis_option;
+      return { row: JSON.stringify(value) };
+    });
+  // CRF-000059: las cooperativas históricas reciben ACTIVE al instalar la columna nueva.
+  // CRF-000060: el perfil visual queda vacío en las cooperativas existentes.
+  if (table === 'cooperatives')
+    return rows.map(({ row }) => {
+      const value = JSON.parse(row);
+      if ('status' in value) expect(value.status).toBe('ACTIVE');
+      delete value.status;
+      for (const column of ['description', 'primary_color', 'secondary_color']) {
+        if (column in value) expect(value[column]).toBeNull();
+        delete value[column];
+      }
+      return { row: JSON.stringify(value) };
+    });
   if (table !== 'payment_proofs') return rows;
   return rows.map(({ row }) => {
     const value = JSON.parse(row);
@@ -483,6 +571,7 @@ function comparableRows(table, rows) {
     return { row: JSON.stringify(value) };
   });
 }
+// CRF-000030: los CHECK de users admiten DRIVER como rol de cooperativa, después de CLERK.
 function comparableDefinitions(entries) {
   return entries
     .filter(
@@ -493,6 +582,14 @@ function comparableDefinitions(entries) {
             entry.detail.startsWith('rejected_')) ||
           (entry.kind === 'constraint' && ['bookings', 'payment_proofs'].includes(entry.object))
         ),
+    )
+    .map((entry) =>
+      entry.kind === 'constraint' && entry.object === 'users' && entry.detail.includes("'CLERK'")
+        ? {
+            ...entry,
+            detail: entry.detail.replace("'CLERK'::text", "'CLERK'::text, 'DRIVER'::text"),
+          }
+        : entry,
     )
     .map((entry) =>
       entry.kind === 'constraint' &&
@@ -520,7 +617,7 @@ test('actualiza las 20 migraciones de develop con comprobante/outbox y revierte 
     await expectBookingIdType(pool, 'text');
     const after = await snapshot(pool);
     for (const [table, rows] of Object.entries(before.data)) {
-      expect(comparableRows(table, after.data[table])).toEqual(
+      expect(comparableRows(table, after.data[table], after.data)).toEqual(
         table === 'pgmigrations' ? expect.arrayContaining(rows) : comparableRows(table, rows),
       );
     }
@@ -603,7 +700,7 @@ test('actualiza las 21 migraciones actuales de develop y conserva identidades op
     const after = await snapshot(pool);
     expect(after.data.pgmigrations).toHaveLength(activeNames.length);
     for (const [table, rows] of Object.entries(before.data)) {
-      expect(comparableRows(table, after.data[table])).toEqual(
+      expect(comparableRows(table, after.data[table], after.data)).toEqual(
         table === 'pgmigrations' ? expect.arrayContaining(rows) : comparableRows(table, rows),
       );
     }
@@ -618,5 +715,59 @@ test('actualiza las 21 migraciones actuales de develop y conserva identidades op
     await expectBookingIdType(pool, 'text');
     await expect(migrate(url)).resolves.toHaveLength(activeNames.length - 21);
     await expect(pool.query('DELETE FROM bus_seats')).rejects.toMatchObject({ code: '23001' });
+  });
+});
+
+test('down de estado de cooperativa rechaza INACTIVE y conserva datos y esquema', async () => {
+  await database(async ({ pool, url }) => {
+    await migrate(url);
+    // CRF-000060 se aplica después: se revierte primero para que el estado sea la última migración.
+    await downTo(pool, url, '1794450000000-cooperative-status');
+    const cooperativeId = randomUUID();
+    await pool.query(
+      "INSERT INTO cooperatives(id,name,ruc,status) VALUES($1,'Cooperativa inactiva','1791000013001','INACTIVE')",
+      [cooperativeId],
+    );
+    const before = await snapshot(pool);
+
+    await expect(migrate(url, 'down')).rejects.toThrow();
+    expect(await snapshot(pool)).toEqual(before);
+    expect(
+      (await pool.query('SELECT id,status FROM cooperatives WHERE id=$1', [cooperativeId])).rows,
+    ).toEqual([{ id: cooperativeId, status: 'INACTIVE' }]);
+
+    await pool.query("UPDATE cooperatives SET status='ACTIVE' WHERE id=$1", [cooperativeId]);
+    await migrate(url, 'down');
+    expect(
+      (
+        await pool.query(
+          "SELECT 1 FROM information_schema.columns WHERE table_name='cooperatives' AND column_name='status'",
+        )
+      ).rows,
+    ).toEqual([]);
+    expect(
+      (await pool.query('SELECT id,name FROM cooperatives WHERE id=$1', [cooperativeId])).rows,
+    ).toEqual([{ id: cooperativeId, name: 'Cooperativa inactiva' }]);
+  });
+});
+
+test('CRF-000065 actualiza el prefijo de develop con C-05 sin reordenar su historial', async () => {
+  await database(async ({ pool, url }) => {
+    // CRF-000030 registra después sus dos migraciones del chofer, que también se aplican aquí.
+    const developNames = activeNames.slice(0, -5);
+    expect(developNames.at(-1)).toBe('1794580000000-route-rotation-bus-day');
+    await rawRun(url, developNames);
+    const before = (await pool.query('SELECT id,name FROM pgmigrations ORDER BY id')).rows;
+    await migrate(url);
+    const after = (await pool.query('SELECT id,name FROM pgmigrations ORDER BY id')).rows;
+    expect(after.slice(0, before.length)).toEqual(before);
+    expect(after.map((row) => row.name)).toEqual(activeNames);
+    expect(after.slice(before.length).map((row) => row.name)).toEqual([
+      '1794590000000-advertising-contracts',
+      '1794600000000-advertising-agreement-reference',
+      '1794610000000-advertising-planned-routes',
+      '1794620000000-driver-role',
+      '1794630000000-trip-driver-operations',
+    ]);
   });
 });

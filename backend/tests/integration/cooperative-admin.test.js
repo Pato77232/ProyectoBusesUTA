@@ -5,10 +5,12 @@ const {createAuthModule}=require('../../src/modules/auth');
 const {createTenantsModule}=require('../../src/modules/tenants');
 const {createHasher}=require('../../src/modules/auth/infrastructure/password-hasher');
 const {runMigration,testPool}=require('../helpers/database');
+const {rollbackThrough}=require('../helpers/migration-target');
 const {assertTestDatabase}=require('../../scripts/test-database');
 const PASSWORD='contraseña ficticia cooperativas';
 const env={JWT_SECRET:'test-only-cooperatives-secret-not-for-production-12345'};
-const payload={name:'Cooperativa de prueba',ruc:'0012345678901'};
+// VALID-01 (CRF-000011): RUC con dígito verificador válido; las altas por la API ya lo exigen.
+const payload={name:'Cooperativa de prueba',ruc:'1791000013001'};
 let pool,hash,server,url,baselineCooperatives,targetId;
 class Browser {
  constructor(){this.cookies=new Map();this.csrf='';}
@@ -52,7 +54,7 @@ async function revertThroughUniqueAdminIndex(){
  const {rows}=await pool.query('SELECT name FROM pgmigrations ORDER BY id DESC');
  const target='1792280002000-unique-cooperative-admin';
  expect(rows.map(row=>row.name)).toContain(target);
- for(const row of rows){runMigration('down');if(row.name===target)break;}
+ await rollbackThrough(pool,target);
 }
 test('crea administrador, conserva sesión del operador y permite login con contexto correcto',async()=>{
  const browser=new Browser();await browser.signIn();
@@ -119,4 +121,15 @@ test('índice reversible conserva filas y rechaza duplicados previos sin borrarl
  }
  expect(await users()).toEqual(before);
  await expect(pool.query("INSERT INTO users(email,password_hash,role,cooperative_id) VALUES($1,$2,'COOPERATIVE_ADMIN',$3)",['duplicado@example.ec',hash,baselineCooperatives[0].id])).rejects.toMatchObject({code:'23505',constraint:'users_cooperative_admin_unique'});
+});
+// VALID-01 (CRF-000011): el alta de administrador indica el campo inválido.
+test.each([
+ ['email',{...adminBody,email:'nuevo'},'Introduce un correo electrónico válido.'],
+ ['password',{...adminBody,password:'corta'},'La contraseña debe tener entre 15 y 128 caracteres.'],
+])('rechaza un %s inválido indicando el campo',async(field,body,message)=>{
+ const browser=new Browser();await browser.signIn();
+ const res=await create(browser,body);
+ expect(res.status).toBe(400);
+ expect((await res.json()).error).toEqual({code:'VALIDATION_ERROR',message,field});
+ expect((await pool.query('SELECT id FROM users WHERE email=$1',[adminBody.email])).rows).toHaveLength(0);
 });

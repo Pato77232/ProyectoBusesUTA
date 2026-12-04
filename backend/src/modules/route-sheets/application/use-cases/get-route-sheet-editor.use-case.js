@@ -1,5 +1,6 @@
 const { uuid } = require('../../domain/value-objects/programming-request');
 const { ProgrammingSourceError } = require('../../domain/errors/programming-persistence-errors');
+const { isActiveBus } = require('../../domain/services/bus-availability');
 function sourceId(value) {
   try {
     return uuid(value);
@@ -29,7 +30,10 @@ function getRouteSheetEditor({
     )
       throw new ProgrammingSourceError();
     const buses = await busQueryPort.findByBusGroupId(sheet.busGroupId, context.cooperativeId);
-    const active = await frequencyQueryPort.findActiveByCooperativeId(context.cooperativeId);
+    const active = await frequencyQueryPort.findActiveByBusGroupId(
+      sheet.busGroupId,
+      context.cooperativeId,
+    );
     if (
       !Array.isArray(buses) ||
       !Array.isArray(active) ||
@@ -43,7 +47,12 @@ function getRouteSheetEditor({
           !Number.isSafeInteger(bus.unitNumber) ||
           bus.unitNumber < 1,
       ) ||
-      active.some((frequency) => !frequency || frequency.cooperativeId !== context.cooperativeId)
+      active.some(
+        (frequency) =>
+          !frequency ||
+          frequency.cooperativeId !== context.cooperativeId ||
+          frequency.busGroupId !== sheet.busGroupId,
+      )
     )
       throw new ProgrammingSourceError();
     buses.forEach((bus) => sourceId(bus.id));
@@ -69,6 +78,7 @@ function getRouteSheetEditor({
         !detail ||
         detail.id !== id ||
         detail.cooperativeId !== context.cooperativeId ||
+        detail.busGroupId !== sheet.busGroupId ||
         !Array.isArray(detail.stops) ||
         !['ACTIVE', 'INACTIVE'].includes(detail.status) ||
         !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(detail.departureTime) ||
@@ -82,12 +92,14 @@ function getRouteSheetEditor({
     return {
       ...snapshot,
       sheet: { ...sheet, busGroupName: group.name },
-      buses: buses.map(({ id, plate, unitNumber, cooperativeId, busGroupId }) => ({
-        id,
-        plate,
-        unitNumber,
-        cooperativeId,
-        busGroupId,
+      // FLEET-11: los inactivos se informan para mostrar agendas ya guardadas, no para elegirlos.
+      buses: buses.map((bus) => ({
+        id: bus.id,
+        plate: bus.plate,
+        unitNumber: bus.unitNumber,
+        cooperativeId: bus.cooperativeId,
+        busGroupId: bus.busGroupId,
+        status: isActiveBus(bus) ? 'ACTIVE' : 'INACTIVE',
       })),
       frequencies,
     };

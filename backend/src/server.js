@@ -4,12 +4,14 @@ const { createPool } = require('./shared/database');
 const { createAuthModule } = require('./modules/auth');
 const { createTenantsModule, createPublicCooperativeQueries } = require('./modules/tenants');
 const { createSearchModule } = require('./modules/search');
+const { createAdvertisingModule } = require('./modules/advertising');
 const { createFleetModule } = require('./modules/fleet');
 const { createFrequenciesModule } = require('./modules/frequencies');
 const {
   createRouteSheetsModule,
   createFrequencyCommitmentQueries,
   createPublicTripSearch,
+  createAdvertisingTripQueries,
 } = require('./modules/route-sheets');
 const {
   createPaymentsModule,
@@ -59,13 +61,20 @@ async function start(env = process.env) {
   try {
     await pool.query('SELECT 1');
     const auth = await createAuthModule({ pool, env });
-    const tenants = createTenantsModule({ pool, auth });
     const fleet = createFleetModule({ pool, auth, env });
+    const tenants = createTenantsModule({
+      pool,
+      auth,
+      ...(fleet.cooperativeSeatTypeInitializer && {
+        initializeSeatTypes: fleet.cooperativeSeatTypeInitializer.initialize,
+      }),
+    });
     const occupancyQueries = createBookingOccupancyQueries({ pool });
     const frequencies = createFrequenciesModule({
       pool,
       auth,
       commitmentQueries: createFrequencyCommitmentQueries({ occupancyQueries }),
+      busGroupQueries: fleet.busGroupQueries,
     });
     const routeSheets = createRouteSheetsModule({
       pool,
@@ -83,10 +92,24 @@ async function start(env = process.env) {
       auth,
       env,
       availabilityQueries: routeSheets.tripQueries,
+      driverTrips: routeSheets.driverTripQueries,
+    });
+    const advertising = createAdvertisingModule({
+      pool,
+      auth,
+      plannedTrips: createAdvertisingTripQueries({ pool, tripQueries: routeSheets.tripQueries }),
     });
     const search = createSearchModule({
-      tripSearch: createPublicTripSearch({ pool, tripQueries: routeSheets.tripQueries }),
+      sponsoredTripIds: advertising.sponsoredTripIds,
+      tripSearch: createPublicTripSearch({
+        pool,
+        tripQueries: routeSheets.tripQueries,
+        sponsoredTripIds: advertising.sponsoredTripIds,
+      }),
       cooperativeQueries: createPublicCooperativeQueries({ pool }),
+      countAvailableSeats: bookings.countAvailableSeats,
+      busPhotos: fleet.busPhotoQueries,
+      busDetails: fleet.publicBusQueries,
     });
     const paymentReceipt = createPaymentReceiptModule({
       pool,
@@ -110,6 +133,8 @@ async function start(env = process.env) {
       pool,
       auth,
       soldBookings: createBookingTicketQueries({ pool }),
+      driverTrips: routeSheets.driverTripQueries,
+      seatMapQueries: bookings.seatMapQueries,
     });
     const app = createApp({
       auth,
@@ -121,6 +146,7 @@ async function start(env = process.env) {
       payments,
       bookings,
       search,
+      advertising,
       tickets,
       pool,
       trustProxy: env.TRUST_PROXY === 'loopback',

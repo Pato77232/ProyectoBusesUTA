@@ -119,7 +119,7 @@ function restore(snapshot, requestedId) {
   requireSource(
     Date.parse(trip.departureAt) >= Date.parse(cycle.startAt) &&
       calculateReadyAt(Date.parse(trip.arrivalAt), assignment.preparationMinutes) <=
-        Date.parse(cycle.endExclusive),
+        Date.parse(cycle.endExclusive) + (programming.rotationCalendar ? 86_400_000 : 0),
   );
   requireSource(
     series.id === cycle.seriesId &&
@@ -203,6 +203,7 @@ function restore(snapshot, requestedId) {
     points,
     seatIds: Object.freeze(offered.seats.map((s) => s.seatId)),
     seats: offered.seats,
+    ...(offered.seatTypesVersion === 1 && { seatTypesVersion: 1 }),
     tariff,
     prices: frequencyTariff.prices,
   };

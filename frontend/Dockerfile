@@ -16,6 +16,7 @@ COPY pages/registro.html /usr/share/nginx/html/pages/registro.html
 COPY pages/cooperativas.html /usr/share/nginx/html/pages/cooperativas.html
 COPY pages/administrador-cooperativa.html /usr/share/nginx/html/pages/administrador-cooperativa.html
 COPY pages/oficinistas.html /usr/share/nginx/html/pages/oficinistas.html
+COPY pages/choferes.html /usr/share/nginx/html/pages/choferes.html
 COPY pages/operaciones-cooperativa.html /usr/share/nginx/html/pages/operaciones-cooperativa.html
 COPY pages/crear-frecuencia.html /usr/share/nginx/html/pages/crear-frecuencia.html
 COPY pages/frecuencias.html /usr/share/nginx/html/pages/frecuencias.html
@@ -32,6 +33,8 @@ COPY src/styles/app.css /usr/share/nginx/html/src/styles/app.css
 COPY src/styles/login.css /usr/share/nginx/html/src/styles/login.css
 COPY src/styles/admin.css /usr/share/nginx/html/src/styles/admin.css
 COPY src/api /usr/share/nginx/html/src/api
+# VALID-01: reglas y mensajes de campo compartidos por los formularios.
+COPY src/forms /usr/share/nginx/html/src/forms
 COPY assets /usr/share/nginx/html/assets
 
 USER nginx
@@ -46,6 +49,12 @@ COPY src/api/json-transport.js src/api/api-error.js /usr/share/nginx/html/src/ap
 # ROUTE-SHEETS-WEB-01: consulta de hojas y creación explícita de borradores.
 COPY pages/hojas-ruta.html /usr/share/nginx/html/pages/hojas-ruta.html
 COPY pages/programar-hoja.html /usr/share/nginx/html/pages/programar-hoja.html
+COPY pages/choferes-hoja.html /usr/share/nginx/html/pages/choferes-hoja.html
+COPY pages/viajes-chofer.html /usr/share/nginx/html/pages/viajes-chofer.html
+COPY pages/hoja-pasajeros-chofer.html /usr/share/nginx/html/pages/hoja-pasajeros-chofer.html
+COPY pages/venta-a-bordo.html /usr/share/nginx/html/pages/venta-a-bordo.html
+COPY pages/reporte-viaje-chofer.html /usr/share/nginx/html/pages/reporte-viaje-chofer.html
+COPY src/driver /usr/share/nginx/html/src/driver
 COPY src/styles/route-sheet-editor.css /usr/share/nginx/html/src/styles/route-sheet-editor.css
 COPY src/route-sheets /usr/share/nginx/html/src/route-sheets
 COPY src/styles/route-sheets.css /usr/share/nginx/html/src/styles/route-sheets.css
@@ -56,8 +65,12 @@ COPY src/tickets /usr/share/nginx/html/src/tickets
 COPY src/counter /usr/share/nginx/html/src/counter
 COPY src/styles/counter.css /usr/share/nginx/html/src/styles/counter.css
 COPY pages/boleteria.html /usr/share/nginx/html/pages/boleteria.html
+# CRF-000069: pantalla de abordaje; CRF-000030 T4 la usa también el chofer.
+COPY pages/validar-abordaje.html /usr/share/nginx/html/pages/validar-abordaje.html
+COPY src/styles/boarding.css /usr/share/nginx/html/src/styles/boarding.css
 COPY src/styles/tickets.css /usr/share/nginx/html/src/styles/tickets.css
 
+COPY pages/tipos-asiento.html /usr/share/nginx/html/pages/tipos-asiento.html
 # FRONT-02: páginas existentes que la imagen no servía.
 COPY pages/acreditaciones.html /usr/share/nginx/html/pages/acreditaciones.html
 COPY src/styles/benefits.css /usr/share/nginx/html/src/styles/benefits.css
@@ -65,3 +78,22 @@ COPY pages/historial-reservas.html /usr/share/nginx/html/pages/historial-reserva
 COPY pages/buses.html /usr/share/nginx/html/pages/buses.html
 COPY pages/grupos-buses.html /usr/share/nginx/html/pages/grupos-buses.html
 COPY pages/mi-cuenta.html /usr/share/nginx/html/pages/mi-cuenta.html
+# CRF-000023: datos del cliente (perfil y facturación).
+COPY pages/mi-perfil.html /usr/share/nginx/html/pages/mi-perfil.html
+
+# CRF-000051: editor y estilos de plantillas privadas.
+COPY pages/plantillas-asientos.html /usr/share/nginx/html/pages/plantillas-asientos.html
+COPY src/styles/seat-layouts.css /usr/share/nginx/html/src/styles/seat-layouts.css
+
+COPY pages/horarios-frecuencias.html /usr/share/nginx/html/pages/horarios-frecuencias.html
+# CRF-000053: administración de catálogos compartidos de buses.
+COPY pages/catalogos-buses.html /usr/share/nginx/html/pages/catalogos-buses.html
+COPY pages/catalogo-geografico.html /usr/share/nginx/html/pages/catalogo-geografico.html
+COPY pages/publicidad-rutas.html /usr/share/nginx/html/pages/publicidad-rutas.html
+
+# CRF-000025: menú por rol compartido y perfil de cooperativa enlazado desde su panel.
+COPY src/shell /usr/share/nginx/html/src/shell
+COPY pages/perfil-cooperativa.html /usr/share/nginx/html/pages/perfil-cooperativa.html
+# CRF-000025 (revisión del CCC): estilos que las páginas ya solicitaban y la imagen no publicaba.
+COPY src/styles/cooperative-branding.css /usr/share/nginx/html/src/styles/cooperative-branding.css
+COPY src/styles/place-combobox.css /usr/share/nginx/html/src/styles/place-combobox.css

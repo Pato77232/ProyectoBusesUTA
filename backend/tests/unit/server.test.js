@@ -2,6 +2,9 @@ jest.mock('../../src/app', () => jest.fn());
 jest.mock('../../src/shared/logger', () => ({ info: jest.fn(), error: jest.fn() }));
 jest.mock('../../src/shared/database', () => ({ createPool: jest.fn() }));
 jest.mock('../../src/modules/auth', () => ({ createAuthModule: jest.fn() }));
+jest.mock('../../src/modules/advertising', () => ({
+  createAdvertisingModule: jest.fn(() => ({ router: {}, sponsoredTripIds: jest.fn() })),
+}));
 jest.mock('../../src/modules/tenants', () => ({
   createTenantsModule: jest.fn(),
   createPublicCooperativeQueries: jest.fn(),
@@ -12,6 +15,7 @@ jest.mock('../../src/modules/route-sheets', () => ({
   createRouteSheetsModule: jest.fn(),
   createFrequencyCommitmentQueries: jest.fn(),
   createPublicTripSearch: jest.fn(),
+  createAdvertisingTripQueries: jest.fn(),
 }));
 jest.mock('../../src/modules/payments', () => ({
   createPaymentsModule: jest.fn(),
@@ -68,6 +72,7 @@ describe('server startup', () => {
     bookings = {
       router: {},
       paymentQueries: {},
+      countAvailableSeats: jest.fn(),
       saleConfirmer: {},
       maintenance: {
         startExpirationWorker: jest.fn(() => ({ stop: jest.fn().mockResolvedValue() })),
@@ -112,6 +117,7 @@ describe('server startup', () => {
       pool,
       auth,
       commitmentQueries: createFrequencyCommitmentQueries.mock.results[0].value,
+      busGroupQueries: fleet.busGroupQueries,
     });
     expect(createRouteSheetsModule).toHaveBeenCalledWith({
       pool,

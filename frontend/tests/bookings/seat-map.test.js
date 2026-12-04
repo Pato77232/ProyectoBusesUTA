@@ -101,3 +101,30 @@ for (const [name, value, seats] of [
     });
   });
 }
+
+test("el mapa por pisos conserva nombre y color personalizados recibidos de disponibilidad", () => {
+  const custom = {
+    id: "type-executive",
+    name: "Ejecutivo",
+    color: "#12ABEF",
+    pricingCategory: "VIP",
+  };
+  const states = availability().map((seat) =>
+    seat.seatId === "c" ? { ...seat, category: "VIP", seatType: custom } : seat,
+  );
+  const combined = combineSeatMap(map(), states);
+  const chosen = combined.find((seat) => seat.seatId === "c");
+  assert.deepEqual(chosen.seatType, custom);
+  assert.equal(chosen.status, "RESERVED");
+  assert.equal(groupByDeck(combined)[1].seats[0].seatType.name, "Ejecutivo");
+});
+test("rechaza un mapa cuyo tratamiento difiere del tipo congelado de disponibilidad", () => {
+  const states = availability().map((seat) =>
+    seat.seatId === "c"
+      ? { ...seat, seatType: { pricingCategory: "NORMAL" } }
+      : seat,
+  );
+  assert.throws(() => combineSeatMap(map(), states), {
+    code: "RESPONSE_INVALID",
+  });
+});

@@ -1,3 +1,6 @@
+const { resolveBusCatalogs } = require('./pg-bus-catalog.repository');
+const { hasSeatTypes, resolveSeatTypes, descriptorSql } = require('./resolve-seat-types');
+const { SeatTypeError } = require('../domain/seat-type');
 const { randomUUID } = require('node:crypto');
 const BusRepository = require('../domain/bus.repository');
 const {
@@ -18,7 +21,8 @@ const BUS_UNIQUE_CONSTRAINTS = [
   'buses_cooperative_unit_unique',
 ];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const BUS_SUMMARY_COLUMNS = 'id, cooperative_id, bus_group_id, plate, unit_number, capacity';
+const BUS_SUMMARY_COLUMNS =
+  'id, cooperative_id, bus_group_id, plate, unit_number, capacity, status';
 
 const isUuid = (value) => typeof value === 'string' && UUID_PATTERN.test(value);
 
@@ -68,6 +72,16 @@ async function insertSeats(client, request, newId) {
       deck integer, row_index integer, column_index integer, category text, offered boolean)`,
     [id, cooperativeId, JSON.stringify(seats)],
   );
+  const assignments = seats
+    .map((seat, index) => ({ seat, type: configuration.seats[index].seatType }))
+    .filter((entry) => entry.type);
+  for (const { seat, type } of assignments) {
+    await client.query(
+      `INSERT INTO bus_seat_type_assignments(seat_id,cooperative_id,seat_type_id,name,color,pricing_category)
+      VALUES($1,$2,$3,$4,$5,$6)`,
+      [seat.id, cooperativeId, type.id, type.name, type.color, type.pricingCategory],
+    );
+  }
 }
 
 async function insertPhotos(client, request) {
@@ -101,6 +115,7 @@ function presentBus(row, photos) {
     plate: formatBusPlate(row.plate),
     vin: row.vin,
     unitNumber: Number(row.unit_number),
+    ...(row.chassis_option !== undefined && { chassisOption: row.chassis_option }),
     bodyworkBrand: row.bodywork_brand,
     color: row.color,
     busGroupId: row.bus_group_id,
@@ -123,6 +138,7 @@ function presentBusSeat(row) {
     column: row.column_index,
     category: row.category,
     offered: row.offered,
+    ...(row.seat_type !== undefined && { seatType: row.seat_type }),
   };
 }
 
@@ -134,6 +150,7 @@ function presentBusSummary(row) {
     plate: formatBusPlate(row.plate),
     unitNumber: Number(row.unit_number),
     capacity: row.capacity,
+    status: row.status,
   };
 }
 
@@ -146,6 +163,7 @@ function presentAdminBusSummary(row) {
     busGroupName: row.bus_group_name,
     capacity: row.capacity,
     photoCount: row.photo_count,
+    status: row.status,
   };
 }
 
@@ -155,6 +173,7 @@ function presentAdminBusDetails(row, seats, photos) {
     plate: formatBusPlate(row.plate),
     vin: row.vin,
     unitNumber: Number(row.unit_number),
+    ...(row.chassis_option !== undefined && { chassisOption: row.chassis_option }),
     bodyworkBrand: row.bodywork_brand,
     color: row.color,
     busGroup: { id: row.bus_group_id, name: row.bus_group_name },
@@ -164,6 +183,7 @@ function presentAdminBusDetails(row, seats, photos) {
       snapshot: row.seat_layout_snapshot,
     },
     capacity: row.capacity,
+    status: row.status,
     seats: seats.map(presentBusSeat),
     photos: photos.map((photo) => ({
       id: photo.id,
@@ -202,7 +222,26 @@ class PgBusRepository extends BusRepository {
         [data.busGroupId, request.cooperativeId],
       );
       assertBusGroupOwnership(group.rows[0], request.cooperativeId, data.busGroupId);
+      if (await hasSeatTypes(client)) {
+        const types = await resolveSeatTypes(
+          client,
+          request.cooperativeId,
+          data,
+          request.configuration.seats,
+        );
+        request.configuration = createBusSeatConfiguration(data, input.configuration.layout, types);
+      } else if (data.seatTypeAssignments !== undefined)
+        throw new SeatTypeError('SEAT_TYPE_NOT_FOUND');
+      if (data.chassisOptionId) {
+        request.data = await resolveBusCatalogs(client, data);
+      }
       const row = await insertBus(client, request);
+      if (data.chassisOptionId)
+        await client.query(
+          'UPDATE buses SET chassis_option_id=$2,chassis_option=$3 WHERE id=$1 AND cooperative_id=$4',
+          [request.id, data.chassisOptionId, request.data.chassisOption, request.cooperativeId],
+        );
+      if (data.chassisOptionId) row.chassis_option = request.data.chassisOption;
       await insertSeats(client, request, this.newId);
       const response = presentBus(row, await insertPhotos(client, request));
       await beforeCommit();
@@ -257,12 +296,12 @@ class PgBusRepository extends BusRepository {
     if (!isUuid(cooperativeId)) return [];
     const { rows } = await this.pool.query(
       `SELECT b.id, b.bus_group_id, g.name AS bus_group_name, b.plate, b.unit_number,
-        b.capacity, COUNT(p.id)::int AS photo_count
+        b.capacity, b.status, COUNT(p.id)::int AS photo_count
        FROM buses b
        JOIN bus_groups g ON g.id = b.bus_group_id AND g.cooperative_id = b.cooperative_id
        LEFT JOIN bus_photos p ON p.bus_id = b.id AND p.cooperative_id = b.cooperative_id
        WHERE b.cooperative_id = $1
-       GROUP BY b.id, b.bus_group_id, g.name, b.plate, b.unit_number, b.capacity
+       GROUP BY b.id, b.bus_group_id, g.name, b.plate, b.unit_number, b.capacity, b.status
        ORDER BY b.unit_number, b.id`,
       [cooperativeId],
     );
@@ -273,8 +312,8 @@ class PgBusRepository extends BusRepository {
     if (!isUuid(id) || !isUuid(cooperativeId)) return null;
     const { rows } = await this.pool.query(
       `SELECT b.id, b.cooperative_id, b.bus_group_id, g.name AS bus_group_name, b.plate,
-        b.vin, b.unit_number, b.bodywork_brand, b.color, b.seat_layout_id,
-        b.seat_layout_version, b.seat_layout_snapshot, b.capacity
+        b.vin, b.unit_number, b.bodywork_brand, b.color, b.chassis_option, b.seat_layout_id,
+        b.seat_layout_version, b.seat_layout_snapshot, b.capacity, b.status
        FROM buses b
        JOIN bus_groups g ON g.id = b.bus_group_id AND g.cooperative_id = b.cooperative_id
        WHERE b.id = $1 AND b.cooperative_id = $2`,
@@ -282,9 +321,10 @@ class PgBusRepository extends BusRepository {
     );
     const bus = rows[0];
     if (!bus) return null;
+    const typeColumn = (await hasSeatTypes(this.pool)) ? ', ' + descriptorSql('bus_seats') : '';
     const [seatResult, photoResult] = await Promise.all([
       this.pool.query(
-        `SELECT id AS seat_id, layout_seat_key, label, deck, row_index, column_index, category, offered
+        `SELECT id AS seat_id, layout_seat_key, label, deck, row_index, column_index, category, offered ${typeColumn}
          FROM bus_seats WHERE bus_id = $1 AND cooperative_id = $2
          ORDER BY deck DESC, label, id`,
         [id, cooperativeId],
@@ -312,6 +352,69 @@ class PgBusRepository extends BusRepository {
       : null;
   }
 
+  // CRF-000062: buses (de su cooperativa) que tienen al menos una foto.
+  async listBusIdsWithPhotos(buses) {
+    const pairs = buses.filter(
+      ({ busId, cooperativeId }) => isUuid(busId) && isUuid(cooperativeId),
+    );
+    if (!pairs.length) return [];
+    const { rows } = await this.pool.query(
+      `SELECT DISTINCT p.bus_id
+       FROM bus_photos p
+       JOIN unnest($1::uuid[], $2::uuid[]) AS wanted(bus_id, cooperative_id)
+         ON wanted.bus_id = p.bus_id AND wanted.cooperative_id = p.cooperative_id`,
+      [pairs.map(({ busId }) => busId), pairs.map(({ cooperativeId }) => cooperativeId)],
+    );
+    return rows.map((row) => row.bus_id);
+  }
+
+  // CRF-000062: foto principal (primer orden) del bus.
+  async findPrimaryPhoto({ busId, cooperativeId }) {
+    if (!isUuid(busId) || !isUuid(cooperativeId)) return null;
+    const { rows } = await this.pool.query(
+      `SELECT storage_key, content_type, size
+       FROM bus_photos
+       WHERE bus_id = $1 AND cooperative_id = $2
+       ORDER BY sort_order, id
+       LIMIT 1`,
+      [busId, cooperativeId],
+    );
+    const photo = rows[0];
+    return photo
+      ? { fileKey: photo.storage_key, contentType: photo.content_type, size: photo.size }
+      : null;
+  }
+
+  // CRF-000064: datos del bus visibles para el pasajero; sin placa, VIN ni asientos.
+  async findPublicDetails({ busId, cooperativeId }) {
+    if (!isUuid(busId) || !isUuid(cooperativeId)) return null;
+    const { rows } = await this.pool.query(
+      `SELECT unit_number, bodywork_brand, chassis_option, color, capacity,
+         seat_layout_snapshot->>'name' AS layout_name,
+         seat_layout_snapshot->>'arrangement' AS layout_arrangement,
+         CASE WHEN jsonb_typeof(seat_layout_snapshot->'decks') = 'array'
+           THEN jsonb_array_length(seat_layout_snapshot->'decks') END AS layout_decks
+       FROM buses
+       WHERE id = $1 AND cooperative_id = $2`,
+      [busId, cooperativeId],
+    );
+    const bus = rows[0];
+    return bus
+      ? {
+          unitNumber: Number(bus.unit_number),
+          bodyworkBrand: bus.bodywork_brand,
+          chassisOption: bus.chassis_option,
+          color: bus.color,
+          capacity: bus.capacity,
+          seatLayout: {
+            name: bus.layout_name,
+            arrangement: bus.layout_arrangement,
+            decks: bus.layout_decks,
+          },
+        }
+      : null;
+  }
+
   async listByBusGroup(busGroupId, cooperativeId) {
     if (!isUuid(busGroupId) || !isUuid(cooperativeId)) return [];
     const { rows } = await this.pool.query(
@@ -325,9 +428,10 @@ class PgBusRepository extends BusRepository {
   // LEFT JOIN: un bus sin asientos es una lista vacía, no un bus inexistente.
   async listSeats(busId, cooperativeId) {
     if (!isUuid(busId) || !isUuid(cooperativeId)) return null;
+    const typeColumn = (await hasSeatTypes(this.pool)) ? ', ' + descriptorSql() : '';
     const { rows } = await this.pool.query(
       `SELECT b.id AS bus_id, s.id AS seat_id, s.layout_seat_key, s.label, s.deck, s.row_index,
-        s.column_index, s.category, s.offered
+        s.column_index, s.category, s.offered ${typeColumn}
        FROM buses b
        LEFT JOIN bus_seats s
          ON s.bus_id = b.id AND s.cooperative_id = b.cooperative_id
@@ -340,6 +444,20 @@ class PgBusRepository extends BusRepository {
       busId: rows[0].bus_id,
       seats: rows.filter((row) => row.seat_id !== null).map(presentBusSeat),
     };
+  }
+
+  // FLEET-11: repetir el mismo estado no cambia updated_at.
+  async updateStatus(id, cooperativeId, status) {
+    if (!isUuid(id) || !isUuid(cooperativeId)) return null;
+    const { rows } = await this.pool.query(
+      `UPDATE buses
+       SET status = $3,
+         updated_at = CASE WHEN status = $3 THEN updated_at ELSE CURRENT_TIMESTAMP END
+       WHERE id = $1 AND cooperative_id = $2
+       RETURNING id, status`,
+      [id, cooperativeId, status],
+    );
+    return rows[0] ? { id: rows[0].id, status: rows[0].status } : null;
   }
 }
 

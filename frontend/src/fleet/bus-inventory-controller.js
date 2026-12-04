@@ -1,3 +1,11 @@
+import {
+  ACTIVE,
+  INACTIVE,
+  isKnownStatus,
+  statusChange,
+  statusErrorMessage,
+} from "./bus-status.js";
+
 const SESSION = "/api/v1/auth/me";
 const BUSES = "/api/v1/buses";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -5,6 +13,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function isBusSummary(bus) {
   return (
     UUID.test(bus?.id ?? "") &&
+    UUID.test(bus.busGroupId ?? "") &&
+    isKnownStatus(bus.status) &&
     typeof bus.plate === "string" &&
     Number.isSafeInteger(bus.unitNumber) &&
     Number.isSafeInteger(bus.capacity) &&
@@ -17,6 +27,7 @@ function isBusDetails(bus) {
   return (
     isBusSummary({
       ...bus,
+      busGroupId: bus?.busGroup?.id,
       busGroupName: bus?.busGroup?.name,
       photoCount: bus?.photos?.length,
     }) &&
@@ -57,6 +68,48 @@ function createBusInventoryController({
   view,
   location = globalThis.location,
 }) {
+  let inventory = [];
+  let selectedGroup = null;
+  let ready = false;
+
+  function reset() {
+    inventory = [];
+    selectedGroup = null;
+    ready = false;
+  }
+
+  function renderList() {
+    const groups = new Map(
+      inventory.map((bus) => [
+        bus.busGroupId,
+        {
+          id: bus.busGroupId,
+          name: bus.busGroupName,
+        },
+      ]),
+    );
+    if (selectedGroup && !groups.has(selectedGroup.id))
+      groups.set(selectedGroup.id, selectedGroup);
+    view.filters(
+      [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, "es")),
+      selectedGroup?.id ?? "",
+      inventory.length,
+    );
+    view.showList(
+      selectedGroup
+        ? inventory.filter((bus) => bus.busGroupId === selectedGroup.id)
+        : inventory,
+    );
+  }
+
+  function filterByGroup(groupId) {
+    if (!ready) return;
+    const bus = inventory.find((item) => item.busGroupId === groupId);
+    if (groupId !== "" && !bus) return;
+    selectedGroup = bus ? { id: bus.busGroupId, name: bus.busGroupName } : null;
+    renderList();
+  }
+
   async function verifySession() {
     const { user } = (await client.request(SESSION)) ?? {};
     if (!isAdmin(user)) {
@@ -69,6 +122,7 @@ function createBusInventoryController({
   }
 
   function accessError(error) {
+    reset();
     if (error?.status === 401)
       view.signedOut("Tu sesión no está disponible o venció. Inicia sesión.");
     else if (error?.status === 403)
@@ -84,6 +138,7 @@ function createBusInventoryController({
   }
 
   async function start() {
+    reset();
     view.loading("Comprobando tu sesión…");
     try {
       if (!(await verifySession())) return;
@@ -92,12 +147,38 @@ function createBusInventoryController({
         await showDetails(busId);
         return;
       }
-      const { buses } = (await client.request(BUSES)) ?? {};
-      if (!Array.isArray(buses) || !buses.every(isBusSummary))
-        throw new Error("La respuesta de buses no es válida.");
-      view.showList(buses);
+      await loadList();
     } catch (error) {
       accessError(error);
+    }
+  }
+
+  async function loadList() {
+    const { buses } = (await client.request(BUSES)) ?? {};
+    if (!Array.isArray(buses) || !buses.every(isBusSummary))
+      throw new Error("La respuesta de buses no es válida.");
+    inventory = buses;
+    ready = true;
+    renderList();
+  }
+
+  /** FLEET-11: la vista ya pidió confirmación; aquí solo se envía y se refresca. */
+  async function changeStatus(bus, target) {
+    if (![ACTIVE, INACTIVE].includes(target) || !UUID.test(bus?.id ?? ""))
+      return;
+    try {
+      const { bus: updated } =
+        (await client.request(`${BUSES}/${encodeURIComponent(bus.id)}/status`, {
+          method: "PATCH",
+          data: { status: target },
+        })) ?? {};
+      if (updated?.id !== bus.id || updated.status !== target)
+        throw new Error("La respuesta del cambio de estado no es válida.");
+      await loadList();
+      view.notice(statusChange(bus, target).done);
+    } catch (error) {
+      if (error?.status === 401 || error?.status === 403) accessError(error);
+      else view.statusFailed(statusErrorMessage(error));
     }
   }
 
@@ -109,7 +190,7 @@ function createBusInventoryController({
     view.showDetails(bus);
   }
 
-  return { start };
+  return { start, changeStatus, filterByGroup };
 }
 
 export { createBusInventoryController };

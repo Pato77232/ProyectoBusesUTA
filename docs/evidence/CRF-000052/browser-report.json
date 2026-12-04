@@ -1,0 +1,19 @@
+{
+  "result": "passed",
+  "checks": [
+    "Administrador: entrada por teclado desde panel, creación y edición v1/v2 con API real, 1280/360 px",
+    "Fallo de conexión simulado en auth/me conserva borrador; reintento guarda con API real",
+    "Cambio real a otro administrador de otra cooperativa elimina borrador y evita escritura; finally no reactiva controles",
+    "Logout real durante edición retira contenido, nombre y permiso de guardado",
+    "403 de escritura simulado revoca interfaz y limpia borrador sin reactivar controles",
+    "Administrador ajeno recibe 404 al consultar y modificar el diseño",
+    "Oficinista real: GET/POST/PUT de plantillas 403; mapa de 42 asientos, elegir/quitar por teclado y refresco reales; sin configuración; 1280/360 y zoom CSS 200%",
+    "Edición de plantillas y selección de venta no alteran snapshot ni asientos físicos del bus existente"
+  ],
+  "limits": [
+    "Sin venta/cobro completo en este recorrido: se verifica el mapa y selección; la suite backend conserva venta en efectivo",
+    "Fallo de conexión en auth/me y 403 de escritura simulados expresamente; demás escenarios con API real",
+    "Sin lector de pantalla, otros navegadores ni zoom nativo",
+    "Mapa/tabla de venta con desplazamiento horizontal interno; asiento de última columna seleccionado por teclado en móvil"
+  ]
+}

@@ -1,11 +1,15 @@
 const createCooperativeAdmin = require('./application/create-cooperative-admin.use-case');
+const createCooperativeAdminAccounts = require('./application/cooperative-admin-accounts');
 const createClerk = require('./application/create-clerk.use-case');
+const createDriver = require('./application/create-driver.use-case');
 const createAdminRouter = require('./interfaces/cooperative-admin-router');
 const { randomUUID } = require('node:crypto');
 const createAuthenticate = require('./application/authenticate.use-case');
 const { authenticationMiddleware, authorize } = require('./interfaces/authenticate');
 const createLogout = require('./application/logout.use-case');
 const createRegisterCustomer = require('./application/register-customer.use-case');
+const createCustomerProfiles = require('./application/customer-profile.use-case');
+const { ecuadorToday } = require('./infrastructure/ecuador-date');
 const createLogin = require('./application/login.use-case');
 const PgAuthRepository = require('./infrastructure/pg-auth.repository');
 const PgPasswordResetRepository = require('./infrastructure/pg-password-reset.repository');
@@ -51,8 +55,10 @@ async function createAuthModule({ pool, env = process.env, mailer }) {
       authenticate,
       authorize,
       logout: createLogout({ repository }),
-      register: createRegisterCustomer({ repository, hasher }),
+      register: createRegisterCustomer({ repository, hasher, today: ecuadorToday }),
+      customerProfiles: createCustomerProfiles({ repository, today: ecuadorToday }),
       createClerk: createClerk({ repository, hasher }),
+      createDriver: createDriver({ repository, hasher }),
       requestPasswordReset: createRequestPasswordReset({
         repository: resetRepository,
         config,
@@ -62,6 +68,7 @@ async function createAuthModule({ pool, env = process.env, mailer }) {
     authenticate,
     authorize,
     csrfProtection: csrf.protect,
+    cooperativeAdminAccounts: createCooperativeAdminAccounts({ repository, hasher }),
     maintenance: Object.freeze({
       startPasswordResetWorker({ onFailure = () => {} } = {}) {
         if (!workerConfig.enabled) return null;

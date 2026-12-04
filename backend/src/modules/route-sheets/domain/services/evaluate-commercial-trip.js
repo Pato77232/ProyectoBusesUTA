@@ -5,7 +5,9 @@ const {
   CommercialTripSourceError,
 } = require('../errors/commercial-trip-errors');
 
-function evaluateCommercialTrip(restored, now, segment) {
+// CRF-000030 T5: con `onboard` el chofer vende en su viaje en curso aunque la salida
+// programada de la parada ya pasó; el resto de reglas (hoja publicada, ciclo) se mantiene.
+function evaluateCommercialTrip(restored, now, segment, { onboard = false } = {}) {
   const { trip, sheet, series, cycle, points, seatIds, tariff, prices } = restored;
   if (segment && segment.toPosition >= points.length)
     throw new CommercialTripValidationError('El par queda fuera del recorrido.');
@@ -18,7 +20,9 @@ function evaluateCommercialTrip(restored, now, segment) {
   if (sheet.status !== 'PUBLISHED') return null;
   const point = segment
     ? points[segment.fromPosition]
-    : points.slice(0, -1).find((p) => nowMs < Date.parse(p.departureAt));
+    : onboard
+      ? points[0]
+      : points.slice(0, -1).find((p) => nowMs < Date.parse(p.departureAt));
   if (!point) return null;
   let window;
   try {
@@ -34,7 +38,8 @@ function evaluateCommercialTrip(restored, now, segment) {
   } catch {
     throw new CommercialTripSourceError();
   }
-  if (!window.boardingAllowed || window.boardingCycleId !== cycle.id) return null;
+  const allowed = onboard ? window.boardingCycleId !== null : window.boardingAllowed;
+  if (!allowed || window.boardingCycleId !== cycle.id) return null;
   const dto = {
     tripId: trip.id,
     cooperativeId: trip.cooperativeId,
@@ -52,6 +57,15 @@ function evaluateCommercialTrip(restored, now, segment) {
     seatIds,
     confirmedThroughExclusive: window.confirmedThroughExclusive,
   };
+  if (!segment && onboard)
+    return Object.freeze({
+      ...dto,
+      segments: Object.freeze(
+        prices.map(({ fromPosition, toPosition, amountCents }) =>
+          Object.freeze({ fromPosition, toPosition, amountCents }),
+        ),
+      ),
+    });
   if (!segment) return Object.freeze(dto);
   const price = prices.find(
     (p) => p.fromPosition === segment.fromPosition && p.toPosition === segment.toPosition,

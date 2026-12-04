@@ -22,6 +22,15 @@ const valid = Object.freeze({
   passengers: Object.freeze([first, second]),
 });
 
+test('conserva ONBOARD sin fabricar identidad personal', () => {
+  expect(
+    createPassengerManifest(
+      { seatIds: ['01'], passengers: [{ seatId: '01', kind: 'ONBOARD' }] },
+      context,
+    ),
+  ).toEqual([{ seatId: '01', kind: 'ONBOARD' }]);
+});
+
 test('admite un pasajero por cada asiento', () => {
   expect(createPassengerManifest(valid, context)).toEqual([first, second]);
   expect(createPassengerManifest({ seatIds: ['01'], passengers: [first] }, context)).toEqual([

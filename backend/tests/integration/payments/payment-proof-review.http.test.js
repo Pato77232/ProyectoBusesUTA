@@ -119,7 +119,7 @@ beforeAll(() => {
 beforeEach(async () => {
   assertTestDatabase();
   await pool.query(
-    'TRUNCATE payment_proof_notification_outbox, payment_proofs, auth_sessions, users',
+    'TRUNCATE advertising_routes, advertising_contracts, payment_proof_notification_outbox, payment_proofs, auth_sessions, customer_profiles, users',
   );
   cooperativeId = await createCooperative();
   otherCooperativeId = await createCooperative();

@@ -98,8 +98,16 @@ beforeEach(async () => {
   ).rows[0].id;
   for (const v of f.frequencies)
     await pool.query(
-      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
-      [v.id, f.cooperativeId, v.origin, v.destination, v.departureTime, v.antResolutionNumber],
+      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
+      [
+        v.id,
+        f.cooperativeId,
+        v.origin,
+        v.destination,
+        v.departureTime,
+        v.antResolutionNumber,
+        f.busGroupId,
+      ],
     );
   admin = new Browser(url);
   other = new Browser(url);
@@ -149,7 +157,7 @@ test('exige autenticación y CSRF sin persistir solicitudes rechazadas', async (
   expect((await (await admin.request(path())).json()).revision).toBe(0);
 });
 
-test.each(['CLERK', 'CUSTOMER', 'SYSTEM_ADMIN'])(
+test.each(['CUSTOMER', 'SYSTEM_ADMIN'])(
   'no habilita programación al rol %s',
   async (role) => {
     const email = `${role.toLowerCase()}@example.ec`;
@@ -393,8 +401,8 @@ test('lectura conserva una única revisión aunque se confirme una edición entr
 test('PUT y GET conservan fechas nocturnas, embarques intermedios y mantenimiento', async () => {
   const frequencyId = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,'Ambato','Quito','23:00','ANT-NOCTURNA')",
-    [frequencyId, f.cooperativeId],
+    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,'Ambato','Quito','23:00','ANT-NOCTURNA',$3)",
+    [frequencyId, f.cooperativeId, f.busGroupId],
   );
   await pool.query(
     "INSERT INTO frequency_stops(frequency_id,position,place) VALUES($1,1,'Latacunga')",
@@ -452,8 +460,8 @@ test('cambio de frecuencia exige reconfigurar matriz sin alterar la tarifa anter
   const oldTariff = (await row()).tariff_draft;
   const id = randomUUID();
   await pool.query(
-    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,'Ambato','Latacunga','06:00','ANT-OTRA')",
-    [id, f.cooperativeId],
+    "INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,'Ambato','Latacunga','06:00','ANT-OTRA',$3)",
+    [id, f.cooperativeId, f.busGroupId],
   );
   f.frequencies[0].id = id;
   const a = f.body.programming.agendas[0].activities[0];
@@ -483,4 +491,40 @@ test('cambio de frecuencia exige reconfigurar matriz sin alterar la tarifa anter
       })
     ).status,
   ).toBe(200);
+});
+
+test('conserva las versiones al guardar y publicar, con acceso por cooperativa', async () => {
+  const history = async () => (await admin.request(path('versions'))).json();
+  expect(await history()).toEqual({ versions: [] });
+  expect((await other.request(path('versions'))).status).toBe(404);
+  await ready();
+  const first = (await history()).versions[0];
+  expect(first).toMatchObject({
+    version_number: 1,
+    action: 'SAVE',
+    author_id: f.context.modifiedBy,
+    created_at: expect.any(String),
+    assignments: expect.arrayContaining([
+      expect.objectContaining({
+        bus_id: f.body.programming.agendas[0].busId,
+      }),
+    ]),
+    rest_days: expect.any(Array),
+  });
+  expect((await program()).status).toBe(409);
+  expect((await publish()).status).toBe(200);
+  expect((await publish()).status).toBe(200);
+  const { versions } = await history();
+  expect(versions).toHaveLength(2);
+  expect(versions[0]).toMatchObject({ version_number: 2, action: 'PUBLISH' });
+  expect(versions[1]).toEqual(first);
+});
+
+test('CRF-44: oficinista consulta y guarda programación propia', async () => {
+  await user('clerk44@example.ec', 'CLERK', f.cooperativeId);
+  const browser = new Browser(url);
+  await browser.login('clerk44@example.ec', PASSWORD);
+  expect((await browser.request(path())).status).toBe(200);
+  expect((await browser.request(path(), 'PUT', f.body)).status).toBe(200);
+  expect((await (await browser.request(path())).json()).revision).toBe(1);
 });

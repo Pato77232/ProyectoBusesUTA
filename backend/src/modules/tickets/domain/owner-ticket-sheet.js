@@ -51,10 +51,15 @@ function ownerTicketSheet(sale, storedTickets) {
       qrPayload: qrPayload(ticket.code),
       issuedAt: issuedAt(ticket.issuedAt),
       seatId: passenger.seatId,
-      passenger: Object.freeze({
-        fullName: passenger.fullName,
-        identificationNumber: passenger.identificationNumber,
-      }),
+      ...(Object.hasOwn(passenger, 'seatType') && { seatType: passenger.seatType }),
+      passenger: Object.freeze(
+        passenger.kind === 'ONBOARD'
+          ? { kind: 'ONBOARD', displayName: 'Pasajero a bordo' }
+          : {
+              fullName: passenger.fullName,
+              identificationNumber: passenger.identificationNumber,
+            },
+      ),
       totalPriceCents: passenger.totalPriceCents,
     });
   });

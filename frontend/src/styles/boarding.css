@@ -1,0 +1,40 @@
+/* CRF-000069: validación del QR al abordar. */
+.boarding-layout {
+  max-width: 40rem;
+}
+
+.boarding-camera video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  border-radius: var(--radius-card);
+  background: #000;
+  object-fit: cover;
+}
+
+.boarding-result {
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+
+/* El color acompaña al título; el resultado nunca depende solo del color. */
+.boarding-result[data-tone="success"] {
+  border-color: #1b7f3b;
+  background: #eaf7ee;
+}
+
+.boarding-result[data-tone="warning"] {
+  border-color: #a15c00;
+  background: #fff4e0;
+}
+
+.boarding-result[data-tone="error"] {
+  border-color: var(--color-error);
+  background: var(--color-error-surface);
+}
+
+.boarding-result li + li {
+  margin-top: 0.25rem;
+}

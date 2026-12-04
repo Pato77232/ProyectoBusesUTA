@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Catálogos de buses · transViaje</title>
+    <link
+      rel="stylesheet"
+      href="/assets/vendor/bootstrap-5.3.8/bootstrap.min.css"
+    />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+    <link rel="stylesheet" href="/src/styles/admin.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="site-header">
+      <div
+        class="container d-flex flex-wrap align-items-center justify-content-between gap-3"
+      >
+        <a class="brand" href="/" aria-label="transViaje, inicio"
+          ><span class="brand-logo-frame" aria-hidden="true"
+            ><img
+              class="brand-logo"
+              src="/assets/brand/logo-transviaje.png"
+              alt=""
+              width="1600"
+              height="1446" /></span
+        ></a>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
+          <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="container py-4 admin-layout">
+      <a href="/pages/cooperativas.html">Volver a Administración General</a>
+      <h1>Catálogos de buses</h1>
+      <p>
+        Las marcas y opciones de chasis se comparten con las cooperativas. Al
+        desactivar una opción, los buses existentes conservan sus datos.
+      </p>
+      <p id="catalog-status" role="status" tabindex="-1">Comprobando sesión…</p>
+      <a id="catalog-login" href="/pages/login.html" hidden>Iniciar sesión</a>
+      <form id="catalog-form" class="admin-card" hidden>
+        <fieldset disabled>
+          <legend class="h4">Crear o editar opción</legend>
+          <div class="mb-3">
+            <label for="catalog-kind" class="form-label">Catálogo</label
+            ><select id="catalog-kind" class="form-select">
+              <option value="brands">Marcas de carrocería</option>
+              <option value="chassis-options">
+                Modelos / opciones de chasis
+              </option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="catalog-name" class="form-label">Nombre</label
+            ><input
+              id="catalog-name"
+              class="form-control"
+              maxlength="100"
+              required
+              aria-describedby="catalog-name-hint"
+            />
+            <p id="catalog-name-hint">
+              Entre 1 y 100 caracteres. No ingreses el VIN de una unidad.
+            </p>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-dark" type="submit" id="catalog-save">
+              Crear opción</button
+            ><button
+              class="btn btn-outline-dark"
+              type="button"
+              id="catalog-cancel"
+              hidden
+            >
+              Cancelar edición</button
+            ><button
+              class="btn btn-outline-dark"
+              type="button"
+              id="catalog-refresh"
+            >
+              Actualizar lista
+            </button>
+          </div>
+        </fieldset>
+      </form>
+      <section class="mt-4" aria-labelledby="catalog-list-title">
+        <h2 id="catalog-list-title">Opciones registradas</h2>
+        <ul id="catalog-list" class="list-group"></ul>
+      </section>
+    </main>
+    <script type="module" src="/src/admin/bus-catalog-page.js"></script>
+    <script type="module" src="/src/auth/logout-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
+  </body>
+</html>

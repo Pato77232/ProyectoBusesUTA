@@ -12,7 +12,7 @@ function createTripQueries({
   busQueryPort,
   now = () => new Date().toISOString(),
 }) {
-  async function query(tripId, segment, purchase = false) {
+  async function query(tripId, segment, purchase = false, onboard = false) {
     const id = tripUuid(tripId);
     if (!tripRepository?.withSnapshot || !frequencyQueryPort?.findById || !busQueryPort?.findById)
       throw new CommercialTripSourceError();
@@ -47,10 +47,16 @@ function createTripQueries({
       throw new CommercialTripSourceError();
     // CRF-000049: un bus de reemplazo puede venir de otro grupo de la cooperativa.
     if (!snapshot.replacement && bus.busGroupId !== data.sheet.busGroupId) return null;
-    const result = evaluate(data, now(), segment);
-    return result && purchase ? Object.freeze({ ...result, seats: data.seats }) : result;
+    const result = evaluate(data, now(), segment, { onboard });
+    return result
+      ? Object.freeze({
+          ...result,
+          ...(purchase || data.seatTypesVersion === 1 ? { seats: data.seats } : {}),
+          ...(data.seatTypesVersion === 1 ? { seatTypesVersion: 1 } : {}),
+        })
+      : result;
   }
-  function segmentQuery(input, purchase = false) {
+  function segmentQuery(input, purchase = false, onboard = false) {
     if (
       !input ||
       typeof input !== 'object' ||
@@ -72,12 +78,21 @@ function createTripQueries({
         toPosition: input.toPosition,
       },
       purchase,
+      onboard,
     );
   }
   return Object.freeze({
     findBookableById: (tripId) => query(tripId),
     findBookableForSegment: (input) => segmentQuery(input),
     findPurchaseContext: (input) => segmentQuery(input, true),
+    findSeatDisplayForSegment: (input) => segmentQuery(input, true),
+    // CRF-000030 T5: solo para la venta a bordo del chofer, que antes comprueba que el viaje
+    // es suyo y está en curso. No se expone en la búsqueda pública.
+    onboard: Object.freeze({
+      findTrip: (tripId) => query(tripId, undefined, false, true),
+      findBookableForSegment: (input) => segmentQuery(input, true, true),
+      findPurchaseContext: (input) => segmentQuery(input, true, true),
+    }),
   });
 }
 module.exports = createTripQueries;

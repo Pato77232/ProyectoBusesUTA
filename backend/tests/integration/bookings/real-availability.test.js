@@ -49,7 +49,7 @@ beforeEach(async () => {
   fixture = makeFixture({ ...owner, busId: bus.id, date: '2030-01-01' });
   for (const frequency of fixture.frequencies)
     await pool.query(
-      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
+      'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
       [
         frequency.id,
         owner.cooperativeId,
@@ -57,6 +57,7 @@ beforeEach(async () => {
         frequency.destination,
         frequency.departureTime,
         frequency.antResolutionNumber,
+        owner.busGroupId,
       ],
     );
   await pool.query(
@@ -165,12 +166,16 @@ async function occupy(
     active,
   ]);
 }
-test('servidor real consulta copia publicada y solo entrega seatId/status con no-store', async () => {
+test('servidor real consulta copia publicada y entrega tipo congelado y estado con no-store', async () => {
   expect(seats.length).toBeGreaterThan(3);
   expect(
     seats.every(
       (seat) =>
-        Object.keys(seat).sort().join(',') === 'seatId,status' && seat.status === 'AVAILABLE',
+        Object.keys(seat).sort().join(',') === 'category,seatId,seatType,status' &&
+        seat.status === 'AVAILABLE' &&
+        seat.seatType.pricingCategory === seat.category &&
+        /^#[0-9A-F]{6}$/.test(seat.seatType.color) &&
+        typeof seat.seatType.id === 'string',
     ),
   ).toBe(true);
   const response = await request();

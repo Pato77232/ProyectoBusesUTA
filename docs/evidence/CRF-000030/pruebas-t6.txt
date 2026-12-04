@@ -1,0 +1,15 @@
+CRF-000030 T6 · pruebas focalizadas (03/12/2026)
+Rama feature/CRF-000030-modulo-usuario-chofer; cambio local sin commit.
+
+Backend
+- Lint completo: `npm.cmd run lint` — pasó.
+- Unitarias completas: `npm.cmd run test:unit -- --runInBand` — 159 suites, 2647 pruebas aprobadas.
+- Unitarias focalizadas: caso de uso T6 y Reservas — 39 suites, 894 pruebas aprobadas.
+- Prettier para el caso de uso T6 — pasó.
+- Formato global: `npm.cmd run format:check` — falla solo por `migrations/1794440000000-create-places.js`, previo y fuera de alcance.
+
+Frontend
+- Lint: `npm.cmd run lint` — pasó.
+- Pruebas: `npm.cmd test` — 687 pruebas aprobadas.
+
+El nuevo contrato valida asignación antes de consultar datos, devuelve solo nombre/número/estado y clasifica los boletos al finalizar sin marca de abordaje como NOT_BOARDED.

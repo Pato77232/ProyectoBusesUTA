@@ -1,5 +1,9 @@
-const KINDS = ['SEAT', 'AISLE', 'STAIRS', 'BATHROOM', 'MINIBAR', 'LUGGAGE'];
-const ARRANGEMENTS = ['2+2', '2+1'];
+const KINDS = ['SEAT', 'AISLE', 'STAIRS', 'BATHROOM', 'MINIBAR', 'LUGGAGE', 'EMPTY'];
+const CUSTOM_LAYOUT_COLUMNS = 5;
+const MAX_CUSTOM_LAYOUT_ROWS = 30;
+const MAX_ELEMENT_KEY_LENGTH = 100;
+const AISLE_COLUMN = 2;
+const ARRANGEMENTS = ['2+2', '2+1', 'CUSTOM'];
 
 class InvalidSeatLayoutError extends Error {
   constructor() {
@@ -66,6 +70,20 @@ function createSeatLayout(input) {
     requireValid(deck && deck.number === input.decks.length - index);
     requireValid(positiveInteger(deck.rows) && positiveInteger(deck.columns));
     requireValid(Array.isArray(deck.elements) && deck.elements.length > 0);
+    if (input.arrangement === 'CUSTOM') {
+      requireValid(deck.columns === CUSTOM_LAYOUT_COLUMNS && deck.rows <= MAX_CUSTOM_LAYOUT_ROWS);
+      requireValid(deck.elements.length <= deck.rows * deck.columns);
+      for (const element of deck.elements) {
+        requireValid(
+          element &&
+            typeof element.key === 'string' &&
+            element.key.length <= MAX_ELEMENT_KEY_LENGTH,
+        );
+        if (element.kind === 'SEAT') {
+          requireValid(element.column !== AISLE_COLUMN || element.row === deck.rows - 1);
+        }
+      }
+    }
     const occupied = new Set();
     deck.elements.forEach((element) => validateElement(element, deck, occupied, keys, labels));
     requireValid(deck.elements.some((element) => element.kind === 'SEAT'));

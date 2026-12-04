@@ -22,6 +22,14 @@ class PgBookingTicketReader {
   async findSoldCandidateForOwner({ bookingId, ownerId }) {
     return this.uniqueRow('b.id=$1 AND b.owner_id=$2', [bookingId, ownerId]);
   }
+  async findSoldCandidatesForTrip({ tripId, cooperativeId }) {
+    const { rows } = await this.pool.query(
+      `${SELECT_SALE} WHERE b.trip_id=$1 AND b.cooperative_id=$2 AND b.status='SOLD'
+       ORDER BY b.from_position,b.to_position,b.sold_at,b.id`,
+      [tripId, cooperativeId],
+    );
+    return rows;
+  }
   async uniqueRow(condition, values) {
     const { rows } = await this.pool.query(`${SELECT_SALE} WHERE ${condition}`, values);
     if (rows.length > 1) throw new TypeError('La lectura de venta no es única.');

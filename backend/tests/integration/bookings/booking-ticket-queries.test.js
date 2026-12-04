@@ -71,6 +71,33 @@ test('venta persistida con confirmador real habilita lectura privada repetible s
   expect(await queries.findSoldForTicket(target)).toEqual(result);
   expect(await storedState()).toEqual(before);
 });
+
+test('lectura de hoja de pasajeros limita la venta a viaje/cooperativa y omite datos privados', async () => {
+  await confirm();
+  const manifest = await queries.findSoldPassengersForTrip({
+    tripId: 'trip-ticket',
+    cooperativeId: 'coop-ticket',
+  });
+  expect(manifest).toHaveLength(1);
+  expect(manifest[0]).toMatchObject({
+    bookingId: target.bookingId,
+    tripId: 'trip-ticket',
+    fromPosition: 0,
+    toPosition: 1,
+    passengers: [
+      { seatId: expect.any(String), fullName: 'Pasajera QA Uno' },
+      { seatId: expect.any(String), fullName: 'Pasajero QA Dos' },
+    ],
+  });
+  expect(JSON.stringify(manifest)).not.toContain('identificationNumber');
+  expect(JSON.stringify(manifest)).not.toContain('1710034065');
+  expect(
+    await queries.findSoldPassengersForTrip({ tripId: 'otro-viaje', cooperativeId: 'coop-ticket' }),
+  ).toEqual([]);
+  expect(
+    await queries.findSoldPassengersForTrip({ tripId: 'trip-ticket', cooperativeId: 'otra-coop' }),
+  ).toEqual([]);
+});
 test('identificador opaco se conserva, tenant ajeno y ausencia no filtran venta', async () => {
   await confirm();
   expect(await queries.findSoldForTicket({ ...target, cooperativeId: 'otra' })).toBeNull();

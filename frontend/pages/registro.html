@@ -34,14 +34,19 @@
               height="1446"
           /></span>
         </a>
-        <a class="btn btn-outline-dark" href="../index.html">Volver al inicio</a>
+        <a class="btn btn-outline-dark" href="../index.html"
+          >Volver al inicio</a
+        >
       </div>
     </header>
     <main id="contenido" class="login-layout container" tabindex="-1">
       <section class="login-card" aria-labelledby="register-title">
         <p class="eyebrow">BIENVENIDO A TRANSVIAJE</p>
         <h1 id="register-title">Crear cuenta</h1>
-        <p>Regístrate como cliente con tu correo electrónico.</p>
+        <p>
+          Regístrate como cliente. Usaremos tus datos para completar los datos de los pasajeros
+          con un clic al comprar.
+        </p>
         <p
           id="register-status"
           class="login-notice"
@@ -61,6 +66,57 @@
         >
           <fieldset>
             <legend class="visually-hidden">Datos de la cuenta</legend>
+            <div class="mb-4">
+              <label for="register-full-name" class="form-label"
+                >Nombre completo</label
+              >
+              <input
+                id="register-full-name"
+                class="form-control"
+                name="fullName"
+                type="text"
+                autocomplete="name"
+                maxlength="120"
+                required
+              />
+            </div>
+            <div class="mb-4">
+              <label for="register-identification" class="form-label"
+                >Cédula</label
+              >
+              <input
+                id="register-identification"
+                class="form-control"
+                name="identificationNumber"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                autocomplete="off"
+                aria-describedby="identification-help"
+                required
+              />
+              <p id="identification-help" class="form-text">
+                10 dígitos. Identifica tu cuenta y no se puede cambiar después.
+              </p>
+            </div>
+            <div class="mb-4">
+              <label for="register-birth-date" class="form-label"
+                >Fecha de nacimiento</label
+              >
+              <input
+                id="register-birth-date"
+                class="form-control"
+                name="birthDate"
+                type="date"
+                autocomplete="bday"
+                aria-describedby="birth-date-help"
+                required
+              />
+              <p id="birth-date-help" class="form-text">
+                Debes tener 18 años o más.
+              </p>
+            </div>
             <div class="mb-4">
               <label for="register-email" class="form-label"
                 >Correo electrónico</label

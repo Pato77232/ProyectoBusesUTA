@@ -28,6 +28,7 @@
               height="1446" /></span
         ></a>
         <div class="d-flex flex-wrap align-items-center gap-3">
+          <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
           <button type="button" class="btn btn-outline-dark btn-sm" data-logout>
             Cerrar sesión
           </button>
@@ -42,6 +43,9 @@
         frecuencias de tu cooperativa.
       </p>
       <nav class="frequency-actions" aria-label="Acciones de frecuencias">
+        <a class="btn btn-outline-dark" href="/pages/horarios-frecuencias.html"
+          >Completar horarios</a
+        >
         <a class="btn btn-dark" href="/pages/crear-frecuencia.html"
           >Crear frecuencia</a
         ><a class="btn btn-outline-dark" href="/pages/hojas-ruta.html"
@@ -187,5 +191,6 @@
     </main>
     <script type="module" src="/src/frequencies/list-page.js"></script>
     <script type="module" src="/src/auth/logout-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
   </body>
 </html>

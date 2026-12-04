@@ -50,3 +50,5 @@
 !src/route-sheets/
 !src/route-sheets/*.js
 !src/styles/route-sheets.css
+
+!pages/tipos-asiento.html

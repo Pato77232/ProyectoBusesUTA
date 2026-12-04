@@ -1,9 +1,11 @@
+const { CommercialTripValidationError } = require('../domain/errors/commercial-trip-errors');
 const MAX_RESULTS = 100;
-module.exports = ({ pool, tripQueries }) =>
+module.exports = ({ pool, tripQueries, sponsoredTripIds }) =>
   Object.freeze({
     async find({ origin, destination, date }) {
+      const sponsors = sponsoredTripIds ? await sponsoredTripIds(origin, destination) : [];
       const { rows } = await pool.query(
-        `SELECT t.id, a.position::int-1 AS from_position,b.position::int-1 AS to_position
+        `SELECT t.id, (t.id = ANY($5::uuid[]) AND a.position=1 AND b.position=jsonb_array_length(t.route_points)) AS sponsored, a.position::int-1 AS from_position,b.position::int-1 AS to_position
       FROM route_sheet_trips t JOIN route_sheets s ON s.id=t.route_sheet_id AND s.cooperative_id=t.cooperative_id
       CROSS JOIN LATERAL jsonb_array_elements(t.route_points) WITH ORDINALITY a(point,position)
       CROSS JOIN LATERAL jsonb_array_elements(t.route_points) WITH ORDINALITY b(point,position)
@@ -12,8 +14,8 @@ module.exports = ({ pool, tripQueries }) =>
         AND lower(btrim(b.point->>'locationKey'))=lower(btrim($2))
         AND ((a.point->>'departureAt')::timestamptz AT TIME ZONE 'America/Guayaquil')::date=$3::date
         AND (a.point->>'departureAt')::timestamptz>clock_timestamp()
-      ORDER BY (a.point->>'departureAt')::timestamptz,t.id,a.position,b.position LIMIT $4`,
-        [origin, destination, date, MAX_RESULTS + 1],
+      ORDER BY sponsored DESC,(a.point->>'departureAt')::timestamptz,t.id,a.position,b.position LIMIT $4`,
+        [origin, destination, date, MAX_RESULTS + 1, sponsors],
       );
       const trips = [];
       for (const row of rows.slice(0, MAX_RESULTS)) {
@@ -24,8 +26,10 @@ module.exports = ({ pool, tripQueries }) =>
         });
         if (trip === null) continue;
         trips.push({
+          ...(sponsoredTripIds && { sponsored: row.sponsored }),
           tripId: trip.tripId,
           cooperativeId: trip.cooperativeId,
+          busId: trip.busId,
           fromPosition: trip.fromPosition,
           toPosition: trip.toPosition,
           boardingAt: trip.boardingAt,
@@ -37,6 +41,21 @@ module.exports = ({ pool, tripQueries }) =>
         });
       }
       return { trips, truncated: rows.length > MAX_RESULTS };
+    },
+
+    /**
+     * CRF-000062: bus y cooperativa de un viaje vendible en el tramo pedido, para servir su
+     * imagen pública. Un viaje inexistente, cerrado o un tramo inválido devuelven null.
+     */
+    async findOwner(segment) {
+      let trip;
+      try {
+        trip = await tripQueries.findBookableForSegment(segment);
+      } catch (error) {
+        if (error instanceof CommercialTripValidationError) return null;
+        throw error;
+      }
+      return trip ? { busId: trip.busId, cooperativeId: trip.cooperativeId } : null;
     },
 
     /**
@@ -68,6 +87,7 @@ module.exports = ({ pool, tripQueries }) =>
         trips.push({
           tripId: trip.tripId,
           cooperativeId: trip.cooperativeId,
+          busId: trip.busId,
           fromPosition: trip.fromPosition,
           toPosition: trip.toPosition,
           boardingAt: trip.boardingAt,

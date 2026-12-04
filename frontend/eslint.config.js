@@ -17,6 +17,8 @@ export default [
       'tests/auth/**/*.js',
       'src/frequencies/**/*.js',
       'tests/frequencies/**/*.js',
+      'src/shell/**/*.js',
+      'tests/shell/**/*.js',
     ],
     languageOptions: {
       ecmaVersion: 2022,
@@ -24,6 +26,7 @@ export default [
       globals: {
         document: 'readonly',
         Option: 'readonly',
+        Event: 'readonly',
         fetch: 'readonly',
         URL: 'readonly',
         URLSearchParams: 'readonly',

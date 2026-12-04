@@ -97,3 +97,19 @@ test.each([
 ])('rechaza configuración inválida: %j', (changes) => {
   expect(() => quote({ ...base, ...changes })).toThrow();
 });
+
+// CRF-000030 T5: la venta a bordo cobra lo mismo que un adulto sin beneficios.
+const { onboardQuote } = require('../../../src/modules/bookings/domain/commercial-booking-summary');
+test.each([
+  [450, 'NORMAL'],
+  [450, 'VIP'],
+  [1, 'VIP'],
+  [999, 'VIP'],
+])('el precio a bordo de %i en %s no aplica descuentos personales', (amountCents, category) => {
+  const onboard = onboardQuote(amountCents, policy, category);
+  const adult = quote({ ...base, amountCents, category });
+  for (const field of ['basePriceCents', 'vipSurchargeCents', 'totalPriceCents'])
+    expect(onboard[field]).toBe(adult[field]);
+  expect(onboard.discountCents).toBe(0);
+  expect(onboard.appliedCategories).toEqual([]);
+});

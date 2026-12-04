@@ -1,3 +1,4 @@
+import { BUS_PLATE_MESSAGE } from './bus-plate.js';
 // FLEET-05 T3: conecta el formulario con la API. El backend decide; aquí solo se orienta.
 const SESSION = '/api/v1/auth/me';
 const BUS_GROUPS = '/api/v1/bus-groups';
@@ -8,6 +9,13 @@ const UNCERTAIN_STATUSES = [502, 503, 504];
 const UNCERTAIN_CODES = ['NETWORK_ERROR', 'RESPONSE_INVALID'];
 
 const REJECTIONS = {
+  BUS_CATALOG_UNAVAILABLE:
+    'La marca o el chasis ya no está activo. Usa Actualizar marcas y chasis y vuelve a seleccionar; tus datos y fotos se conservaron.',
+  BUS_PLATE_INVALID: BUS_PLATE_MESSAGE,
+  SEAT_TYPE_INACTIVE:
+    'Un tipo elegido está inactivo. Conservamos los campos; usa Actualizar tipos sin borrar el formulario antes de volver a enviar.',
+  SEAT_TYPE_NOT_FOUND:
+    'Un tipo elegido ya no está disponible para tu cooperativa. Actualiza los tipos sin borrar el formulario.',
   VALIDATION_ERROR: 'Revisa los datos y las fotografías. El servidor no pudo aceptarlos.',
   SEAT_LAYOUT_NOT_FOUND: 'La plantilla elegida ya no está disponible. Recarga la página.',
   BUS_ALREADY_EXISTS:
@@ -96,9 +104,19 @@ export function createBusController({ client, view }) {
   function rejected(error) {
     if (error?.status === 401 || (error?.status === 403 && error.code !== 'CSRF_TOKEN_INVALID'))
       return accessError(error);
-    if (error?.status === 404) return reloadGroups();
+    if (
+      error?.status === 404 &&
+      !['SEAT_TYPE_NOT_FOUND', 'SEAT_LAYOUT_NOT_FOUND'].includes(error.code)
+    )
+      return reloadGroups();
     if (UNCERTAIN_STATUSES.includes(error?.status) || UNCERTAIN_CODES.includes(error?.code))
       return view.status(UNCERTAIN, 'error');
+    // VALID-01: el campo que indica el servidor muestra su mensaje junto a él; el rechazo de
+    // placa de C-16 (BUS_PLATE_INVALID) corresponde al campo placa.
+    const field = error?.code === 'BUS_PLATE_INVALID' ? 'plate' : error?.field;
+    const message = error?.code === 'BUS_PLATE_INVALID' ? BUS_PLATE_MESSAGE : error?.message;
+    if (field && view.fieldError?.(field, message))
+      return view.status('Revisa los campos señalados.', 'error');
     view.status(
       REJECTIONS[error?.code] ??
         'No se aceptó el registro. Revisa los datos o inténtalo más tarde.',

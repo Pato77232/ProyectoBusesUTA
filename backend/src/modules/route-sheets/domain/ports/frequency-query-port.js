@@ -3,6 +3,10 @@ class FrequencyQueryPort {
     throw new Error('Method not implemented');
   }
 
+  async findActiveByBusGroupId(busGroupId, cooperativeId) {
+    throw new Error('Not implemented');
+  }
+
   async findById(id, cooperativeId) {
     throw new Error('Method not implemented');
   }

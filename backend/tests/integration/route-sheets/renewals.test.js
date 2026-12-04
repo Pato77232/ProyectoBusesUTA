@@ -66,8 +66,16 @@ async function preparedSheet(
   } else
     for (const v of data.frequencies)
       await pool.query(
-        'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number) VALUES($1,$2,$3,$4,$5,$6)',
-        [v.id, data.cooperativeId, v.origin, v.destination, v.departureTime, v.antResolutionNumber],
+        'INSERT INTO frequencies(id,cooperative_id,origin,destination,departure_time,ant_resolution_number,bus_group_id) VALUES($1,$2,$3,$4,$5,$6,$7)',
+        [
+          v.id,
+          data.cooperativeId,
+          v.origin,
+          v.destination,
+          v.departureTime,
+          v.antResolutionNumber,
+          data.busGroupId,
+        ],
       );
   const created = await client.request('/api/v1/route-sheets', 'POST', {
     busGroupId: data.busGroupId,
@@ -135,7 +143,13 @@ beforeEach(async () => {
 });
 afterAll(async () => {
   if (server) await new Promise((r) => server.close(r));
-  if (pool) await pool.end();
+  // CRF-000012: una renovación residual hace que el down de 1794160000000 se niegue
+  // en las suites posteriores que revierten migraciones (fallo dependiente del orden).
+  if (pool) {
+    assertTestDatabase();
+    await pool.query('TRUNCATE cooperatives,users,auth_sessions CASCADE');
+    await pool.end();
+  }
   for (const [s, previous] of signals ?? [])
     for (const listener of process.listeners(s))
       if (!previous.includes(listener)) process.removeListener(s, listener);
