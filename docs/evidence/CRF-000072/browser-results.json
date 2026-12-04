@@ -1,0 +1,49 @@
+[
+  {
+    "page": "boleteria",
+    "width": 360,
+    "theme": true,
+    "noOverflow": true,
+    "menu": true
+  },
+  {
+    "page": "viajes-chofer",
+    "width": 360,
+    "theme": true,
+    "noOverflow": true,
+    "menu": true
+  },
+  {
+    "page": "reservas",
+    "width": 360,
+    "theme": true,
+    "noOverflow": true,
+    "menu": false
+  },
+  {
+    "page": "boleteria",
+    "width": 1280,
+    "theme": true,
+    "noOverflow": true,
+    "menu": true
+  },
+  {
+    "page": "viajes-chofer",
+    "width": 1280,
+    "theme": true,
+    "noOverflow": true,
+    "menu": true
+  },
+  {
+    "page": "reservas",
+    "width": 1280,
+    "theme": true,
+    "noOverflow": true,
+    "menu": false
+  },
+  {
+    "secondCooperative": true,
+    "blackTextOnYellow": true,
+    "zoom200": true
+  }
+]
