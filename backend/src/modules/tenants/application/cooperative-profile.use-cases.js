@@ -2,7 +2,7 @@ const CooperativeError = require('../domain/cooperative-error');
 const { createProfileChanges } = require('../domain/cooperative-profile');
 
 // CRF-000060: la cooperativa sale siempre de la sesión autenticada, nunca del cuerpo.
-const STAFF_ROLES = ['COOPERATIVE_ADMIN', 'CLERK'];
+const STAFF_ROLES = ['COOPERATIVE_ADMIN', 'CLERK', 'DRIVER'];
 
 function staffCooperative(actor, roles = STAFF_ROLES) {
   if (!roles.includes(actor?.role) || typeof actor.cooperative_id !== 'string')
