@@ -312,8 +312,8 @@ test('la política persiste ceros explícitos, 100 % y dos decimales porcentuale
   });
 });
 
-test('CRF-44: oficinista configura tarifas propias', async () => {
+test('CRF-71: oficinista no configura tarifas', async () => {
   await clerk.login('tariff-clerk@example.ec');
-  expect((await clerk.request(path(), 'PUT', body())).status).toBe(200);
-  expect((await row()).tariff_revision).toBe(1);
+  expect((await clerk.request(path(), 'PUT', body())).status).toBe(403);
+  expect((await row()).tariff_revision).toBe(0);
 });

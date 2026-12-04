@@ -25,14 +25,15 @@ function validateDailyRotation(input) {
     new Set(commercial.map((r) => r.frequencyId)).size !== commercial.length
   )
     conflict('Hay buses o frecuencias repetidos en el calendario.');
+  // CRF-000071 (excepción aprobada por el CCC): una fila no exige buses distintos a lo largo
+  // del ciclo; sí exige un bus válido por día y la regla de un bus por día más abajo.
   for (const row of rows) {
     if (
       !Array.isArray(row.busIds) ||
       row.busIds.length !== count ||
-      new Set(row.busIds).size !== count ||
       row.busIds.some((id) => !busIds.includes(id))
     )
-      conflict('Cada posición debe recorrer todos los buses una sola vez.');
+      conflict('Cada posición debe tener un bus válido en cada día del ciclo.');
   }
   const required = new Set();
   for (let day = 0; day < count; day++) {

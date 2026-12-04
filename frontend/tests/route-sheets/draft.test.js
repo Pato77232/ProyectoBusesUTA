@@ -325,3 +325,20 @@ test("crear otro vuelve a verificar sesión y grupos antes de habilitar el formu
   assert.equal(f.draftResets, 1);
   assert.equal(f.postCalls, 1);
 });
+
+test("CRF-000071: el oficinista consulta el listado sin formulario ni POST de borrador", async () => {
+  const f = fixture({ user: { ...actor, role: "CLERK" } });
+  await f.controller.load();
+  assert.equal(f.draftRenders.at(-1).hidden, true);
+  assert.equal(f.draftRenders.at(-1).locked, true);
+  await f.controller.createDraft(request);
+  assert.equal(f.postCalls, 0);
+});
+
+test("CRF-000071: el administrador conserva el formulario de borrador", async () => {
+  const f = fixture();
+  await f.controller.load();
+  assert.equal(f.draftRenders.at(-1).hidden, false);
+  await f.controller.createDraft(request);
+  assert.equal(f.postCalls, 1);
+});
