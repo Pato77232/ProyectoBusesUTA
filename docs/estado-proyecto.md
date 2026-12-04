@@ -6,6 +6,20 @@
 |---|---|---|---|
 | [Módulo y usuario chofer](specs/CRF-000030.md), T1a–T7 (issue #152) | Edwin | En `feature/CRF-000030-modulo-usuario-chofer`. T1a–T7 con commit (T6 `a4f58a6`, T5 `2050d62`, T7 `24b66cb`), sin push: venta a bordo sin datos del pasajero (vende mientras el viaje está en curso, decisión de Edwin), hoja de pasajeros con «No abordó» al finalizar y reporte imprimible del viaje (contenido aprobado por Edwin). Backend unitarias 2670/2670; integración propia del chofer 12/12 con el servidor real; frontend 694/694; lints limpios. Integración completa en base aislada: 64 fallos de 940, los mismos de T4 (H2, H3, H6), ninguno de CRF-000030. | Edwin: push y PR; registrar D1 en el expediente para David; avisar a Shirley de H5 y H6. Textos del expediente en [textos-expediente.md](evidence/CRF-000030/textos-expediente.md). [Evidencia](evidence/CRF-000030/). |
 
+## CRF-000065 / C-31 — commits locales, 3 de diciembre de 2026
+
+Actualización para PR #204: conflictos con develop fc26dd7 resueltos preservando C-05. Migraciones de publicidad renombradas a 179459/179460/179461, contenido intacto. Lint backend/frontend, 2624 unitarias, 675 frontend y 35 integraciones dirigidas aprobados. Revisión humana pendiente; no se declara integración global aprobada.
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Publicidad pagada de rutas destacadas](specs/CRF-000065.md) | Pablo | CRF aprobada por el CCC según Pablo. Gestión local de acuerdos y cupos, selección de viajes publicados con provincia/cantón, ruta completa, vencimiento y búsqueda patrocinada. Backend: lint, 2586 unitarias y 27 integraciones dirigidas aprobadas; Pagos 4/4 tras ajustar limpieza. Frontend: lint y 643/643. Demo real observada. Cuatro commits locales autorizados por Pablo; sin push. | Revisión humana pendiente. La base reproduce 60 fallos globales; no se declara suite completa aprobada. Revisión humana y conciliación con develop 96b4afc pendientes; PR #193/#195 ya integradas. [Evidencia y límites](evidence/CRF-000065/README.md). |
+
+## CRF-000043 / C-05 — implementación del 3 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Una frecuencia por bus y día](specs/CRF-000043.md), issue #127 | Shirley, asignada por el CCC | Rama `feature/CRF-000043-una-frecuencia-por-bus-dia` desde `develop` `96b4afc`. Regla de dominio `assert-one-frequency-per-bus-day` en el calendario diario (409 `ROUTE_BUS_DAY_CONFLICT` con fecha y horas); salida nocturna por fecha de salida; respaldo diferido en la base (migración `1794580000000-route-rotation-bus-day`, reversible); el intercambio de celdas revalida la regla y explica qué cambió. Separación confirmada por David: la regla rige el calendario en generación, ajustes, intercambios, guardado y confirmación; la programación manual anterior conserva RN-30 y el calendario no puede pasar a ella (`ROUTE_ROTATION_MODE_REQUIRED`, disparador `route_rotation_calendar_kept`). Unitarias 2.616/2.616, integración C-05 7/7, frontend 675/675, lint y formato OK; verificación en Chrome. Integración de hojas de ruta: 19 fallos previos idénticos a `develop` (4 suites con `runMigration('down')`). | Pendiente: PR hacia `develop`, pruebas de Leslie y revisión. [Evidencia](evidence/CRF-000043/README.md). |
+
 ## CRF-000069 — implementación del 3 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |

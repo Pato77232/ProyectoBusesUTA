@@ -14,10 +14,10 @@ Estado de todas: **Completada**. El campo de horas queda para que lo llene quien
 | # | Actividad realizada | Evidencia |
 |---|---|---|
 | 1 | Redactar la spec de CRF-000030 con las decisiones D1–D5 y habilitar el rol chofer en las reglas del proyecto. | `c520391` · `docs/specs/CRF-000030.md` |
-| 2 | T1a: agregar el rol `DRIVER` como rol de cooperativa y el alta de choferes por el administrador de la cooperativa (`POST /api/v1/auth/drivers`), con migración que admite `DRIVER` y se niega a revertir si hay choferes. | `67784ed` · `backend/migrations/1794580000000-driver-role.js` |
+| 2 | T1a: agregar el rol `DRIVER` como rol de cooperativa y el alta de choferes por el administrador de la cooperativa (`POST /api/v1/auth/drivers`), con migración que admite `DRIVER` y se niega a revertir si hay choferes. | `67784ed` · `backend/migrations/1794620000000-driver-role.js` |
 | 3 | Registrar la evidencia de pruebas de T1a. | `bb29d6d` · `docs/evidence/CRF-000030/pruebas.txt`, `integracion.txt` |
 | 4 | Integrar `develop` en la rama antes de T1b. | `514746b` |
-| 5 | T1c y T3 (backend): asignar un chofer a cada viaje publicado de la hoja de ruta; el chofer inicia su viaje desde 60 minutos antes de la salida hasta la llegada y lo finaliza una sola vez. Migración con dos tablas nuevas y reversión protegida. | `432df81` · `backend/migrations/1794590000000-trip-driver-operations.js` |
+| 5 | T1c y T3 (backend): asignar un chofer a cada viaje publicado de la hoja de ruta; el chofer inicia su viaje desde 60 minutos antes de la salida hasta la llegada y lo finaliza una sola vez. Migración con dos tablas nuevas y reversión protegida. | `432df81` · `backend/migrations/1794630000000-trip-driver-operations.js` |
 | 6 | T1b: pantalla del administrador para crear choferes, enlazada desde el menú «Cooperativa → Choferes» y desde la tarjeta «Personal». | `fee31a7` · `frontend/pages/choferes.html` |
 | 7 | T1c y T2 (frontend): pantalla «Asignar choferes» de la hoja publicada y panel «Mis viajes» del chofer con los botones Iniciar y Finalizar; destino de inicio de sesión y menú propios del chofer. | `749d845` · `frontend/pages/choferes-hoja.html`, `viajes-chofer.html` |
 | 8 | Registrar la spec y la evidencia de T1b a T3. | `cc894bf` · `pruebas-t1b-t3.txt`, `integracion-t1b-t3.txt` |
@@ -31,6 +31,7 @@ Estado de todas: **Completada**. El campo de horas queda para que lo llene quien
 | 16 | T5 (frontend): pantalla «Venta a bordo» con tramo, asiento libre, total a cobrar y boleto con QR imprimible; enlace desde el viaje en curso. | `2050d62` · `frontend/pages/venta-a-bordo.html` |
 | 17 | T7: reporte imprimible del viaje finalizado para el chofer asignado: ruta, bus, chofer, inicio y fin, totales (vendidos, abordaron, no abordaron, ventas a bordo y efectivo) y lista de pasajeros. | `24b66cb` · `tickets/application/get-driver-trip-report.js`, `frontend/pages/reporte-viaje-chofer.html` |
 | 18 | Registrar las decisiones y la evidencia de T5, T6 y T7. | commit `docs(chofer): registra T5 a T7…` · `pruebas-t5-t7.txt`, `integracion-t5-t7.txt` |
+| 19 | Integrar `develop` (CRF-000043 y CRF-000065) para resolver los conflictos de la PR #205 y renombrar las dos migraciones del chofer, sin cambiar su contenido, para que corran después de las de develop. | commit `merge(chofer): integra develop…` · `backend/scripts/migration-catalog.js` |
 
 ---
 
@@ -118,7 +119,7 @@ Evidencia común: rama `feature/CRF-000030-modulo-usuario-chofer` · `docs/evide
 **Cumplimiento del plan de rollout:** Cumplido con desviaciones.
 
 **Desviaciones encontradas:**
-> 1. Las migraciones se renombraron (1794580000000-driver-role y 1794590000000-trip-driver-operations) para correr después de las de CRF-000069; no se habían publicado. 2. Se corrigió el Dockerfile del frontend, que no publicaba la pantalla de abordaje de CRF-000069 (H5). 3. Por decisión de Edwin, al finalizar el viaje el abordaje también se cierra para el oficinista y el administrador. 4. Con autorización de Edwin, tres pruebas del frontend que usaban DRIVER como rol de ejemplo desconocido ahora usan CONTROLLER (H4). 5. Por decisión de Edwin, la venta a bordo no se cierra a la hora programada de salida de la parada; Hojas de ruta tiene una lectura propia para ese caso, usada solo por el chofer. 6. La prueba de T6 en el archivo de CRF-000069 cambió su viaje de ejemplo por un identificador UUID y simula las consultas de viajes y asientos; la verificación con el servidor real está en la prueba propia del chofer.
+> 1. Las migraciones se renombraron (1794620000000-driver-role y 1794630000000-trip-driver-operations) para correr después de las de CRF-000069, CRF-000043 y CRF-000065 de develop; su contenido no cambió. 2. Se corrigió el Dockerfile del frontend, que no publicaba la pantalla de abordaje de CRF-000069 (H5). 3. Por decisión de Edwin, al finalizar el viaje el abordaje también se cierra para el oficinista y el administrador. 4. Con autorización de Edwin, tres pruebas del frontend que usaban DRIVER como rol de ejemplo desconocido ahora usan CONTROLLER (H4). 5. Por decisión de Edwin, la venta a bordo no se cierra a la hora programada de salida de la parada; Hojas de ruta tiene una lectura propia para ese caso, usada solo por el chofer. 6. La prueba de T6 en el archivo de CRF-000069 cambió su viaje de ejemplo por un identificador UUID y simula las consultas de viajes y asientos; la verificación con el servidor real está en la prueba propia del chofer.
 
 **Incidencias pendientes:**
 > Registrar en el expediente las respuestas a las condiciones del CCC (D1) para que David las confirme. H6: la prueba boarding.http.test.js de CRF-000069 deja boletos en la base y hace fallar otra suite según el orden; corresponde a CRF-000069. H2 y H3: suites de integración de develop con listas TRUNCATE desactualizadas.

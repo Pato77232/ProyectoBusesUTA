@@ -1,5 +1,11 @@
 # Reglas de negocio
 
+> Precisión de CRF-000043 (C-05), aprobada por el CCC: en el calendario diario de la hoja un bus
+> cubre como máximo una frecuencia por día. El día es la fecha local de salida, así que una
+> salida nocturna que llega al día siguiente pertenece a la fecha en que sale. Antes de validar,
+> el personal puede intercambiar unidades entre celdas y la regla se vuelve a comprobar. La
+> programación manual anterior conserva su contrato. [Contrato y límites](specs/CRF-000043.md).
+
 > Precisión de CRF-000041, 1 de diciembre de 2026, confirmada por David: el nuevo
 > calendario diario automático toma todas las frecuencias registradas activas y
 > buses activos del grupo. Requiere B >= F + 2 y genera B días y B posiciones,

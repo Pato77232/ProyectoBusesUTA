@@ -1,0 +1,34 @@
+[
+  {
+    "file": "backend/scripts/migration-catalog.js",
+    "textualConflict": true
+  },
+  {
+    "file": "backend/tests/integration/migration-catalog.test.js",
+    "textualConflict": false
+  },
+  {
+    "file": "backend/tests/integration/route-sheets/route-sheet-routes.test.js",
+    "textualConflict": true
+  },
+  {
+    "file": "backend/tests/unit/migration-catalog.test.js",
+    "textualConflict": true
+  },
+  {
+    "file": "docs/estado-proyecto.md",
+    "textualConflict": true
+  },
+  {
+    "file": "frontend/Dockerfile",
+    "textualConflict": true
+  },
+  {
+    "file": "frontend/pages/cooperativas.html",
+    "textualConflict": true
+  },
+  {
+    "file": "frontend/pages/operaciones-cooperativa.html",
+    "textualConflict": false
+  }
+]

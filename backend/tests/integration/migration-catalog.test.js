@@ -219,6 +219,8 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
         .filter((table) => !Object.hasOwn(before.data, table))
         .sort(),
     ).toEqual([
+      'advertising_contracts',
+      'advertising_routes',
       'auth_email_actions',
       'auth_guest_buyers',
       'auth_guest_sessions',
@@ -746,5 +748,26 @@ test('down de estado de cooperativa rechaza INACTIVE y conserva datos y esquema'
     expect(
       (await pool.query('SELECT id,name FROM cooperatives WHERE id=$1', [cooperativeId])).rows,
     ).toEqual([{ id: cooperativeId, name: 'Cooperativa inactiva' }]);
+  });
+});
+
+test('CRF-000065 actualiza el prefijo de develop con C-05 sin reordenar su historial', async () => {
+  await database(async ({ pool, url }) => {
+    // CRF-000030 registra después sus dos migraciones del chofer, que también se aplican aquí.
+    const developNames = activeNames.slice(0, -5);
+    expect(developNames.at(-1)).toBe('1794580000000-route-rotation-bus-day');
+    await rawRun(url, developNames);
+    const before = (await pool.query('SELECT id,name FROM pgmigrations ORDER BY id')).rows;
+    await migrate(url);
+    const after = (await pool.query('SELECT id,name FROM pgmigrations ORDER BY id')).rows;
+    expect(after.slice(0, before.length)).toEqual(before);
+    expect(after.map((row) => row.name)).toEqual(activeNames);
+    expect(after.slice(before.length).map((row) => row.name)).toEqual([
+      '1794590000000-advertising-contracts',
+      '1794600000000-advertising-agreement-reference',
+      '1794610000000-advertising-planned-routes',
+      '1794620000000-driver-role',
+      '1794630000000-trip-driver-operations',
+    ]);
   });
 });

@@ -12,7 +12,7 @@
 | Regla del proyecto: el rol Chofer se habilita según CRF-000030 | `AGENTS.md`, `docs/business-rules.md` |
 | `DRIVER` como rol de cooperativa: exige `cooperative_id`; no inicia sesión ni conserva la sesión si su cooperativa está inactiva | `auth/domain/identity.js`, `auth/application/login.use-case.js`, `auth/application/authenticate.use-case.js` |
 | Alta `POST /api/v1/auth/drivers`, solo para `COOPERATIVE_ADMIN` y en su propia cooperativa | `create-driver.use-case.js`, `pg-auth.repository.js`, `auth-router.js`, `auth/index.js`, `domain/ports.md` |
-| Migración `1794580000000-driver-role`: los CHECK de `users` admiten `DRIVER`. La reversión se niega mientras existan choferes. | `migrations/`, `scripts/migration-catalog.js` |
+| Migración `1794620000000-driver-role`: los CHECK de `users` admiten `DRIVER`. La reversión se niega mientras existan choferes. | `migrations/`, `scripts/migration-catalog.js` |
 | Pruebas | `tests/unit/auth/driver-role.test.js`, `tests/integration/auth/driver-role.http.test.js`. Las pruebas del catálogo de migraciones se actualizaron para registrar la migración nueva. |
 
 El chofer no recibe ningún permiso existente: todas las rutas autorizan por lista de roles y `DRIVER` no se agregó a ninguna.
@@ -21,7 +21,7 @@ El chofer no recibe ningún permiso existente: todas las rutas autorizan por lis
 
 Estas pruebas fijan el catálogo y el esquema; toda migración nueva debe registrarse en ellas. Ninguna se desactivó ni se debilitó:
 
-- `tests/unit/migration-catalog.test.js`: el catálogo pasa de 53 a 54 migraciones y se comprueba la posición exacta de `1794580000000-driver-role`.
+- `tests/unit/migration-catalog.test.js`: el catálogo pasa de 53 a 54 migraciones y se comprueba la posición exacta de `1794620000000-driver-role`.
 - `tests/integration/migration-catalog.test.js`: al actualizar desde develop, los CHECK de `users` deben quedar exactamente con `DRIVER` después de `CLERK`. Sigue el mismo patrón que ya usaba para `ACCESSIBLE` en `bus_seats`.
 
 ## Resultados
@@ -50,7 +50,7 @@ Detalle en [pruebas.txt](pruebas.txt) e [integracion.txt](integracion.txt).
 | T1c | Asignación de chofer por viaje publicado (API y pantalla) | `route-sheets/application/use-cases/manage-trip-drivers.use-case.js`, `pg-trip-operation-repository.js`, `trip-driver.controller.js`, `route-sheet.routes.js`; `frontend/pages/choferes-hoja.html`, `src/route-sheets/trip-drivers-*.js`, `list-controller.js`, `list-view.js` |
 | T2 | Panel del chofer con sus viajes | `operate-driver-trips.use-case.js`; `frontend/pages/viajes-chofer.html`, `src/driver/` |
 | T3 | Inicio en la ventana de 60 min antes de la salida y fin | `domain/services/trip-operation-rules.js`, `domain/errors/trip-operation-errors.js` |
-| Datos | Migración `1794590000000-trip-driver-operations`, sin FK y con reversión protegida | `migrations/`, `scripts/migration-catalog.js`, `domain/ports/trip-operation-ports.md` |
+| Datos | Migración `1794630000000-trip-driver-operations`, sin FK y con reversión protegida | `migrations/`, `scripts/migration-catalog.js`, `domain/ports/trip-operation-ports.md` |
 | Publicación | Páginas y `src/driver` en la imagen; pruebas y lint de `driver` en `package.json` | `frontend/Dockerfile`, `frontend/package.json` |
 
 Pruebas existentes actualizadas para registrar la migración nueva (mismo patrón de CRF-000066): `tests/unit/migration-catalog.test.js` (55 → 56) y la lista de tablas nuevas de `tests/integration/migration-catalog.test.js`.
@@ -64,7 +64,7 @@ Resultados en [pruebas-t1b-t3.txt](pruebas-t1b-t3.txt) e [integracion-t1b-t3.txt
 
 ## T4 · Abordaje por QR del chofer (e353cca, 653d78c, 0746d23, ac5ffae)
 
-Antes de T4 se integró develop con CRF-000069 (`075e586`). Las migraciones locales, nunca publicadas, se renombraron a `1794580000000-driver-role` y `1794590000000-trip-driver-operations` para correr después de `1794570000000-ticket-boardings`.
+Antes de T4 se integró develop con CRF-000069 (`075e586`). Las migraciones locales, nunca publicadas, se renombraron a `1794580000000-driver-role` y `1794590000000-trip-driver-operations` para correr después de `1794570000000-ticket-boardings`. Al resolver los conflictos de la PR #205 con develop (CRF-000043 y CRF-000065, que publicaron `1794580000000` a `1794610000000`), se renombraron otra vez, sin cambiar su contenido, a `1794620000000-driver-role` y `1794630000000-trip-driver-operations`.
 
 | Cambio | Archivos |
 |---|---|

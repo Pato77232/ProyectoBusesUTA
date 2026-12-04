@@ -20,6 +20,7 @@ function createApp({
   payments,
   bookings,
   search,
+  advertising,
   tickets,
   pool,
   trustProxy = false,
@@ -75,6 +76,7 @@ function createApp({
 
   if (bookings) app.use(`${API_PREFIX}/bookings`, bookings.router);
   if (search) app.use(`${API_PREFIX}/trips`, search.router);
+  if (advertising) app.use(`${API_PREFIX}/advertising`, advertising.router);
   if (bookings?.benefitRequestRouter)
     app.use(API_PREFIX + '/booking-benefit-requests', bookings.benefitRequestRouter);
   if (bookings?.benefitReviewRouter)

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Publicidad de rutas · transViaje</title>
+  <link rel="stylesheet" href="/assets/vendor/bootstrap-5.3.8/bootstrap.min.css" />
+  <link rel="stylesheet" href="/src/styles/app.css" /><link rel="stylesheet" href="/src/styles/admin.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header"><div class="container"><a href="/">transViaje</a></div></header>
+  <main class="container admin-layout" id="contenido" tabindex="-1">
+    <h1>Publicidad de rutas</h1>
+    <p id="ad-status" role="status" aria-live="polite">Comprobando tu sesión…</p>
+    <a href="/pages/login.html">Iniciar sesión</a>
+    <section id="ad-contract" class="admin-card" hidden>
+      <h2>Registrar acuerdo</h2><p>El pago se realiza fuera de la aplicación. El cambio de cupo es inmediato.</p>
+      <form id="contract-form">
+        <label for="ad-coop">Cooperativa</label><select class="form-select" id="ad-coop" required></select>
+        <label for="ad-quota">Cupo mensual</label><input class="form-control" id="ad-quota" type="number" min="0" max="10000" required />
+        <label for="ad-reference">Referencia u observación (opcional)</label><textarea class="form-control" id="ad-reference" maxlength="500"></textarea>
+        <button class="btn btn-dark mt-3" type="submit">Guardar acuerdo</button>
+      </form>
+    </section>
+    <section id="ad-routes" class="admin-card" hidden>
+      <h2>Rutas patrocinadas</h2><p id="ad-quota-summary"></p>
+      <p>Los anuncios vencen al finalizar el mes en Ecuador y no se reactivan automáticamente.</p>
+      <form id="route-form">
+        <label for="ad-trip">Viaje planificado · ruta completa</label><select class="form-select" id="ad-trip" required></select>
+        <p>Selecciona una salida publicada. Se patrocina su ruta completa durante el mes.</p>
+        <button class="btn btn-dark mt-3" type="submit">Destacar ruta</button>
+      </form>
+      <h3 class="mt-4">Rutas activas este mes</h3><ul id="ad-list"></ul>
+    </section>
+  </main>
+  <script type="module" src="/src/admin/advertising-page.js"></script>
+</body></html>
