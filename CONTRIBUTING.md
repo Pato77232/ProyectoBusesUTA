@@ -14,14 +14,22 @@ Configurar la identidad Git propia antes de crear commits. No suplantar a otro i
 
 Los recursos frontend están versionados localmente y sus pruebas usan herramientas del backend; no instalar dependencias nuevas sin avisar y justificarlo.
 
+## Cómo evolucionó el proceso
+
+Durante el primer mes se trabajó con specs e identificadores locales, antes de incorporar el control formal de cambios en la asignatura. Más adelante, el equipo construyó su software de control de cambios y comenzó a utilizar solicitudes CRF, decisiones del Comité de Control de Cambios (CCC) y seguimiento en GitHub Issues.
+
+Las referencias antiguas se conservan como parte de esa etapa. No es necesario renombrar tareas anteriores ni atribuirles aprobaciones retroactivas. Para cambios actuales, sigue el proceso descrito a continuación.
+
 ## Elegir y preparar un cambio
 
-1. Consultar el [estado](docs/estado-proyecto.md), las ramas accesibles y las specs para evitar duplicar trabajo. Verificar fecha/commit de la evidencia.
-2. Elegir una tarea pequeña y crear o actualizar `docs/specs/<ID>.md` antes de implementar. Registrar objetivo, reglas RN, responsable, dependencias, aceptación y cómo probar.
-3. Resolver las decisiones de negocio con las personas afectadas según [equipo-y-acuerdos](docs/equipo-y-acuerdos.md); registrar solo respuestas reales. Los detalles reversibles dentro de un alcance autorizado no requieren inventar un comité.
-4. Trabajar en una rama propia y preparar cambios por unidad lógica.
+1. Consultar el [estado](docs/estado-proyecto.md), las ramas y las specs para evitar duplicar trabajo.
+2. Registrar la solicitud en el software de control de cambios y consultar su evaluación, autorización y condiciones aplicables en el expediente. Una propuesta no autoriza su implementación.
+3. Comprobar la asignación y el issue de GitHub asociado. Mantener el identificador CRF como vínculo entre el expediente, el issue y el repositorio.
+4. Crear o actualizar `docs/specs/<ID>.md` antes de implementar: objetivo, alcance autorizado, reglas RN, responsable, dependencias, criterios de aceptación y pruebas. Referenciar el issue y las decisiones reales del expediente.
+5. Resolver las decisiones necesarias según [equipo-y-acuerdos](docs/equipo-y-acuerdos.md), reutilizando las aprobaciones vigentes. Si cambia el alcance autorizado, registrar el cambio y obtener la decisión correspondiente antes de implementar la parte afectada.
+6. Continuar en la rama de la tarea o preparar una rama propia; implementar, probar y registrar evidencias antes de solicitar revisión.
 
-Se mantienen IDs locales de specs hasta confirmar un gestor externo. La constitución del CCB está pendiente en el registro del equipo: esta guía no designa miembros, fija plazos de respuesta ni presupone un dashboard en funcionamiento.
+El expediente conserva las decisiones de control de cambios; GitHub registra el trabajo técnico y la spec conecta ambos. No inventar identificadores, integrantes del CCC, asignaciones ni aprobaciones.
 
 ## Ramas y versiones
 
@@ -33,7 +41,7 @@ Se mantienen IDs locales de specs hasta confirmar un gestor externo. La constitu
 | `develop` | Integración del equipo | Mediante PR |
 | `main` | Versiones de entrega | Mediante PR |
 
-Ejemplos de formato: `feature/DOCS-01-actualiza-documentacion-general`, `feature/FREQ-03-desactivacion-segura`. Un ejemplo no crea una asignación ni autorización nueva.
+Ejemplo actual: `feature/CRF-000070-citacion-y-mejora-readme`, asociado al [issue #208](https://github.com/Pato77232/ProyectoBusesUTA/issues/208) y a la [spec CRF-000070](docs/specs/CRF-000070.md). Las ramas históricas conservan sus identificadores originales.
 
 Las protecciones remotas y checks deben comprobarse en GitHub; esta guía no acredita que estén configurados. No hacer push directo a `main`/`develop` ni reescribir historia compartida. Las operaciones de merge, publicación y tags corresponden a las personas autorizadas. Codex solo trabaja en `feature/*` o `hotfix/*`, no ejecuta push/merge/rebase/tags ni cambia a `main`/`develop`.
 
@@ -44,9 +52,10 @@ Versiones exclusivamente `MAJOR.MINOR.PATCH`, tags `vMAJOR.MINOR.PATCH`, sin suf
 Formato definido en [conventions.md](docs/conventions.md): tipo en inglés, alcance y descripción en español, verbo en imperativo, sin punto final, máximo 72 caracteres en el título. Un commit contiene un cambio lógico.
 
 ```text
-docs(docs): actualiza las guías generales del proyecto
+docs(docs): actualiza la guía de contribución
 
-Refs: docs/specs/DOCS-01.md
+Refs: docs/specs/CRF-000070.md
+Refs: #208
 ```
 
 Tipos acordados: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`. Alcances: `autenticacion`, `cooperativas`, `flota`, `frecuencias`, `hojas-ruta`, `busqueda`, `reservas`, `pagos`, `boletos`, `infra`, `docs`. Usar `!` o `BREAKING CHANGE:` al describir una incompatibilidad real.
@@ -81,7 +90,7 @@ Si cambia la composición del servidor, verificar el arranque real. Las pruebas 
 Abrir PR desde la rama de trabajo hacia `develop` para cambios normales, con título de Conventional Commit. Incluir:
 
 - Problema y comportamiento final, alcance y reglas RN pertinentes.
-- Spec local, dependencias o decisiones pendientes.
+- Identificador CRF, issue asociado y spec; decisiones del expediente que afectan al cambio, dependencias y pendientes.
 - Cómo probar, resultados reales y evidencia visual si corresponde.
 - Fallos conservados y límites conocidos, sin describir una ejecución fallida como aprobada.
 - Herramienta de IA utilizada y responsabilidad humana del autor.
@@ -99,5 +108,6 @@ Una tarea no está cerrada solo porque existe código o un PR. Verificar:
 - Documentación y fila de [estado](docs/estado-proyecto.md) actualizadas con fecha/commit conocido.
 - Revisión y aprobación por otro integrante.
 - Integración y comprobación en `develop`, con evidencia antes de marcar Integrada/Cerrada.
+- Resultado y referencias de pruebas, PR y commit de integración registrados en el expediente de control de cambios según corresponda. La aprobación de la solicitud no sustituye la revisión de la implementación.
 
 Para uso de IA, seguir [AI-USAGE.md](docs/AI-USAGE.md) y [flujo-codex.md](docs/flujo-codex.md). Las contribuciones deben respetar los acuerdos del equipo; consultar al responsable ante ambigüedades sin inventar aprobaciones, compromisos o políticas aún no adoptadas.

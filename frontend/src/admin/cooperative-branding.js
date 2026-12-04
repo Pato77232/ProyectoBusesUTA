@@ -1,13 +1,31 @@
-import { createApiClient } from "../api/api-client.js";
-import { PROFILE_PATH, SESSION_PATH, brandingFor, isStaff } from "./cooperative-profile-core.js";
+import { brandingColors } from "./branding-colors.js";
+import {
+  PROFILE_PATH,
+  SESSION_PATH,
+  brandingFor,
+  isStaff,
+} from "./cooperative-profile-core.js";
 
 // CRF-000060: el personal ve el logo, el nombre y los colores de su cooperativa.
 export function applyBranding(document, branding) {
   if (!branding) return false;
   const root = document.documentElement;
-  if (branding.primaryColor) root.style.setProperty("--coop-primary", branding.primaryColor);
-  if (branding.secondaryColor)
-    root.style.setProperty("--coop-secondary", branding.secondaryColor);
+  const colors = brandingColors(branding);
+  root.style.setProperty("--coop-primary", colors["--coop-primary"]);
+  root.style.setProperty("--coop-secondary", colors["--coop-secondary"]);
+  // El contraste acompaña al tema del cuerpo, también en documentos embebidos.
+  document.body.style?.setProperty(
+    "--coop-on-primary",
+    colors["--coop-on-primary"],
+  );
+  document.body.style?.setProperty(
+    "--coop-on-secondary",
+    colors["--coop-on-secondary"],
+  );
+  document.body.style?.setProperty(
+    "--coop-readable-primary",
+    colors["--coop-readable-primary"],
+  );
   document.body.classList.add("coop-branded");
   const header = document.querySelector(".site-header .container");
   if (!header) return true;
@@ -19,6 +37,13 @@ export function applyBranding(document, branding) {
     logo.className = "coop-logo";
     logo.src = branding.logoSrc;
     logo.alt = `Logo de ${branding.name}`;
+    logo.addEventListener?.(
+      "error",
+      () => {
+        logo.hidden = true;
+      },
+      { once: true },
+    );
     identity.append(logo);
   }
   const name = document.createElement("span");
@@ -41,6 +66,3 @@ export async function loadCooperativeBranding({ client, document }) {
     return false;
   }
 }
-
-if (typeof window !== "undefined" && window.document?.body)
-  loadCooperativeBranding({ client: createApiClient(), document: window.document });

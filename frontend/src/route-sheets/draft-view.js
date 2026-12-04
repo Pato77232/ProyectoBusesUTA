@@ -8,7 +8,8 @@ export function createDraftView(document) {
       for (const name of ["busGroupId", "routeDate", "notes"])
         form.elements[name].value = "";
     },
-    render({ mode, message, groups, locked, created }) {
+    render({ mode, message, groups, locked, created, hidden = false }) {
+      find("#draft-panel").hidden = hidden;
       const selected = select.value;
       select.replaceChildren();
       const placeholder = document.createElement("option");

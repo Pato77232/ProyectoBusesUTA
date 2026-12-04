@@ -8,7 +8,7 @@ const IMAGE_CACHE = {
   [TRIP_IMAGE_KINDS.COOPERATIVE_LOGO]: 'public, no-cache',
 };
 
-module.exports = ({ search, upcoming, tripImage, tripBus }) => {
+module.exports = ({ search, upcoming, tripImage, tripBus, tripBranding }) => {
   const router = express.Router();
   // SEARCH-02: próximas salidas sin escribir origen, destino y fecha.
   router.get('/upcoming', async (req, res) => {
@@ -36,6 +36,10 @@ module.exports = ({ search, upcoming, tripImage, tripBus }) => {
   router.get('/:tripId/bus', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.json(await tripBus({ tripId: req.params.tripId, query: req.query }));
+  });
+  router.get('/:tripId/branding', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(await tripBranding({ tripId: req.params.tripId, query: req.query }));
   });
   return router;
 };

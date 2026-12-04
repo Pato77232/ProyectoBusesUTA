@@ -138,37 +138,39 @@ test("criterio 4: un intercambio sobre un calendario ya inválido no se acepta",
   );
 });
 
-test("criterio 3: un intercambio suelto se rechaza al guardar y se compensa en otro día", () => {
-  // programmingBody exige identificadores UUID, como los que entrega el servidor.
+test("CRF-000071 (excepción del CCC): un intercambio suelto con reserva se guarda; la regla por día se mantiene", () => {
+  const uuidBuses = Array.from({ length: 4 }, (_, i) => ({
+    id: randomUUID(),
+    unitNumber: i + 1,
+    status: "ACTIVE",
+  }));
+  const uuidFrequencies = [
+    frequency(randomUUID(), "07:00", 420, 600),
+    frequency(randomUUID(), "13:00", 780, 960),
+  ].map((f) => ({ ...f, stops: [], antResolutionNumber: "ANT-QA" }));
   const context = {
     sheet: { routeDate: "2026-12-01" },
-    buses: buses.map((bus) => ({ ...bus, id: randomUUID() })),
-    frequencies: [
-      frequency(randomUUID(), "07:00", 420, 600),
-      frequency(randomUUID(), "13:00", 780, 960),
-    ],
+    buses: uuidBuses,
+    frequencies: uuidFrequencies,
+    programming: { revision: 0 },
   };
   const model = createDailyProgramming(context, randomUUID);
-  const swap = (calendar, day) =>
-    swapCalendarBus(calendar, {
-      row: 0,
-      day,
-      unit: calendar.rows[2].busIds[day],
-    });
-  const once = swap(model.rotationCalendar, 1);
-  const single = createDailyProgramming(context, randomUUID, {
-    ...model,
-    rotationCalendar: once,
+  const unit = model.rotationCalendar.rows[2].busIds[0];
+  const single = swapCalendarBus(model.rotationCalendar, {
+    row: 0,
+    day: 0,
+    unit,
   });
-  assert.throws(
-    () => programmingBody(single, context),
-    /pasar una sola vez por cada fila/,
+  // Un intercambio suelto ya no se rechaza por repetir fila: el guardado lo acepta.
+  assert.doesNotThrow(() =>
+    programmingBody({ ...model, rotationCalendar: single }, context),
   );
-  // Repetir el intercambio el día 4 cierra la compensación; el guardado real con el
-  // contexto del servidor se prueba en backend/tests/integration/route-sheets/bus-day-rule.test.js.
-  const compensated = swap(once, 3);
-  for (const row of compensated.rows)
-    assert.equal(new Set(row.busIds).size, row.busIds.length);
+  // La regla por día sigue en pie: un bus nunca ocupa dos posiciones el mismo día.
+  for (let day = 0; day < single.rows[0].busIds.length; day++)
+    assert.equal(
+      new Set(single.rows.map((r) => r.busIds[day])).size,
+      single.rows.length,
+    );
 });
 
 test("tras cualquier intercambio no queda ninguna posición sin cubrir", () => {

@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Si utilizas transViaje en un trabajo académico, cita este software con estos datos."
+type: software
+title: "transViaje — gestión y venta de pasajes interprovinciales"
+abstract: "Proyecto académico del Grupo 2 de la asignatura de Manejo y Configuración del Software, Universidad Técnica de Ambato. Plataforma web para cooperativas de transporte interprovincial de Ecuador."
+authors:
+  - family-names: Amaguaña
+    given-names: Shirley
+  - family-names: Caraguay
+    given-names: Edwin
+  - family-names: Coello
+    given-names: Leslie
+  - family-names: Cuenca
+    given-names: David
+  - family-names: Toapanta
+    given-names: Pablo
+repository-code: "https://github.com/Pato77232/ProyectoBusesUTA"
+url: "https://github.com/Pato77232/ProyectoBusesUTA"
+license: GPL-3.0-only
+version: 1.4.0
+date-released: 2026-12-04
+keywords:
+  - transporte interprovincial
+  - Ecuador
+  - venta de pasajes
+  - gestión de configuración

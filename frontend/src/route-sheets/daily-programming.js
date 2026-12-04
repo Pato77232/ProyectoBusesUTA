@@ -126,6 +126,7 @@ export function dailyCalendar(model, context) {
     rows: model.rotationCalendar.rows.map((r, index) => {
       const f = context.frequencies.find((v) => v.id === r.frequencyId);
       return {
+        reserve: !f,
         label: f
           ? `${f.origin} → ${f.destination} · ${f.departureTime}`
           : `Descanso ${index - model.rotationCalendar.rows.filter((v) => v.frequencyId !== null).length + 1} · día completo`,

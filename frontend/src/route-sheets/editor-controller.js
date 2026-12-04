@@ -173,8 +173,11 @@ export function createEditorController({
       view.touch(state);
     }
   }
+  // CRF-000071: solo el administrador de la cooperativa modifica la hoja.
+  const canEdit = () => state.actorRole === "COOPERATIVE_ADMIN";
   function editable() {
     return (
+      canEdit() &&
       state.context?.sheet.status === "DRAFT" &&
       !state.busy &&
       !state.blocked &&
@@ -551,7 +554,9 @@ export function createEditorController({
     store: operationStore,
   });
   return {
-    reviewLifecycle: lifecycle.review,
+    reviewLifecycle: (kind) => {
+      if (canEdit()) lifecycle.review(kind);
+    },
     load,
     reload,
     edit,

@@ -1,4 +1,6 @@
-# Trabajar con Codex sin Jira
+# Trabajar con Codex y el control de cambios
+
+Durante el primer mes el equipo utilizó specs e identificadores locales. Después construyó y adoptó su software de control de cambios, junto con las convenciones CRF y el seguimiento en GitHub Issues. Las referencias de esa primera etapa conservan su validez histórica. El proceso actual se detalla en [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Empezar por el nombre
 
@@ -12,13 +14,13 @@ La skill compartida se puede invocar como `$guia-proyecto`. Si una instalación 
 
 ## Una tarea de principio a fin
 
-1. **Elegir:** confirmar una tarea pequeña del registro con responsable y revisor. Si es una propuesta, redactar su spec y resolver sus requisitos antes de programar. No crear una spec por cada conversación.
+1. **Elegir:** comprobar el expediente CRF, su autorización y condiciones, el issue asociado y la asignación; confirmar una tarea pequeña del registro con responsable y revisor. Si es una propuesta, redactar su spec y resolver sus requisitos antes de programar. No crear una spec por cada conversación.
 2. **Acordar:** registrar alcance, dependencias y autorización humana en la spec. Para contratos compartidos seguir [equipo-y-acuerdos.md](equipo-y-acuerdos.md). Reutilizar acuerdos ya aprobados; no pedirlos de nuevo sin motivo.
-3. **Preparar Git:** comprobar rama y cambios locales; actualizar la referencia remota si está permitido. Preparar `feature/<ID-spec>-<descripcion>` desde develop actualizado sin sobrescribir trabajo. Continuar en la rama existente si es la misma tarea; no cambiar a main/develop. La persona ejecuta las operaciones que AGENTS.md prohíbe al agente.
+3. **Preparar Git:** comprobar rama y cambios locales; actualizar la referencia remota si está permitido. Preparar `feature/<ID-CRF>-<descripcion>` desde develop actualizado sin sobrescribir trabajo. Continuar en la rama existente si es la misma tarea; no cambiar a main/develop. La persona ejecuta las operaciones que AGENTS.md prohíbe al agente.
 4. **Planificar:** leer reglas, ADR y código; dividir implementación y pruebas en pasos cortos que se puedan explicar. Señalar contratos, archivos compartidos y criterios SOLID/usabilidad aplicables.
 5. **Implementar y aprender:** hacer un paso autorizado, explicar los conceptos nuevos y comprobarlo. Preguntar solo por información o acuerdos necesarios; no bloquear por detalles internos que pueden decidirse dentro de la spec.
 6. **Verificar:** desde backend ejecutar lint, formato y pruebas; para PostgreSQL seguir [testing-database.md](testing-database.md). Si se toca composición, comprobar server.js y el arranque. Para pantallas, ejecutar los escenarios de [calidad.md](calidad.md). No declarar verificado lo no ejecutado.
-7. **Preparar revisión:** revisar diff y alcance, actualizar la spec y solo las filas relacionadas del estado. Sugerir commits atómicos con `Refs: docs/specs/<ID>.md`; Codex solo los ejecuta si la persona los solicita explícitamente. Indicar asistencia de IA real.
+7. **Preparar revisión:** revisar diff y alcance, actualizar la spec y solo las filas relacionadas del estado. Sugerir commits atómicos con `Refs: docs/specs/<ID>.md` y una referencia al issue real; Codex solo los ejecuta si la persona los solicita explícitamente. Indicar asistencia de IA real.
 8. **PR y revisión humana:** la persona publica la rama y abre PR hacia develop. Otro integrante revisa código, pruebas, SOLID y usabilidad aplicable. Codex puede ayudar, pero su veredicto no es aprobación humana.
 9. **Integrar y cerrar:** la persona autorizada integra. Registrar PR, commit de integración y verificación posterior. No cerrar tareas porque terminó una sesión de Codex.
 
@@ -59,4 +61,4 @@ Son modos de trabajo de una misma guía, no agentes independientes ni permisos t
 
 La spec conserva alcance, acuerdos y resultados; el registro resume estado/dependencias y enlaza a ella. Commits y PR permiten seguir **spec → decisión → cambio → revisión → integración → verificación**. Los chats ayudan a trabajar, pero no son la única evidencia ni requieren copiar conversaciones completas. No guardar secretos ni datos personales en ejemplos/capturas.
 
-La asignación no cambia por recomendación de Codex: confirmar con las personas afectadas y registrar la decisión. La revisión académica del 4 de noviembre mantiene [su protocolo](errores-inducidos.md), sin inventar defectos ni ocultar fallos. Jira o GitHub Issues se decidirá después de esa revisión.
+La asignación no cambia por recomendación de Codex: confirmar con las personas afectadas y registrar la decisión. La revisión académica del 4 de noviembre mantiene [su protocolo](errores-inducidos.md), sin inventar defectos ni ocultar fallos. Actualmente el expediente de control de cambios registra las decisiones y GitHub Issues el seguimiento técnico. Enlazar CRF, issue, spec, pruebas y PR sin atribuir aprobaciones adicionales a las personas que no las hayan emitido.

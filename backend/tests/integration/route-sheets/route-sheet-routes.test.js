@@ -111,7 +111,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   assertTestDatabase();
   await pool.query(
-    'TRUNCATE advertising_routes, advertising_contracts, cooperative_logos, route_sheet_versions, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives',
+    'TRUNCATE advertising_routes, advertising_contracts, cooperative_logos, route_sheet_versions, route_sheet_trip_bus_replacements, route_sheet_bus_replacements, bus_seat_type_assignments, seat_types, seat_layout_versions, seat_layouts, route_sheet_renewals, route_sheet_trips, route_sheet_commercial_inventories, route_sheet_commercial_cycles, route_sheet_commercial_series, route_sheet_programming_blocks, route_sheet_transfers, route_sheet_service_points, route_sheet_bus_availability, route_sheet_required_services, route_sheet_programming_ids, route_sheet_programmings, bus_photos, bus_seats, buses, route_sheet_modification_logs, route_sheet_cycles, route_sheet_rest_days, route_sheet_assignments, route_sheets, bus_groups, auth_sessions, customer_profiles, users, frequency_segment_prices, frequency_stops, frequencies, cooperatives CASCADE',
   );
   cooperativeId = await createCooperative('Cooperativa de prueba');
   anotherCooperativeId = await createCooperative('Otra cooperativa');
@@ -184,20 +184,27 @@ test('obtener ventana de compra retorna maxCycles 2', async () => {
   expect(body.purchaseWindow.cycleLengthWeeks).toBe(2);
 });
 
-test('CRF-44: oficinista crea y consulta hojas propias con identidad de sesión', async () => {
+test('CRF-71: oficinista consulta hojas propias pero no las crea', async () => {
   await createUser('clerk44@example.ec', 'CLERK', cooperativeId);
   const busGroupId = await createBusGroup(cooperativeId);
   const browser = new Browser();
   await browser.signIn('clerk44@example.ec');
   const body = { busGroupId, routeDate: '2026-12-04' };
-  expect((await browser.request('/api/v1/route-sheets', 'POST', body, '')).status).toBe(403);
-  const response = await browser.request('/api/v1/route-sheets', 'POST', body);
+  const rejected = await browser.request('/api/v1/route-sheets', 'POST', body);
+  expect(rejected.status).toBe(403);
+  const sheets = async () => (await (await browser.request('/api/v1/route-sheets')).json()).routeSheets;
+  const before = await sheets();
+  const admin = new Browser();
+  await admin.signIn('coadmin@example.ec');
+  const response = await admin.request('/api/v1/route-sheets', 'POST', body);
   expect(response.status).toBe(201);
   const { routeSheet } = await response.json();
   expect(routeSheet.cooperativeId).toBe(cooperativeId);
-  expect((await browser.request('/api/v1/route-sheets')).status).toBe(200);
+  const listed = await sheets();
+  expect(listed).toHaveLength(before.length + 1);
+  expect(listed.map((sheet) => sheet.id)).toContain(routeSheet.id);
   const foreign = await createBusGroup(anotherCooperativeId, 'Ajeno');
-  const denied = await browser.request('/api/v1/route-sheets', 'POST', { ...body, busGroupId: foreign });
+  const denied = await admin.request('/api/v1/route-sheets', 'POST', { ...body, busGroupId: foreign });
   expect((await denied.json()).error.code).toBe('BUS_GROUP_NOT_FROM_COOPERATIVE');
   const other = new Browser();
   await other.signIn('other@example.ec');
@@ -207,6 +214,21 @@ test('CRF-44: oficinista crea y consulta hojas propias con identidad de sesión'
   expect((await browser.request(`/api/v1/route-sheets/${foreignSheet.id}/editor`)).status).toBe(404);
   expect((await browser.request(`/api/v1/route-sheets/${routeSheet.id}/renewals`, 'POST', {})).status).toBe(403);
   expect((await browser.request(`/api/v1/route-sheets/${routeSheet.id}/bus-replacements`, 'POST', {})).status).toBe(403);
+  const sheetPath = `/api/v1/route-sheets/${routeSheet.id}`;
+  const writes = [
+    ['POST', '/publish'],
+    ['POST', '/generate-cycles'],
+    ['POST', '/assignments'],
+    ['DELETE', '/assignments/00000000-0000-4000-8000-000000000000'],
+    ['POST', '/rest-days'],
+    ['DELETE', '/rest-days/00000000-0000-4000-8000-000000000000'],
+    ['PUT', '/programming'],
+    ['PUT', '/tariff'],
+  ];
+  for (const [method, suffix] of writes)
+    expect((await browser.request(sheetPath + suffix, method, {})).status).toBe(403);
+  expect((await browser.request('/api/v1/route-sheets/purchase-window')).status).toBe(200);
+  expect((await browser.request(`${sheetPath}/modification-logs`)).status).toBe(200);
 });
 
 test.each(['CUSTOMER', 'SYSTEM_ADMIN'])('CRF-44: %s no accede directamente a hojas', async (role) => {

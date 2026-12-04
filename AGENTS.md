@@ -54,7 +54,7 @@ Arquitectura limpia por módulos: `backend/src/modules/<modulo>/{domain,applicat
 ## Primera revisión: 4 de noviembre de 2026
 - La versión 0.1.0 se entregó sin errores inducidos por decisión de Edwin registrada en `docs/releases/v0.1.0.md`. No introduzcas defectos académicos por iniciativa propia. Si una actividad futura los requiere, exige spec y autorización concreta conforme a `docs/errores-inducidos.md`; no confundas fallos imprevistos con defectos autorizados.
 - Si una actividad futura autoriza una excepción académica, esta solo cubre el comportamiento y la versión documentados en la spec; no cambia la regla de negocio esperada. Reporta todos los resultados reales y nunca debilites las pruebas.
-- Jira o GitHub Issues se decidirá e implementará después de esta revisión por petición del docente. Hasta entonces usa el ID de la spec como referencia local; no exijas tickets externos ni inventes sus claves.
+- Durante el primer mes se usaron specs e IDs locales, antes de incorporar el control formal de cambios. Posteriormente el equipo construyó y adoptó su software de control de cambios y GitHub Issues. Para tareas actuales enlaza el expediente CRF, el issue y la spec; verifica asignación, autorización y condiciones reales. Conserva las referencias históricas sin atribuir aprobaciones retroactivas ni inventar claves.
 - Versionado SemVer exclusivamente `MAJOR.MINOR.PATCH`, sin cuarto componente ni sufijos de prerelease. Tags `vMAJOR.MINOR.PATCH`.
 - Commits atómicos con Conventional Commits: tipo en inglés; alcance y descripción en español, verbo en imperativo.
 

@@ -11,6 +11,8 @@
     />
     <link rel="stylesheet" href="/src/styles/app.css" />
     <link rel="stylesheet" href="/src/styles/route-sheet-editor.css" />
+    <link rel="stylesheet" href="/src/styles/cooperative-branding.css" />
+    <link rel="stylesheet" href="/src/styles/visual-system.css" />
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -70,6 +72,10 @@
         <section class="editor-card" aria-labelledby="editor-heading">
           <h2 id="editor-heading"></h2>
           <p id="editor-state"></p>
+          <p data-sheet-read-only class="alert alert-info" hidden>
+            Solo consulta: el administrador de la cooperativa crea, programa,
+            tarifa y publica las hojas de ruta.
+          </p>
           <p class="editor-note">
             Todas las fechas y horas se expresan en Ecuador continental
             (UTC−05:00). Incluye la fecha correcta al cruzar medianoche.
@@ -86,7 +92,7 @@
             Se requieren dos descansos como mínimo y un bus por posición y día.
             Los horarios se toman de las frecuencias registradas.
           </p>
-          <p>
+          <p data-sheet-admin-only hidden>
             <a href="/pages/horarios-frecuencias.html"
               >Configurar horarios de las frecuencias</a
             >
@@ -94,6 +100,17 @@
           <button id="daily-generate" type="button" class="btn btn-dark mb-3">
             Generar borrador automático
           </button>
+          <div id="program-calendar" hidden>
+            <h3>Calendario de la hoja de ruta</h3>
+            <p>
+              Cada ruta muestra el bus que la cubre ese día. Para cambiarlo, elige
+              un bus que esté en reserva: pasa a la ruta y el anterior queda en
+              reserva.
+            </p>
+            <div id="program-calendar-content"></div>
+          </div>
+          <details id="program-list-details" class="mb-3">
+            <summary>Vista secundaria: servicios requeridos</summary>
           <form id="program-form">
             <fieldset id="program-fields" disabled>
               <legend class="visually-hidden">Editor de programación</legend>
@@ -107,17 +124,9 @@
               </button>
             </fieldset>
           </form>
+          </details>
           <div id="program-fleet-warning" role="status" aria-atomic="true">
             <p class="alert alert-warning" hidden></p>
-          </div>
-          <div id="program-calendar" hidden>
-            <h3>Calendario de la hoja de ruta</h3>
-            <p>
-              Selecciona otro bus para intercambiar sus posiciones en ese día.
-              Para guardar, cada bus debe pasar una sola vez por cada fila del
-              ciclo.
-            </p>
-            <div id="program-calendar-content"></div>
           </div>
         </section>
         <section class="editor-card" aria-labelledby="tariff-title">
@@ -300,5 +309,6 @@
     <script type="module" src="/src/route-sheets/editor-page.js"></script>
     <script type="module" src="/src/auth/logout-page.js"></script>
     <script type="module" src="/src/shell/role-nav-page.js"></script>
+    <script type="module" src="/src/shell/visual-page.js"></script>
   </body>
 </html>

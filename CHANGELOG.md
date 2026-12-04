@@ -5,6 +5,25 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-04
+
+Versión de entrega que reúne los cambios integrados en `develop` después de la 1.0.0. Las notas detalladas están en `docs/releases/v1.4.0.md`.
+
+### Añadido
+
+- **Hojas de ruta:** el calendario de rutas y reservas es la vista principal; el bus de una ruta se cambia por un bus de reserva del mismo día (CRF-000071, #213).
+
+### Cambiado
+
+- **Hojas de ruta:** el oficinista solo consulta las hojas; crear, guardar, tarifar y publicar quedan para el administrador de la cooperativa (CRF-000071, #213).
+- **Hojas de ruta:** se permite un intercambio suelto con un bus de reserva. Se mantiene la regla de un bus por día y la cobertura de todas las posiciones (CRF-000071, #213).
+- **Interfaz:** identidad institucional, colores de la cooperativa para personal y viajes, y navegación móvil unificada (CRF-000072, #212).
+- **Documentación:** citación académica del software y README renovado (CRF-000070, #209).
+
+### Corregido
+
+- **Publicidad de rutas:** la pantalla usa el encabezado y el menú del panel, los botones tienen el formato del sistema, la confirmación del acuerdo aparece junto al formulario y hay botón de regreso (CRF-000073, #214).
+
 ## [1.0.0] - 2026-12-04
 
 Versión de cierre del sistema. Desde aquí la API `/api/v1` se considera estable; las correcciones posteriores se publican como versiones PATCH.

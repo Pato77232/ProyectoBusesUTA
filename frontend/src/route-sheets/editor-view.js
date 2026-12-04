@@ -5,6 +5,10 @@ import {
   programmingBody,
 } from "./editor-model.js";
 import { cyclePeriod, periodLabel } from "./lifecycle-model.js";
+
+// CRF-000071: solo el administrador de la cooperativa crea, programa y publica hojas;
+// el oficinista las consulta.
+const canEdit = (state) => state?.actorRole === "COOPERATIVE_ADMIN";
 const POLICY_LABELS = [
   "Recargo VIP (%)",
   "Descuento menor de 18 años (%)",
@@ -595,15 +599,21 @@ export function createEditorView(document, actions) {
       "table table-bordered rotation-calendar-table",
     );
     const heading = table.createTHead().insertRow();
-    for (const label of ["Frecuencia o descanso", ...calendar.days]) {
+    for (const label of ["Ruta o reserva", ...calendar.days]) {
       const cell = node("th", label);
       cell.scope = "col";
       heading.append(cell);
     }
     const body = table.createTBody();
+    // CRF-000071: cada ruta cambia su bus por uno de los que están en reserva ese día;
+    // swapCalendarBus pasa el bus anterior a la reserva.
+    const reserveUnits = (day) =>
+      calendar.rows
+        .filter((entry) => entry.reserve)
+        .map((entry) => entry.busIds[day]);
     for (const [
       rowIndex,
-      { label, buses, busIds },
+      { label, buses, busIds, reserve },
     ] of calendar.rows.entries()) {
       const row = body.insertRow();
       const cell = node("th", label);
@@ -611,12 +621,18 @@ export function createEditorView(document, actions) {
       row.append(cell);
       buses.forEach((unit, day) => {
         const td = node("td");
-        if (busIds && last?.context.sheet.status === "DRAFT") {
+        if (
+          !reserve &&
+          busIds &&
+          last?.context.sheet.status === "DRAFT" &&
+          canEdit(last)
+        ) {
           const input = node("select");
           input.className = "form-select";
           input.setAttribute("aria-label", `${label}, ${calendar.days[day]}`);
-          for (const bus of last.context.buses.filter(
-            (b) => b.status === "ACTIVE" || b.id === busIds[day],
+          const choices = new Set([busIds[day], ...reserveUnits(day)]);
+          for (const bus of last.context.buses.filter((b) =>
+            choices.has(b.id),
           )) {
             const option = node(
               "option",
@@ -836,6 +852,7 @@ export function createEditorView(document, actions) {
   }
   function touch(state) {
     last = state;
+    const readOnly = !canEdit(state);
     find("#editor-status-panel").dataset.mode = state.mode;
     find("#editor-status").textContent = state.message;
     const fleetWarning = find("#program-fleet-warning p");
@@ -847,6 +864,7 @@ export function createEditorView(document, actions) {
     }
     find("#editor-content").setAttribute("aria-busy", String(state.busy));
     const disabled =
+      readOnly ||
       !state.context ||
       state.context.sheet.status !== "DRAFT" ||
       state.busy ||
@@ -863,7 +881,12 @@ export function createEditorView(document, actions) {
     find("#tariff-fields").disabled = disabled || state.dirty.programming;
     find("#program-review").disabled = disabled || !state.dirty.programming;
     const generate = find("#daily-generate");
-    if (generate) generate.disabled = disabled;
+    if (generate) {
+      generate.disabled = disabled;
+      generate.hidden = readOnly;
+    }
+    find("#program-review").hidden = readOnly;
+    find("#tariff-review").hidden = readOnly;
     find("#tariff-review").disabled =
       disabled ||
       state.dirty.programming ||
@@ -901,9 +924,9 @@ export function createEditorView(document, actions) {
       published && validation.publishedBy && validation.publishedAt
         ? `Validada por ${validation.publishedBy} · ${new Date(validation.publishedAt).toLocaleString("es-EC", { timeZone: "America/Guayaquil" })}`
         : "La confirmación definitiva registra quién valida la hoja y cuándo.";
-    find("#sheet-publish").hidden = published;
+    find("#sheet-publish").hidden = published || readOnly;
     find("#sheet-publish").disabled = lifecycleDisabled || published;
-    find("#sheet-renew").hidden = !published || state.actorRole === "CLERK";
+    find("#sheet-renew").hidden = !published || readOnly;
     find("#sheet-renew").disabled =
       lifecycleDisabled || !published || !!state.destination;
     find("#renewal-destination").hidden =
@@ -931,7 +954,9 @@ export function createEditorView(document, actions) {
     touch,
     render(state) {
       for (const link of document.querySelectorAll("[data-sheet-admin-only]"))
-        link.hidden = state.actorRole !== "COOPERATIVE_ADMIN";
+        link.hidden = !canEdit(state);
+      for (const note of document.querySelectorAll("[data-sheet-read-only]"))
+        note.hidden = canEdit(state);
       last = state;
       find("#editor-content").hidden = !state.context;
       find("#editor-review-panel").hidden = !state.review;

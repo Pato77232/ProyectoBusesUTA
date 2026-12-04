@@ -520,11 +520,13 @@ test('conserva las versiones al guardar y publicar, con acceso por cooperativa',
   expect(versions[1]).toEqual(first);
 });
 
-test('CRF-44: oficinista consulta y guarda programación propia', async () => {
+test('CRF-71: oficinista consulta la programación propia pero no la guarda', async () => {
   await user('clerk44@example.ec', 'CLERK', f.cooperativeId);
   const browser = new Browser(url);
   await browser.login('clerk44@example.ec', PASSWORD);
   expect((await browser.request(path())).status).toBe(200);
-  expect((await browser.request(path(), 'PUT', f.body)).status).toBe(200);
-  expect((await (await browser.request(path())).json()).revision).toBe(1);
+  expect((await browser.request(path(), 'PUT', f.body)).status).toBe(403);
+  expect((await (await browser.request(path())).json()).revision).toBe(0);
+  expect((await browser.request(path('versions'))).status).toBe(200);
+  expect((await browser.request(path('editor'))).status).toBe(200);
 });

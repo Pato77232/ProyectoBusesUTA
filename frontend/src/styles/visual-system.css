@@ -1,0 +1,312 @@
+/* CRF-000072: estructura compartida sobre los estilos de cada pantalla. */
+.compact-menu {
+  min-width: 0;
+}
+.compact-menu > summary {
+  display: none;
+}
+.site-header .nav-list a[aria-current="page"] {
+  background: var(--color-accent-surface);
+  border-radius: 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site-header .nav-list {
+  align-items: center;
+}
+.site-header .nav-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+main :is(.btn, button:not(.seat), .form-control, .form-select) {
+  min-height: 44px;
+}
+main :is(.btn, .booking-button):focus-visible,
+.compact-menu summary:focus-visible {
+  outline: 3px solid #202020;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fff;
+}
+main :is(.admin-card, .editor-card, .form-card) {
+  background: #fff;
+}
+main :is(.admin-card, .editor-card, .form-card) h2 {
+  margin-bottom: 20px;
+}
+main .admin-card > :is(a.btn, .admin-actions) {
+  margin-top: 8px;
+}
+.form-page :is(.form-label, label),
+.admin-layout .form-label {
+  font-weight: 600;
+}
+.form-page .form-text {
+  max-width: 65ch;
+}
+main h1 {
+  overflow-wrap: anywhere;
+}
+main > p,
+main > .lead {
+  max-width: 75ch;
+}
+.table-responsive {
+  overscroll-behavior-inline: contain;
+}
+.table-responsive:focus-visible {
+  outline: 3px solid var(--color-brand);
+}
+.table thead th {
+  background: var(--color-surface);
+  white-space: nowrap;
+}
+.table td,
+.table th {
+  padding: 12px;
+  vertical-align: middle;
+}
+.table tbody tr:hover {
+  background: var(--color-surface);
+}
+.payment-intro {
+  padding-block: 16px;
+  gap: 24px;
+}
+.payment-summary {
+  padding: 18px;
+}
+.booking-page .booking-steps {
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .compact-menu > nav[hidden] {
+    display: none;
+  }
+  .form-page {
+    max-width: 900px;
+  }
+  #search-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  #search-form > :is(button, .place-route-error) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 767.98px) {
+  .site-header {
+    padding-block: 12px;
+  }
+  .site-header > .container {
+    gap: 12px !important;
+    align-items: center !important;
+  }
+  .site-header .brand-logo-frame {
+    width: 80px;
+    height: 58px;
+  }
+  .site-header .brand {
+    flex-shrink: 0;
+  }
+  .compact-menu {
+    margin-left: auto;
+  }
+  .compact-menu > summary {
+    display: list-item;
+    padding: 10px 14px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .compact-menu[open] {
+    flex: 1 0 100%;
+  }
+  .compact-menu[open] > summary {
+    width: fit-content;
+    margin-left: auto;
+  }
+  .compact-menu nav {
+    margin-top: 12px;
+  }
+  .compact-menu .nav-list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px !important;
+  }
+  .compact-menu .nav-list a {
+    width: 100%;
+    padding: 10px 12px;
+  }
+  .coop-identity {
+    max-width: 55%;
+    font-size: 0.875rem;
+  }
+  .coop-logo {
+    max-width: 44px;
+    height: 32px;
+  }
+  .admin-layout,
+  .form-page,
+  .payment-layout {
+    padding-top: 24px;
+  }
+  .hero {
+    padding-top: 24px;
+  }
+  .hero h1 {
+    font-size: 1.85rem;
+  }
+  .hero-description {
+    font-size: 1rem;
+  }
+  .availability-note {
+    display: none;
+  }
+  .payment-intro {
+    display: block;
+    padding-block: 12px;
+  }
+  .payment-intro h1 {
+    font-size: 2rem;
+  }
+  .payment-summary {
+    margin-top: 16px;
+  }
+  .payment-summary h2 {
+    margin-top: 0;
+    font-size: 1.125rem;
+  }
+  .booking-page .booking-hero {
+    padding-top: 24px;
+  }
+  .booking-page .booking-steps {
+    flex-wrap: nowrap;
+    gap: 8px;
+    font-size: 0.75rem;
+    justify-content: space-between;
+  }
+  .booking-page .booking-steps li {
+    gap: 5px;
+  }
+  .booking-page .booking-steps li > span {
+    height: 24px;
+    width: 24px;
+  }
+  .admin-card {
+    padding: 20px;
+  }
+}
+@media (max-width: 767.98px) {
+  #driver-table:not([hidden]),
+  #driver-table tbody,
+  #driver-table tr,
+  #driver-table td {
+    display: block;
+    width: 100%;
+  }
+  #driver-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #driver-table tbody tr {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    padding: 8px;
+  }
+  #driver-table td {
+    border: 0;
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 12px;
+  }
+  #driver-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+  }
+  #driver-table td:last-child {
+    display: block;
+  }
+  #driver-table td:last-child::before {
+    content: none;
+  }
+}
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.card-body > .d-flex:last-child {
+  margin-top: auto;
+  padding-top: 12px;
+}
+.card-body .card-title {
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+.card-body > .badge {
+  align-self: flex-start;
+}
+.editor-card {
+  scroll-margin-top: 16px;
+}
+.editor-card .table-responsive {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+.editor-card .table-responsive thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.editor-card .table-responsive tbody :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  z-index: 1;
+}
+@media (min-width: 992px) {
+  #search-results,
+  #upcoming-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  #search-results > li {
+    display: flex;
+  }
+  #search-results .trip-search-card {
+    width: 100%;
+  }
+}
+@media (max-width: 767.98px) {
+  .site-header .brand > img {
+    max-width: 88px;
+    height: auto;
+  }
+  .booking-page .booking-hero h1,
+  .booking-page main > h1 {
+    font-size: 2rem;
+  }
+  .payment-summary {
+    display: none;
+  }
+}
+@media print {
+  .compact-menu,
+  .site-header,
+  .skip-link {
+    display: none !important;
+  }
+  .coop-branded {
+    --coop-primary: #202020;
+    --coop-secondary: #fff;
+    --coop-on-primary: #fff;
+    --coop-on-secondary: #000;
+  }
+}

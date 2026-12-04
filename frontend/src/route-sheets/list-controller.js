@@ -11,11 +11,15 @@ export function createRouteSheetListController({ client, view, draftView }) {
     mode: "checking",
     message: "Comprueba tu sesión para crear un borrador.",
   };
+  // CRF-000071: el oficinista consulta las hojas; solo el administrador crea borradores.
+  const canCreate = () => actor?.role === "COOPERATIVE_ADMIN";
   function renderDraft() {
     draftView?.render({
       ...draft,
       groups,
+      hidden: actor?.role === "CLERK",
       locked:
+        !canCreate() ||
         busy ||
         blocked ||
         !available ||
@@ -151,6 +155,7 @@ export function createRouteSheetListController({ client, view, draftView }) {
   }
   async function createDraft(input) {
     if (
+      !canCreate() ||
       busy ||
       blocked ||
       !available ||
