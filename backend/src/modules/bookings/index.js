@@ -37,6 +37,8 @@ const createBenefitReviewRouter = require('./interfaces/benefit-review-router');
 const { createCounterSales } = require('./application/counter-sales');
 const PgCounterCashSales = require('./infrastructure/pg-counter-cash-sales');
 const createCounterRouter = require('./interfaces/counter-router');
+const createDriverOnboardSales = require('./application/driver-onboard-sales');
+const createDriverOnboardSalesRouter = require('./interfaces/driver-onboard-sales-router');
 
 function createBookingsModule({
   pool,
@@ -48,6 +50,7 @@ function createBookingsModule({
     },
   },
   availabilityQueries = null,
+  driverTrips = null,
   passengerVerifier,
   guestEmailAccess,
   clock = () => new Date(),
@@ -145,6 +148,31 @@ function createBookingsModule({
         }),
       })
     : undefined;
+  // CRF-000030 T5: la venta a bordo lee el viaje sin el cierre por hora de salida.
+  const onboardQueries = availabilityQueries?.onboard;
+  const driverOnboardSalesRouter =
+    purchaseCatalog && driverTrips && onboardQueries
+      ? createDriverOnboardSalesRouter({
+          auth,
+          sales: createDriverOnboardSales({
+            dependencies: {
+              ...dependencies,
+              purchaseCatalog: routeSheetPurchaseCatalog({ tripQueries: onboardQueries }),
+            },
+            driverTrips,
+            cashSales: new PgCounterCashSales({ pool, clock }),
+            onboardTrips: onboardQueries,
+            getSeatAvailability: getSeatAvailability({
+              tripCatalog,
+              segmentCatalog: routeSheetAvailabilityCatalog({ tripQueries: onboardQueries }),
+              allocationReader: repository,
+            }),
+            getSeatMap: getSeatMap({
+              seatMapCatalog: routeSheetSeatMapCatalog({ tripQueries: onboardQueries }),
+            }),
+          }),
+        })
+      : undefined;
   const expirationConfig = readExpirationConfig(env);
   const expire = expireBooking({ repository: lifecycle, clock });
   const coordinator = (onFailure) =>
@@ -200,6 +228,7 @@ function createBookingsModule({
       : undefined,
     seatMapQueries: Object.freeze({ findSeatMap: seatMap }),
     counterRouter,
+    driverOnboardSalesRouter,
     router: createRouter({
       auth,
       getSeatAvailability: seatAvailability,

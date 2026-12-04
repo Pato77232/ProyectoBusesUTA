@@ -9,6 +9,7 @@ const createTicketRouter = require('./interfaces/ticket-router');
 const createGetGoogleWalletLink = require('./application/get-google-wallet-link');
 const createValidateBoarding = require('./application/validate-boarding');
 const createGetDriverPassengerManifest = require('./application/get-driver-passenger-manifest');
+const createViewDriverOnboardTickets = require('./application/view-driver-onboard-tickets');
 const { readGoogleWalletConfig } = require('./infrastructure/google-wallet-config');
 
 /**
@@ -38,6 +39,11 @@ function createTicketsModule({
     clock,
   });
   const viewOwnerTickets = createViewOwnerTickets({ issueOwnerTickets, qrRenderer });
+  const viewDriverOnboardTickets = createViewDriverOnboardTickets({
+    soldBookings,
+    driverTrips,
+    viewOwnerTickets,
+  });
   const getGoogleWalletLink = createGetGoogleWalletLink({ issueOwnerTickets, googleWallet });
   // CRF-000069: validación del QR al abordar por el personal de la cooperativa.
   // CRF-000030 T4: con `driverTrips` (Hojas de ruta) también valida el chofer de su viaje en curso.
@@ -64,6 +70,7 @@ function createTicketsModule({
     getGoogleWalletLink,
     validateBoarding,
     getDriverPassengerManifest,
+    viewDriverOnboardTickets,
     router: auth
       ? createTicketRouter({
           auth,
@@ -71,6 +78,7 @@ function createTicketsModule({
           getGoogleWalletLink,
           validateBoarding,
           getDriverPassengerManifest,
+          viewDriverOnboardTickets,
           googleWalletEnabled: googleWallet.enabled === true,
         })
       : undefined,

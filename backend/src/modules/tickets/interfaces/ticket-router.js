@@ -27,6 +27,7 @@ function createTicketRouter({
   getGoogleWalletLink,
   validateBoarding,
   getDriverPassengerManifest,
+  viewDriverOnboardTickets,
   googleWalletEnabled,
 }) {
   const router = express.Router();
@@ -60,6 +61,22 @@ function createTicketRouter({
         res.json(
           await getDriverPassengerManifest({
             tripId: req.params.tripId,
+            driverId: user?.id,
+            cooperativeId: user?.cooperative_id,
+          }),
+        );
+      },
+    );
+  if (viewDriverOnboardTickets)
+    router.get(
+      '/driver/bookings/:bookingId',
+      auth.authenticate,
+      auth.authorize('DRIVER'),
+      async (req, res) => {
+        const user = req.auth?.user;
+        res.json(
+          await viewDriverOnboardTickets({
+            bookingId: req.params.bookingId,
             driverId: user?.id,
             cooperativeId: user?.cooperative_id,
           }),

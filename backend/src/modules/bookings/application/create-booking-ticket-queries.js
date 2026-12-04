@@ -88,7 +88,13 @@ function createBookingTicketQueries({ reader }) {
               fromPosition: sale.fromPosition,
               toPosition: sale.toPosition,
               passengers: Object.freeze(
-                sale.passengers.map(({ seatId, fullName }) => Object.freeze({ seatId, fullName })),
+                sale.passengers.map(({ seatId, fullName, kind }) =>
+                  Object.freeze({
+                    seatId,
+                    fullName: kind === 'ONBOARD' ? 'Pasajero a bordo' : fullName,
+                    ...(kind === 'ONBOARD' && { kind }),
+                  }),
+                ),
               ),
             });
           }),

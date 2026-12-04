@@ -56,8 +56,33 @@ function passengersFor(summary, allocations, scope) {
     );
     seats.set(allocation.seatId, true);
   }
+  const onboard = summary.passengerSchemaVersion === 1;
+  if (summary.passengerSchemaVersion !== undefined && !onboard) throw new ErrorType();
   return Object.freeze(
     Array.from(summary.passengers, (passenger) => {
+      if (onboard) {
+        assert(
+          passenger &&
+            Object.keys(passenger).every((key) =>
+              ['seatId', 'kind', 'seatCategory', 'seatType', 'quote'].includes(key),
+            ) &&
+            passenger.kind === 'ONBOARD' &&
+            nonEmpty(passenger.seatId) &&
+            seats.delete(passenger.seatId) &&
+            ['NORMAL', 'VIP'].includes(passenger.seatCategory) &&
+            Number.isSafeInteger(passenger.quote?.totalPriceCents) &&
+            passenger.quote.totalPriceCents >= 0 &&
+            passenger.quote.discountCents === 0,
+        );
+        return Object.freeze({
+          seatId: passenger.seatId,
+          kind: 'ONBOARD',
+          ...(summary.seatTypesVersion === 1 && {
+            seatType: descriptor(passenger.seatType, passenger.seatCategory),
+          }),
+          totalPriceCents: passenger.quote.totalPriceCents,
+        });
+      }
       assert(
         passenger &&
           nonEmpty(passenger.seatId) &&

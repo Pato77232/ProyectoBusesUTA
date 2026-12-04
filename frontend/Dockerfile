@@ -52,6 +52,7 @@ COPY pages/programar-hoja.html /usr/share/nginx/html/pages/programar-hoja.html
 COPY pages/choferes-hoja.html /usr/share/nginx/html/pages/choferes-hoja.html
 COPY pages/viajes-chofer.html /usr/share/nginx/html/pages/viajes-chofer.html
 COPY pages/hoja-pasajeros-chofer.html /usr/share/nginx/html/pages/hoja-pasajeros-chofer.html
+COPY pages/venta-a-bordo.html /usr/share/nginx/html/pages/venta-a-bordo.html
 COPY src/driver /usr/share/nginx/html/src/driver
 COPY src/styles/route-sheet-editor.css /usr/share/nginx/html/src/styles/route-sheet-editor.css
 COPY src/route-sheets /usr/share/nginx/html/src/route-sheets

@@ -1,5 +1,6 @@
-// CRF-000030 T4 y T6 con el servidor real: abordaje del chofer y hoja de pasajeros.
+// CRF-000030 T4 a T6 con el servidor real: abordaje del chofer, hoja de pasajeros y venta a bordo.
 const http = require('node:http');
+const { randomUUID } = require('node:crypto');
 const { start } = require('../../../src/server');
 const { createHasher } = require('../../../src/modules/auth/infrastructure/password-hasher');
 const PgBookingSaleConfirmer = require('../../../src/modules/bookings/infrastructure/pg-booking-sale-confirmer');
@@ -276,4 +277,167 @@ test('el chofer de otro viaje recibe 404 sin datos y el oficinista sigue validan
     JSON.stringify(await (await validate(otherDriver, ticket.qrPayload)).json()),
   ).not.toContain(ticket.passenger.fullName);
   expect((await validate(clerk, ticket.qrPayload)).status).toBe(200);
+});
+
+// CRF-000030 T5: venta a bordo con pasajero ONBOARD, efectivo y QR del flujo de abordaje.
+describe('venta a bordo', () => {
+  const ONBOARD = '/api/v1/driver/onboard-sales';
+  const post = (browser, path, body, headers = {}) =>
+    fetch(baseUrl + path, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': browser.csrf,
+        cookie: [...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; '),
+        ...headers,
+      },
+      body: JSON.stringify(body),
+    });
+  const segment = (seatId) => ({ tripId: tripIds[0], fromPosition: 0, toPosition: 1, seatId });
+
+  async function freeSeat(browser = driver) {
+    const response = await browser.request(
+      `${ONBOARD}/availability?tripId=${tripIds[0]}&fromPosition=0&toPosition=1`,
+    );
+    expect(response.status).toBe(200);
+    return (await response.json()).seats.find((seat) => seat.status === 'AVAILABLE').seatId;
+  }
+
+  async function quote(seatId, browser = driver) {
+    const response = await post(browser, `${ONBOARD}/summary`, segment(seatId));
+    expect(response.status).toBe(200);
+    return response.json();
+  }
+
+  function create(seatId, summaryRevision, key = randomUUID(), browser = driver) {
+    return post(
+      browser,
+      `${ONBOARD}/bookings`,
+      { ...segment(seatId), summaryAccepted: true, acceptedSummaryRevision: summaryRevision },
+      { 'Idempotency-Key': key },
+    );
+  }
+
+  async function sell(seatId) {
+    const { summary, summaryRevision } = await quote(seatId);
+    const created = await create(seatId, summaryRevision);
+    expect(created.status).toBe(201);
+    const { booking } = await created.json();
+    const paid = await post(driver, `${ONBOARD}/bookings/${booking.bookingId}/cash`, {
+      cashReceiptId: randomUUID(),
+      amountCents: summary.totals.totalPriceCents,
+    });
+    expect(paid.status).toBe(200);
+    return { summary, booking, sale: (await paid.json()).sale };
+  }
+
+  beforeEach(() => operations(FIRST_DEPARTURE).start(identity(driverIds[0])));
+
+  test('el chofer ve las paradas y tramos con precio de su viaje en curso', async () => {
+    const response = await driver.request(`${ONBOARD}/trips/${tripIds[0]}`);
+    expect(response.status).toBe(200);
+    const { trip } = await response.json();
+    expect(trip.tripId).toBe(tripIds[0]);
+    expect(trip.routePoints.map((p) => p.position)).toEqual([0, 1]);
+    expect(trip.segments).toEqual([{ fromPosition: 0, toPosition: 1, amountCents: 450 }]);
+  });
+
+  test('vende un asiento en efectivo sin datos personales y el QR sirve para abordar', async () => {
+    const seatId = await freeSeat();
+    const { summary, booking, sale } = await sell(seatId);
+    expect(summary.totals.totalPriceCents).toBe(450);
+    expect(summary.totals.discountCents).toBe(0);
+    expect(sale).toMatchObject({ bookingId: booking.bookingId, status: 'SOLD' });
+    const { rows } = await pool.query('SELECT owner_id,sold_by,summary FROM bookings WHERE id=$1', [
+      booking.bookingId,
+    ]);
+    expect(rows[0].owner_id).toBe(`counter:${owner.cooperativeId}`);
+    expect(rows[0].sold_by).toBe(driverIds[0]);
+    expect(rows[0].summary.passengers).toEqual([
+      expect.objectContaining({ seatId, kind: 'ONBOARD' }),
+    ]);
+    for (const field of ['fullName', 'identificationNumber', 'birthDate', 'contact'])
+      expect(rows[0].summary.passengers[0]).not.toHaveProperty(field);
+
+    const tickets = await driver.request(`/api/v1/tickets/driver/bookings/${booking.bookingId}`);
+    expect(tickets.status).toBe(200);
+    const [ticket] = (await tickets.json()).tickets;
+    expect(ticket.passenger).toEqual({ kind: 'ONBOARD', displayName: 'Pasajero a bordo' });
+    const boarded = await validate(driver, ticket.qrPayload);
+    expect(boarded.status).toBe(200);
+    expect((await boarded.json()).boarding.passenger.fullName).toBe('Pasajero a bordo');
+    const manifest = await (
+      await driver.request(`/api/v1/tickets/driver/trips/${tripIds[0]}/passengers`)
+    ).json();
+    expect(manifest.passengers).toContainEqual(
+      expect.objectContaining({ fullName: 'Pasajero a bordo', boardingStatus: 'BOARDED' }),
+    );
+    const seats = await (
+      await driver.request(
+        `${ONBOARD}/availability?tripId=${tripIds[0]}&fromPosition=0&toPosition=1`,
+      )
+    ).json();
+    expect(seats.seats.find((seat) => seat.seatId === seatId).status).toBe('SOLD');
+  });
+
+  test('un reintento con la misma clave no vende ni cobra dos veces', async () => {
+    const seatId = await freeSeat();
+    const { summary, summaryRevision } = await quote(seatId);
+    const key = randomUUID();
+    const first = await create(seatId, summaryRevision, key);
+    const again = await create(seatId, summaryRevision, key);
+    expect(first.status).toBe(201);
+    expect(again.status).toBe(201);
+    const { booking } = await first.json();
+    expect((await again.json()).booking.bookingId).toBe(booking.bookingId);
+    const receipt = { cashReceiptId: randomUUID(), amountCents: summary.totals.totalPriceCents };
+    const path = `${ONBOARD}/bookings/${booking.bookingId}/cash`;
+    expect((await post(driver, path, receipt)).status).toBe(200);
+    expect((await post(driver, path, receipt)).status).toBe(200);
+    const { rows } = await pool.query(
+      "SELECT count(*)::int AS n FROM bookings WHERE owner_id=$1 AND status='SOLD'",
+      [`counter:${owner.cooperativeId}`],
+    );
+    expect(rows[0].n).toBe(1);
+  });
+
+  test('dos ventas simultáneas del mismo asiento: solo una se concreta', async () => {
+    const seatId = await freeSeat();
+    const { summaryRevision } = await quote(seatId);
+    const results = await Promise.all([
+      create(seatId, summaryRevision),
+      create(seatId, summaryRevision),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    const sold = await sell(seatId).catch((error) => error);
+    expect(sold).toBeInstanceOf(Error);
+  });
+
+  test('no se piden ni aceptan datos personales ni descuentos', async () => {
+    const seatId = await freeSeat();
+    const withName = await post(driver, `${ONBOARD}/summary`, {
+      ...segment(seatId),
+      fullName: 'Nombre Inventado',
+    });
+    expect(withName.status).toBe(400);
+  });
+
+  test('sin el viaje en curso o con un viaje ajeno no se vende', async () => {
+    const seatId = await freeSeat();
+    const foreign = await post(otherDriver, `${ONBOARD}/summary`, segment(seatId));
+    expect(foreign.status).toBe(404);
+    await operations(FIRST_DEPARTURE + 70 * MINUTE).finish(identity(driverIds[0]));
+    const finished = await post(driver, `${ONBOARD}/summary`, segment(seatId));
+    expect(finished.status).toBe(404);
+    expect((await driver.request(`${ONBOARD}/trips/${tripIds[0]}`)).status).toBe(404);
+  });
+
+  test('el oficinista y el cliente no usan la venta a bordo ni el chofer la boletería', async () => {
+    for (const other of [clerk, admin, customer])
+      expect((await other.request(`${ONBOARD}/trips/${tripIds[0]}`)).status).toBe(403);
+    const seatMap = `/api/v1/counter/seat-map?tripId=${tripIds[0]}&fromPosition=0&toPosition=1`;
+    expect((await driver.request(seatMap)).status).toBe(403);
+    // Una venta que no es a bordo (aquí, la del cliente) no se abre como chofer.
+    expect((await driver.request(`/api/v1/tickets/driver/bookings/${BOOKING}`)).status).toBe(404);
+  });
 });

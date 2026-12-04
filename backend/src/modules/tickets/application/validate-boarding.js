@@ -48,7 +48,10 @@ function boardingView({ ticket, sale, boardedAt }) {
     code: ticket.code,
     boardedAt: iso(boardedAt),
     passenger: Object.freeze({
-      fullName: sale.passengers[index].fullName,
+      fullName:
+        sale.passengers[index].kind === 'ONBOARD'
+          ? 'Pasajero a bordo'
+          : sale.passengers[index].fullName,
       number: index + 1,
       total: sale.passengers.length,
     }),

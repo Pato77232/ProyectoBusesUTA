@@ -90,6 +90,7 @@ async function start(env = process.env) {
       auth,
       env,
       availabilityQueries: routeSheets.tripQueries,
+      driverTrips: routeSheets.driverTripQueries,
     });
     const search = createSearchModule({
       tripSearch: createPublicTripSearch({ pool, tripQueries: routeSheets.tripQueries }),
