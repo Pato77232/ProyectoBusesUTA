@@ -67,5 +67,5 @@ export function describeCalendarSwap(view, { row, day, unit }) {
   const other = view.rows.findIndex(({ busIds }) => busIds[day] === unit);
   if (other < 0 || other === row) return "";
   const unitOf = (index) => view.rows[index].buses[day];
-  return `Intercambio del ${view.days[day]}: la unidad ${unitOf(other)} pasa a «${view.rows[row].label}» y la unidad ${unitOf(row)} a «${view.rows[other].label}». ${BUS_DAY_RULE} Para guardar, cada unidad debe pasar una vez por cada fila del ciclo: si hace falta, repite el intercambio de estas unidades en otro día.`;
+  return `Intercambio del ${view.days[day]}: la unidad ${unitOf(other)} pasa a «${view.rows[row].label}» y la unidad ${unitOf(row)} a «${view.rows[other].label}». ${BUS_DAY_RULE}`;
 }

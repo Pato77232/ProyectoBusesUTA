@@ -362,17 +362,14 @@ export function programmingBody(model, context) {
     const count = model.agendas.length;
     if (
       rows.length !== count ||
-      rows.some(
-        (row) =>
-          row.busIds.length !== count || new Set(row.busIds).size !== count,
-      ) ||
+      rows.some((row) => row.busIds.length !== count) ||
       Array.from(
         { length: count },
         (_, day) => new Set(rows.map((row) => row.busIds[day])).size,
       ).some((size) => size !== count)
     )
       fail(
-        "Revisa los intercambios: cada bus debe ocupar una posición al día y pasar una sola vez por cada fila durante el ciclo.",
+        "Revisa los intercambios: cada bus debe ocupar una sola posición cada día.",
       );
   }
   if (model.cycleStartDate !== context.sheet.routeDate)
