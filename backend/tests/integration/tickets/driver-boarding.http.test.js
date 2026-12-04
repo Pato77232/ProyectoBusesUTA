@@ -1,4 +1,4 @@
-// CRF-000030 T4 a T6 con el servidor real: abordaje del chofer, hoja de pasajeros y venta a bordo.
+// CRF-000030 T4 a T7 con el servidor real: abordaje del chofer, hoja de pasajeros, venta a bordo y reporte.
 const http = require('node:http');
 const { randomUUID } = require('node:crypto');
 const { start } = require('../../../src/server');
@@ -280,7 +280,7 @@ test('el chofer de otro viaje recibe 404 sin datos y el oficinista sigue validan
 });
 
 // CRF-000030 T5: venta a bordo con pasajero ONBOARD, efectivo y QR del flujo de abordaje.
-describe('venta a bordo', () => {
+describe('venta a bordo y reporte del viaje', () => {
   const ONBOARD = '/api/v1/driver/onboard-sales';
   const post = (browser, path, body, headers = {}) =>
     fetch(baseUrl + path, {
@@ -430,6 +430,41 @@ describe('venta a bordo', () => {
     const finished = await post(driver, `${ONBOARD}/summary`, segment(seatId));
     expect(finished.status).toBe(404);
     expect((await driver.request(`${ONBOARD}/trips/${tripIds[0]}`)).status).toBe(404);
+  });
+
+  // CRF-000030 T7: reporte del viaje finalizado con abordaje y venta a bordo.
+  test('el reporte se genera al finalizar con totales, efectivo a bordo y pasajeros', async () => {
+    const report = `/api/v1/tickets/driver/trips/${tripIds[0]}/report`;
+    const [first] = await issuedTickets();
+    expect((await validate(driver, first.qrPayload)).status).toBe(200);
+    await sell(await freeSeat());
+    const early = await driver.request(report);
+    expect(early.status).toBe(409);
+    expect(await errorCode(early)).toBe('DRIVER_TRIP_REPORT_NOT_FINISHED');
+    await operations(FIRST_DEPARTURE + 70 * MINUTE).finish(identity(driverIds[0]));
+    const response = await driver.request(report);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const body = await response.json();
+    expect(body.trip).toMatchObject({
+      tripId: tripIds[0],
+      driverEmail: 'abordaje-chofer@example.ec',
+      startedAt: new Date(FIRST_DEPARTURE).toISOString(),
+      finishedAt: new Date(FIRST_DEPARTURE + 70 * MINUTE).toISOString(),
+    });
+    expect(typeof body.trip.plate).toBe('string');
+    expect(body.totals).toEqual({
+      sold: 3,
+      boarded: 1,
+      notBoarded: 2,
+      onboardSales: 1,
+      onboardCashCents: 450,
+    });
+    expect(body.passengers.map((p) => p.fullName)).toContain('Pasajero a bordo');
+    expect(JSON.stringify(body)).not.toContain(first.passenger.identificationNumber);
+    expect((await otherDriver.request(report)).status).toBe(404);
+    for (const other of [clerk, admin, customer])
+      expect((await other.request(report)).status).toBe(403);
   });
 
   test('el oficinista y el cliente no usan la venta a bordo ni el chofer la boletería', async () => {

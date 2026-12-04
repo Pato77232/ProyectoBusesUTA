@@ -21,6 +21,23 @@ function createDriverTripQueries({ tripOperationRepository }) {
       if (!trip || trip.driverId !== driverId) return null;
       return Object.freeze({ tripId: trip.id, status: tripStatus(trip.operation) });
     },
+    /** CRF-000030 T7: datos del viaje del chofer para su reporte, o null si no es suyo. */
+    async findDetailForDriver({ driverId, ...input }) {
+      const trip = await find(input);
+      if (!trip || trip.driverId !== driverId) return null;
+      return Object.freeze({
+        tripId: trip.id,
+        status: tripStatus(trip.operation),
+        origin: trip.origin,
+        destination: trip.destination,
+        departureAt: trip.departureAt,
+        arrivalAt: trip.arrivalAt,
+        plate: trip.plate,
+        driverEmail: trip.driverEmail,
+        startedAt: trip.operation?.startedAt ?? null,
+        finishedAt: trip.operation?.finishedAt ?? null,
+      });
+    },
   });
 }
 

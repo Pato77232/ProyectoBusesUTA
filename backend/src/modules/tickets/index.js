@@ -10,6 +10,7 @@ const createGetGoogleWalletLink = require('./application/get-google-wallet-link'
 const createValidateBoarding = require('./application/validate-boarding');
 const createGetDriverPassengerManifest = require('./application/get-driver-passenger-manifest');
 const createViewDriverOnboardTickets = require('./application/view-driver-onboard-tickets');
+const createGetDriverTripReport = require('./application/get-driver-trip-report');
 const { readGoogleWalletConfig } = require('./infrastructure/google-wallet-config');
 
 /**
@@ -64,12 +65,17 @@ function createTicketsModule({
           ticketRepository,
         })
       : undefined;
+  const getDriverTripReport =
+    getDriverPassengerManifest && typeof driverTrips?.findDetailForDriver === 'function'
+      ? createGetDriverTripReport({ driverTrips, soldBookings, getDriverPassengerManifest })
+      : undefined;
   return Object.freeze({
     issueOwnerTickets,
     viewOwnerTickets,
     getGoogleWalletLink,
     validateBoarding,
     getDriverPassengerManifest,
+    getDriverTripReport,
     viewDriverOnboardTickets,
     router: auth
       ? createTicketRouter({
@@ -78,6 +84,7 @@ function createTicketsModule({
           getGoogleWalletLink,
           validateBoarding,
           getDriverPassengerManifest,
+          getDriverTripReport,
           viewDriverOnboardTickets,
           googleWalletEnabled: googleWallet.enabled === true,
         })

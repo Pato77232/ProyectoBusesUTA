@@ -27,6 +27,7 @@ function createTicketRouter({
   getGoogleWalletLink,
   validateBoarding,
   getDriverPassengerManifest,
+  getDriverTripReport,
   viewDriverOnboardTickets,
   googleWalletEnabled,
 }) {
@@ -60,6 +61,23 @@ function createTicketRouter({
         const user = req.auth?.user;
         res.json(
           await getDriverPassengerManifest({
+            tripId: req.params.tripId,
+            driverId: user?.id,
+            cooperativeId: user?.cooperative_id,
+          }),
+        );
+      },
+    );
+  // CRF-000030 T7: reporte imprimible del viaje finalizado.
+  if (getDriverTripReport)
+    router.get(
+      '/driver/trips/:tripId/report',
+      auth.authenticate,
+      auth.authorize('DRIVER'),
+      async (req, res) => {
+        const user = req.auth?.user;
+        res.json(
+          await getDriverTripReport({
             tripId: req.params.tripId,
             driverId: user?.id,
             cooperativeId: user?.cooperative_id,

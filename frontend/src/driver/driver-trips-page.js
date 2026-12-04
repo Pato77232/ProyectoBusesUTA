@@ -50,6 +50,12 @@ function renderTrip(trip, busy) {
     );
     manifest.href = `/pages/hoja-pasajeros-chofer.html?tripId=${encodeURIComponent(trip.id)}`;
     cell.append(manifest);
+    // CRF-000030 T7: reporte imprimible del viaje finalizado.
+    if (trip.status === "FINISHED") {
+      const report = node("a", "Reporte del viaje", "btn btn-dark btn-sm ms-2");
+      report.href = `/pages/reporte-viaje-chofer.html?tripId=${encodeURIComponent(trip.id)}`;
+      cell.append(report);
+    }
   }
   if (trip.status === "IN_PROGRESS") {
     // CRF-000030 T4: con el viaje en curso se validan los boletos al abordar.

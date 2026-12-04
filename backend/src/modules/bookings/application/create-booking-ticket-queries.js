@@ -88,11 +88,12 @@ function createBookingTicketQueries({ reader }) {
               fromPosition: sale.fromPosition,
               toPosition: sale.toPosition,
               passengers: Object.freeze(
-                sale.passengers.map(({ seatId, fullName, kind }) =>
+                sale.passengers.map(({ seatId, fullName, kind, totalPriceCents }) =>
                   Object.freeze({
                     seatId,
                     fullName: kind === 'ONBOARD' ? 'Pasajero a bordo' : fullName,
-                    ...(kind === 'ONBOARD' && { kind }),
+                    // CRF-000030 T7: el importe solo se informa en la venta a bordo (efectivo).
+                    ...(kind === 'ONBOARD' && { kind, totalPriceCents }),
                   }),
                 ),
               ),
