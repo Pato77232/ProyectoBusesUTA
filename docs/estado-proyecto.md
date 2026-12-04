@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000070 — documentación local, 4 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Citación y mejora del README](specs/CRF-000070.md), issue #208 | Pablo | En `feature/CRF-000070-citacion-y-mejora-readme`, base `78bb4ad`. README renovado con captura aportada por Pablo; autoría confirmada por él y CITATION.cff validado con esquema 1.2.0. CONTRIBUTING y guías relacionadas distinguen el primer mes y el proceso actual CRF/Issues. Enlaces locales, scripts e insignias comprobados. Solo documentación y metadatos; versión del software sin cambios. | Commits locales autorizados por Pablo: citación `b454017`, README `a8587b1`, proceso `1db7ddc` y trazabilidad en el cuarto commit. Sin push; revisión humana e integración pendientes. [Evidencia](evidence/CRF-000070/README.md). |
+
 ## CRF-000030 / C-30 — implementación local, 4 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
