@@ -15,7 +15,7 @@ export function previousLogoSource(profile) {
 }
 export const SESSION_PATH = "/api/v1/auth/me";
 export const MAX_LOGO_BYTES = 1_048_576;
-export const STAFF_ROLES = ["COOPERATIVE_ADMIN", "CLERK"];
+export const STAFF_ROLES = ["COOPERATIVE_ADMIN", "CLERK", "DRIVER"];
 
 const COLOR_PATTERN = /^#[0-9a-f]{6}$/iu;
 const PHONE_PATTERN = /^(?:09[0-9]{8}|0[2-7][0-9]{7})$/u;

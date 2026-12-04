@@ -1,5 +1,4 @@
-/* CRF-000060: identidad visual de la cooperativa para su personal.
-   Los colores se usan como franja y acentos decorativos, nunca como color de texto. */
+/* CRF-000060 / CRF-000072: identidad institucional con contraste calculado. */
 :root {
   --coop-primary: #202020;
   --coop-secondary: #d9d9d9;
@@ -67,5 +66,67 @@
   border: 1px solid #d9d9d9;
   border-radius: 0.5rem;
   padding: 0.5rem;
+  background: #fff;
+}
+
+/* CRF-000072: la marca se extiende a controles sin alterar estados semánticos. */
+.coop-branded {
+  --coop-on-primary: #fff;
+  --coop-on-secondary: #000;
+}
+.coop-branded .site-header {
+  background-color: var(--coop-secondary);
+}
+.coop-branded .site-header :is(a, summary, .coop-name, button) {
+  color: var(--coop-on-secondary);
+}
+.coop-branded .site-header .btn {
+  background: var(--coop-secondary);
+  border-color: var(--coop-on-secondary);
+}
+.coop-branded
+  :is(.btn-dark, .btn-primary, .booking-button:not(.booking-button-light)) {
+  background: var(--coop-primary);
+  color: var(--coop-on-primary);
+  border-color: var(--coop-on-primary);
+}
+.coop-branded :is(.btn-dark, .btn-primary, .booking-button):hover {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.coop-branded :is(.admin-notice, .payment-summary, .booking-side) {
+  background: var(--coop-secondary);
+  color: var(--coop-on-secondary);
+}
+.coop-branded :is(.payment-summary, .booking-side) :is(h2, p, a) {
+  color: inherit;
+}
+.coop-branded .booking-steps [aria-current] > span,
+.coop-branded .site-header a[aria-current="page"] {
+  background: var(--coop-primary);
+  color: var(--coop-on-primary);
+  border-color: var(--coop-primary);
+}
+.coop-branded :is(.card, .editor-card, .booking-panel) {
+  border-top: 3px solid var(--coop-primary);
+}
+.coop-branded .brand-logo-frame {
+  background: #fff;
+  border-radius: 8px;
+}
+.coop-branded .coop-logo {
+  background: #fff;
+  border-radius: 6px;
+}
+.coop-branded .site-header a:hover {
+  background: var(--coop-secondary);
+  color: var(--coop-on-secondary);
+}
+.coop-branded :is(.eyebrow, .hero-accent, .booking-accent, .payment-badge) {
+  color: var(--coop-readable-primary, #202020);
+}
+.coop-branded .admin-notice {
+  border-inline-start-color: var(--coop-primary);
+}
+.coop-branded .payment-badge {
   background: #fff;
 }

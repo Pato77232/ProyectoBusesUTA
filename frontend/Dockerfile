@@ -97,3 +97,6 @@ COPY pages/perfil-cooperativa.html /usr/share/nginx/html/pages/perfil-cooperativ
 # CRF-000025 (revisión del CCC): estilos que las páginas ya solicitaban y la imagen no publicaba.
 COPY src/styles/cooperative-branding.css /usr/share/nginx/html/src/styles/cooperative-branding.css
 COPY src/styles/place-combobox.css /usr/share/nginx/html/src/styles/place-combobox.css
+
+# CRF-000072: estilos compartidos de usabilidad y tema institucional.
+COPY src/styles/visual-system.css /usr/share/nginx/html/src/styles/visual-system.css
