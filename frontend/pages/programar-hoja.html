@@ -70,6 +70,10 @@
         <section class="editor-card" aria-labelledby="editor-heading">
           <h2 id="editor-heading"></h2>
           <p id="editor-state"></p>
+          <p data-sheet-read-only class="alert alert-info" hidden>
+            Solo consulta: el administrador de la cooperativa crea, programa,
+            tarifa y publica las hojas de ruta.
+          </p>
           <p class="editor-note">
             Todas las fechas y horas se expresan en Ecuador continental
             (UTC−05:00). Incluye la fecha correcta al cruzar medianoche.
@@ -86,7 +90,7 @@
             Se requieren dos descansos como mínimo y un bus por posición y día.
             Los horarios se toman de las frecuencias registradas.
           </p>
-          <p>
+          <p data-sheet-admin-only hidden>
             <a href="/pages/horarios-frecuencias.html"
               >Configurar horarios de las frecuencias</a
             >

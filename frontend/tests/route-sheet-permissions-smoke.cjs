@@ -54,7 +54,8 @@ async function main() {
   try {
     browser = await openBrowser(origin);
     await browser.send('Page.navigate', { url: origin + `/pages/programar-hoja.html?id=${ids.sheet}` });
-    await wait("document.querySelector('#sheet-publish')?.disabled === false");
+    // CRF-000071: el oficinista abre el borrador en solo lectura (sin publicar).
+    await wait("document.querySelector('#editor-content')?.hidden === false && document.querySelector('#sheet-publish').hidden");
     for (const width of [360, 1280]) {
       await browser.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
       assert.equal(await browser.evaluate("document.documentElement.scrollWidth <= innerWidth"), true);

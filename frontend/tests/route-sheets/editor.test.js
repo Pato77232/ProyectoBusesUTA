@@ -317,11 +317,26 @@ test("doble confirmación conserva un único PUT", async () => {
   assert.equal(f.puts().length, 1);
 });
 
-test("oficinista carga y guarda ajustes del borrador propio", async () => {
+test("CRF-000071: oficinista consulta el borrador propio sin modificarlo", async () => {
   const f = setup();
   f.user.role = "CLERK";
   await f.controller.load();
   assert.equal(f.last.mode, "ready");
+  const revision = f.last.context.tariff.revision;
+  f.controller.edit("tariff", (model) => { model.policy.vipSurchargeBps = "1.25"; });
+  f.controller.review("tariff");
+  await f.controller.confirm();
+  await f.controller.generate();
+  f.controller.reviewLifecycle("publish");
+  assert.equal(f.last.review, null);
+  assert.equal(f.last.dirty.tariff, false);
+  assert.equal(f.last.context.tariff.revision, revision);
+  assert.equal(f.puts().length, 0);
+});
+
+test("CRF-000071: el administrador conserva el guardado del borrador", async () => {
+  const f = setup();
+  await f.controller.load();
   f.controller.edit("tariff", (model) => { model.policy.vipSurchargeBps = "1.25"; });
   f.controller.review("tariff");
   await f.controller.confirm();
