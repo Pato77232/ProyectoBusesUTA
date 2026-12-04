@@ -98,7 +98,16 @@
           <button id="daily-generate" type="button" class="btn btn-dark mb-3">
             Generar borrador automático
           </button>
-          <div id="bus-table-host" class="mb-3" aria-live="polite"></div>
+          <div id="program-calendar" hidden>
+            <h3>Calendario de la hoja de ruta</h3>
+            <p>
+              Cada ruta muestra el bus que la cubre ese día. Para cambiarlo, elige
+              un bus que esté en reserva: pasa a la ruta y el anterior queda en
+              reserva. Para guardar, cada bus debe pasar una sola vez por cada
+              fila del ciclo.
+            </p>
+            <div id="program-calendar-content"></div>
+          </div>
           <details id="program-list-details" class="mb-3">
             <summary>Vista secundaria: servicios requeridos</summary>
           <form id="program-form">
@@ -117,15 +126,6 @@
           </details>
           <div id="program-fleet-warning" role="status" aria-atomic="true">
             <p class="alert alert-warning" hidden></p>
-          </div>
-          <div id="program-calendar" hidden>
-            <h3>Calendario de la hoja de ruta</h3>
-            <p>
-              Selecciona otro bus para intercambiar sus posiciones en ese día.
-              Para guardar, cada bus debe pasar una sola vez por cada fila del
-              ciclo.
-            </p>
-            <div id="program-calendar-content"></div>
           </div>
         </section>
         <section class="editor-card" aria-labelledby="tariff-title">

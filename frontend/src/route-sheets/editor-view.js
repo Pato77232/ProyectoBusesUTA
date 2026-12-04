@@ -5,7 +5,6 @@ import {
   programmingBody,
 } from "./editor-model.js";
 import { cyclePeriod, periodLabel } from "./lifecycle-model.js";
-import { busTable } from "./bus-table.js";
 
 // CRF-000071: solo el administrador de la cooperativa crea, programa y publica hojas;
 // el oficinista las consulta.
@@ -584,60 +583,6 @@ export function createEditorView(document, actions) {
       root.append(card);
     });
   }
-  // CRF-000071: vista principal de la hoja; filas por bus y columnas por día.
-  function renderBusTable(state) {
-    const host = find("#bus-table-host");
-    host.replaceChildren();
-    const table = state.context
-      ? busTable(state.context, state.models?.programming)
-      : null;
-    if (!table) {
-      host.append(
-        node(
-          "p",
-          "Genera el borrador o añade servicios para ver la tabla por días.",
-        ),
-      );
-      return;
-    }
-    if (table.warning)
-      host.append(node("p", table.warning, "alert alert-warning"));
-    const scroll = node("div", undefined, "table-responsive");
-    const grid = node("table", undefined, "table table-bordered bus-table");
-    const head = grid.createTHead().insertRow();
-    const corner = node("th", "Bus");
-    corner.scope = "col";
-    head.append(corner);
-    for (const day of table.days) {
-      const cell = node("th", `${day.slice(8, 10)}/${day.slice(5, 7)}`);
-      cell.scope = "col";
-      head.append(cell);
-    }
-    const body = grid.createTBody();
-    for (const row of table.rows) {
-      const tr = body.insertRow();
-      const header = node("th", `Unidad ${row.unit}`);
-      header.scope = "row";
-      tr.append(header);
-      for (const cell of row.cells)
-        tr.append(
-          node(
-            "td",
-            cell.label,
-            cell.kind === "rest" ? "text-muted" : undefined,
-          ),
-        );
-    }
-    const reserve = grid.createTFoot().insertRow();
-    const label = node("th", "Reserva por día");
-    label.scope = "row";
-    reserve.append(label);
-    table.reservePerDay.forEach((count) =>
-      reserve.append(node("td", String(count))),
-    );
-    scroll.append(grid);
-    host.append(scroll);
-  }
   function renderCalendar(calendar) {
     find("#program-calendar").hidden = !calendar;
     const content = find("#program-calendar-content");
@@ -654,15 +599,21 @@ export function createEditorView(document, actions) {
       "table table-bordered rotation-calendar-table",
     );
     const heading = table.createTHead().insertRow();
-    for (const label of ["Frecuencia o descanso", ...calendar.days]) {
+    for (const label of ["Ruta o reserva", ...calendar.days]) {
       const cell = node("th", label);
       cell.scope = "col";
       heading.append(cell);
     }
     const body = table.createTBody();
+    // CRF-000071: cada ruta cambia su bus por uno de los que están en reserva ese día;
+    // swapCalendarBus pasa el bus anterior a la reserva.
+    const reserveUnits = (day) =>
+      calendar.rows
+        .filter((entry) => entry.reserve)
+        .map((entry) => entry.busIds[day]);
     for (const [
       rowIndex,
-      { label, buses, busIds },
+      { label, buses, busIds, reserve },
     ] of calendar.rows.entries()) {
       const row = body.insertRow();
       const cell = node("th", label);
@@ -670,12 +621,18 @@ export function createEditorView(document, actions) {
       row.append(cell);
       buses.forEach((unit, day) => {
         const td = node("td");
-        if (busIds && last?.context.sheet.status === "DRAFT" && canEdit(last)) {
+        if (
+          !reserve &&
+          busIds &&
+          last?.context.sheet.status === "DRAFT" &&
+          canEdit(last)
+        ) {
           const input = node("select");
           input.className = "form-select";
           input.setAttribute("aria-label", `${label}, ${calendar.days[day]}`);
-          for (const bus of last.context.buses.filter(
-            (b) => b.status === "ACTIVE" || b.id === busIds[day],
+          const choices = new Set([busIds[day], ...reserveUnits(day)]);
+          for (const bus of last.context.buses.filter((b) =>
+            choices.has(b.id),
           )) {
             const option = node(
               "option",
@@ -901,7 +858,6 @@ export function createEditorView(document, actions) {
     const fleetWarning = find("#program-fleet-warning p");
     fleetWarning.hidden = !state.fleetWarning;
     fleetWarning.textContent = state.fleetWarning;
-    renderBusTable(state);
     if (renderedCalendar !== state.calendar) {
       renderCalendar(state.calendar);
       renderedCalendar = state.calendar;
