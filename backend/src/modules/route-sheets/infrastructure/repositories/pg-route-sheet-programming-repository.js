@@ -141,6 +141,7 @@ class PgRouteSheetProgrammingRepository extends RouteSheetProgrammingRepository 
               : row.route_date,
         },
         revision,
+        storedUsesCalendar: Boolean(current?.programming?.rotationCalendar),
         frequencyQueryPort: this.frequencySessionFactory?.(client),
         findCommitments: (candidate) => findCommitments(client, context, candidate),
         findIdentities: (candidate) => findIdentities(client, context, candidate),

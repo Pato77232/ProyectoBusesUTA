@@ -62,9 +62,10 @@ const activeNames = Object.freeze([
   '1794540000000-create-route-sheet-versions',
   '1794560000000-cooperative-previous-logos',
   '1794570000000-ticket-boardings',
-  '1794580000000-advertising-contracts',
-  '1794590000000-advertising-agreement-reference',
-  '1794600000000-advertising-planned-routes',
+  '1794580000000-route-rotation-bus-day',
+  '1794590000000-advertising-contracts',
+  '1794600000000-advertising-agreement-reference',
+  '1794610000000-advertising-planned-routes',
 ]);
 const migrationsDirectory = path.join(__dirname, '../migrations');
 // node-pg-migrate ancla este patrón; preservar explícitamente su exclusión de ocultos.

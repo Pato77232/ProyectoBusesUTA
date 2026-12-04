@@ -739,3 +739,21 @@ test('down de estado de cooperativa rechaza INACTIVE y conserva datos y esquema'
     ).toEqual([{ id: cooperativeId, name: 'Cooperativa inactiva' }]);
   });
 });
+
+test('CRF-000065 actualiza el prefijo de develop con C-05 sin reordenar su historial', async () => {
+  await database(async ({ pool, url }) => {
+    const developNames = activeNames.slice(0, -3);
+    expect(developNames.at(-1)).toBe('1794580000000-route-rotation-bus-day');
+    await rawRun(url, developNames);
+    const before = (await pool.query('SELECT id,name FROM pgmigrations ORDER BY id')).rows;
+    await migrate(url);
+    const after = (await pool.query('SELECT id,name FROM pgmigrations ORDER BY id')).rows;
+    expect(after.slice(0, before.length)).toEqual(before);
+    expect(after.map((row) => row.name)).toEqual(activeNames);
+    expect(after.slice(before.length).map((row) => row.name)).toEqual([
+      '1794590000000-advertising-contracts',
+      '1794600000000-advertising-agreement-reference',
+      '1794610000000-advertising-planned-routes',
+    ]);
+  });
+});
