@@ -25,3 +25,6 @@ secrets/
 *.key
 *.p12
 *.pfx
+
+# Configuración local de Docker (rutas de secretos de cada máquina)
+docker-compose.override.yml

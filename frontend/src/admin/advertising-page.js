@@ -5,6 +5,33 @@ const status = el("ad-status");
 const notice = (message) => {
   status.textContent = message;
 };
+// Confirmación o error junto al formulario que se envió, no arriba de la página.
+function report(resultId, message, kind = "success") {
+  const box = el(resultId);
+  box.className = `mb-3 alert ${kind === "error" ? "alert-danger" : "alert-success"}`;
+  box.textContent = message;
+  box.hidden = false;
+}
+function clearReport(resultId) {
+  el(resultId).hidden = true;
+  el(resultId).textContent = "";
+}
+async function withBusy(button, task) {
+  button.disabled = true;
+  try {
+    return await task();
+  } finally {
+    button.disabled = false;
+  }
+}
+function showBackLink(role) {
+  const id = role === "SYSTEM_ADMIN" ? "ad-back-system" : "ad-back-cooperative";
+  el(id).hidden = false;
+}
+function showLogin() {
+  el("ad-login-link").hidden = false;
+  notice("Inicia sesión para gestionar la publicidad de rutas.");
+}
 async function loadRoutes() {
   const { contract, routes } = await client.request("/api/v1/advertising/me");
   el("ad-quota-summary").textContent = contract
@@ -25,13 +52,15 @@ async function loadRoutes() {
     option.textContent = `${trip.originProvince} / ${trip.originCanton} → ${trip.destinationProvince} / ${trip.destinationCanton} · ${new Date(trip.boardingAt).toLocaleString("es-EC", { timeZone: "America/Guayaquil" })}`;
     select.append(option);
   }
-  el("route-form").querySelector("button").disabled = !trips.length;
+  el("ad-route-submit").disabled = !trips.length;
   const list = el("ad-list");
   list.replaceChildren();
   for (const route of routes) {
     const item = document.createElement("li");
+    item.className =
+      "d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded p-2";
     const label = document.createElement("span");
-    label.textContent = `${route.origin} → ${route.destination} `;
+    label.textContent = `${route.origin} → ${route.destination}`;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn btn-outline-dark btn-sm";
@@ -41,16 +70,20 @@ async function loadRoutes() {
       `Desactivar ${route.origin} a ${route.destination}`,
     );
     button.addEventListener("click", async () => {
-      button.disabled = true;
+      clearReport("ad-route-result");
       try {
-        await client.request(`/api/v1/advertising/me/routes/${route.id}`, {
-          method: "DELETE",
-        });
+        await withBusy(button, () =>
+          client.request(`/api/v1/advertising/me/routes/${route.id}`, {
+            method: "DELETE",
+          }),
+        );
         await loadRoutes();
-        notice("Ruta desactivada. El espacio quedó disponible.");
+        report(
+          "ad-route-result",
+          "Ruta desactivada. El espacio quedó disponible.",
+        );
       } catch (error) {
-        notice(error.message);
-        button.disabled = false;
+        report("ad-route-result", error.message, "error");
       }
     });
     item.append(label, button);
@@ -72,46 +105,68 @@ async function loadContract() {
   );
 }
 el("ad-coop").addEventListener("change", () => {
-  loadContract().catch((error) => notice(error.message));
+  clearReport("ad-contract-result");
+  loadContract().catch((error) =>
+    report("ad-contract-result", error.message, "error"),
+  );
 });
 el("contract-form").addEventListener("submit", async (event) => {
   event.preventDefault();
+  clearReport("ad-contract-result");
+  const button = el("ad-contract-submit");
   try {
-    await client.request(
-      `/api/v1/advertising/contracts/${el("ad-coop").value}`,
-      {
+    const response = await withBusy(button, () =>
+      client.request(`/api/v1/advertising/contracts/${el("ad-coop").value}`, {
         method: "PUT",
         data: {
           quota: Number(el("ad-quota").value),
           reference: el("ad-reference").value,
         },
-      },
+      }),
     );
+    // Solo se confirma si el servidor devuelve el acuerdo guardado.
+    if (response?.status !== "OK" || !response.contract)
+      throw new Error(
+        "El servidor no confirmó el acuerdo. Revisa los datos e inténtalo de nuevo.",
+      );
+    const saved = response.contract;
     await loadContract();
-    notice("Acuerdo guardado.");
+    report(
+      "ad-contract-result",
+      `Acuerdo guardado: cupo mensual de ${saved.monthly_quota} rutas.${saved.agreement_reference ? ` Referencia: ${saved.agreement_reference}.` : ""}`,
+    );
   } catch (error) {
-    notice(error.message);
+    report("ad-contract-result", error.message, "error");
   }
 });
 el("route-form").addEventListener("submit", async (event) => {
   event.preventDefault();
+  clearReport("ad-route-result");
+  const button = el("ad-route-submit");
   try {
-    await client.request("/api/v1/advertising/me/routes", {
-      method: "POST",
-      data: {
-        tripId: el("ad-trip").value,
-      },
-    });
+    await withBusy(button, () =>
+      client.request("/api/v1/advertising/me/routes", {
+        method: "POST",
+        data: { tripId: el("ad-trip").value },
+      }),
+    );
     event.target.reset();
     await loadRoutes();
-    notice("Ruta patrocinada este mes.");
+    report("ad-route-result", "Ruta patrocinada este mes.");
   } catch (error) {
-    notice(error.message);
+    report("ad-route-result", error.message, "error");
   }
 });
 async function start() {
+  let user;
   try {
-    const { user } = await client.request("/api/v1/auth/me");
+    ({ user } = await client.request("/api/v1/auth/me"));
+  } catch (error) {
+    if (error.status === 401) return showLogin();
+    return notice(error.message || "No se pudo comprobar la sesión.");
+  }
+  try {
+    showBackLink(user.role);
     if (user.role === "SYSTEM_ADMIN") {
       const { cooperatives } = await client.request("/api/v1/cooperatives");
       for (const cooperative of cooperatives) {
@@ -131,7 +186,7 @@ async function start() {
     }
     notice("Gestiona la publicidad de rutas.");
   } catch (error) {
-    notice(error.message || "No se pudo comprobar la sesión.");
+    notice(error.message || "No se pudo cargar la publicidad.");
   }
 }
 start();
