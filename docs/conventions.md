@@ -34,8 +34,8 @@
 
 ## 5. Ramas
 Gitflow: `main`, `develop`, `feature/*`, `release/*`, `hotfix/*`.
-Formato: `feature/<ID-spec>-<descripcion-corta>`; cuando se elija el gestor, se acordará el uso de su identificador.
-Hasta la primera revisión del 4 de noviembre de 2026, usa el ID de la spec, sin exigir un ticket externo. Después de esa revisión se decidirá e implementará Jira o GitHub Issues por petición del docente. No inventes claves.
+Formato actual: `feature/CRF-<numero>-<descripcion-corta>`, conservando el identificador del expediente y de la spec; por ejemplo, `feature/CRF-000070-citacion-y-mejora-readme`. Asociar el issue real de GitHub.
+Durante el primer mes se usaron IDs locales, antes de adoptar el software de control de cambios y GitHub Issues. Las referencias históricas se conservan sin renombrarlas ni atribuirles aprobaciones retroactivas. No inventes claves.
 
 ## 6. Commits (Conventional Commits en español)
 Formato: `tipo(alcance): descripción`
@@ -43,7 +43,7 @@ Formato: `tipo(alcance): descripción`
 - **Tipos:** `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`.
 - **Alcance** (en español): `autenticacion`, `cooperativas`, `flota`, `frecuencias`, `hojas-ruta`, `busqueda`, `reservas`, `pagos`, `boletos`, `infra`, `docs`.
 - **Descripción:** verbo en **imperativo** (agrega, corrige, implementa, elimina, actualiza, renombra, extrae, valida), minúscula inicial, sin punto final, máximo 72 caracteres. Prueba: "Este commit **agrega**..."
-- **Pie:** `Refs: docs/specs/<ID>.md` hasta elegir el gestor; después se acordará la referencia al ticket. Cambio incompatible: `!` después del alcance o `BREAKING CHANGE:` en el pie.
+- **Pie:** `Refs: docs/specs/<ID>.md` y, en otra línea, `Refs: #<numero>` para el issue asociado real. La spec enlaza las decisiones del expediente CRF. Conservar las referencias locales de commits históricos. Cambio incompatible: `!` después del alcance o `BREAKING CHANGE:` en el pie.
 - Commits **atómicos**: un cambio lógico, el proyecto compila y las pruebas pasan, salvo los fallos inducidos autorizados y reportados según `docs/errores-inducidos.md`.
 
 ```

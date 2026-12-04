@@ -1,6 +1,12 @@
 # Equipo, tareas pequeñas y acuerdos
 
-> Registro nuevo: [acuerdos funcionales de primera entrega](acuerdos-primera-entrega.md), 1 de noviembre de 2026. Fuente: respuestas del solicitante, sin atribuir aceptación individual adicional. Comité rotativo se discutirá después de la primera entrega; entretanto siguen vigentes revisión por otro humano y autorización concreta de defectos académicos. No se designan miembros temporales por inferencia.
+> Antecedente de la primera etapa: [acuerdos funcionales de primera entrega](acuerdos-primera-entrega.md), 1 de noviembre de 2026. Fuente: respuestas del solicitante, sin atribuir aceptación individual adicional. En ese momento se planteaba discutir un comité rotativo después de la primera entrega. Esta nota conserva el contexto histórico; no describe la situación actual del CCC.
+
+## Proceso actual
+
+Según la confirmación de Pablo, durante el primer mes aún no se había incorporado el control formal de cambios. Posteriormente el equipo construyó y adoptó su software de control de cambios, las solicitudes CRF y el seguimiento en GitHub Issues.
+
+Consultar el expediente para conocer la asignación, las condiciones y las decisiones del CCC de cada solicitud. La spec enlaza ese expediente con el issue, la implementación y sus pruebas. Esta actualización no fija una fecha exacta de transición ni una composición del comité. La autorización del cambio no acredita la revisión de su implementación; esa revisión y la integración requieren su propia evidencia.
 
 ## Referencia de responsabilidades
 
@@ -16,7 +22,7 @@ Origen: propuesta `Division.md` aportada por el solicitante, fuera del repositor
 
 Cada autor incorpora las pantallas de sus funcionalidades y sus pruebas. Pablo prepara la base compartida del frontend. Si se redistribuye una tarea, registrar responsable, revisor y aceptación de los afectados; coordinar un módulo no obliga a implementar todas sus tareas.
 
-La propuesta original plantea un comité con Pablo y Shirley y Edwin como suplente. Su constitución y quién aprueba cada cambio siguen pendientes de confirmación humana; no usar esta propuesta como evidencia de aprobación. Nadie aprueba su propio PR. Una revisión de IA no reemplaza al revisor humano.
+Como antecedente, la propuesta original planteaba un comité con Pablo y Shirley y Edwin como suplente. No usar esa propuesta histórica como evidencia de la composición actual ni de aprobación de una solicitud; consultar las decisiones registradas en su expediente. Nadie aprueba su propio PR. Una revisión de IA no reemplaza al revisor humano.
 
 ## Cómo dividir trabajo
 
