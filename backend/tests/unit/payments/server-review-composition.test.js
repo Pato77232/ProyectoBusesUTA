@@ -4,6 +4,9 @@ jest.mock('../../../src/app', () => jest.fn());
 jest.mock('../../../src/shared/logger', () => ({ info: jest.fn(), error: jest.fn() }));
 jest.mock('../../../src/shared/database', () => ({ createPool: jest.fn() }));
 jest.mock('../../../src/modules/auth', () => ({ createAuthModule: jest.fn() }));
+jest.mock('../../../src/modules/advertising', () => ({
+  createAdvertisingModule: jest.fn(() => ({ router: {}, sponsoredTripIds: jest.fn() })),
+}));
 jest.mock('../../../src/modules/tenants', () => ({
   createTenantsModule: jest.fn(),
   createPublicCooperativeQueries: jest.fn(),
@@ -14,6 +17,7 @@ jest.mock('../../../src/modules/route-sheets', () => ({
   createRouteSheetsModule: jest.fn(),
   createFrequencyCommitmentQueries: jest.fn(),
   createPublicTripSearch: jest.fn(),
+  createAdvertisingTripQueries: jest.fn(),
 }));
 jest.mock('../../../src/modules/payments', () => ({
   createPaymentsModule: jest.fn(),

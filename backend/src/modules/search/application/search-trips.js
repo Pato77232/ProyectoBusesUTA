@@ -61,6 +61,7 @@ module.exports =
           unavailable();
         // Proyección explícita: una extensión del proveedor no filtra asientos ni PII.
         return {
+          ...(typeof trip.sponsored === 'boolean' && { sponsored: trip.sponsored }),
           tripId: trip.tripId,
           cooperativeId: trip.cooperativeId,
           cooperativeName,
@@ -77,7 +78,9 @@ module.exports =
       });
       trips.sort(
         (a, b) =>
-          Date.parse(a.boardingAt) - Date.parse(b.boardingAt) || a.tripId.localeCompare(b.tripId),
+          Number(Boolean(b.sponsored)) - Number(Boolean(a.sponsored)) ||
+          Date.parse(a.boardingAt) - Date.parse(b.boardingAt) ||
+          a.tripId.localeCompare(b.tripId),
       );
       return { trips, truncated: result.truncated };
     } catch {

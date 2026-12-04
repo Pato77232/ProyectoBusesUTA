@@ -103,6 +103,11 @@ function tripCard(trip, { highlightSearch = false } = {}) {
     );
   }
 
+  if (trip.sponsored === true) {
+    const badge = node("p", "Patrocinada");
+    badge.className = "badge text-bg-dark";
+    card.append(badge);
+  }
   const link = node("a", "Ver asientos");
   link.className = "btn btn-primary";
   link.href =
@@ -190,11 +195,11 @@ const dateInput = form.querySelector("#date");
 dateInput.value = ecuadorDate(Date.now());
 dateInput.min = dateInput.value;
 const params = new URLSearchParams(globalThis.location.search);
-for (const name of ['origin', 'destination', 'date', 'passengers']) {
+for (const name of ["origin", "destination", "date", "passengers"]) {
   const value = params.get(name);
   if (value) form.elements[name].value = value;
 }
-if (params.has('origin') && params.has('destination') && params.has('date')) {
+if (params.has("origin") && params.has("destination") && params.has("date")) {
   upcomingSection.hidden = true;
   showUpcoming.hidden = false;
   controller.search(Object.fromEntries(new FormData(form)));
