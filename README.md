@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0--only-6647f0" alt="Licencia GPL-3.0-only"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/versi%C3%B3n-1.0.0-6647f0" alt="Versión declarada 1.0.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/versi%C3%B3n-1.4.0-6647f0" alt="Versión declarada 1.4.0"></a>
   <a href="backend/package.json"><img src="https://img.shields.io/badge/Node.js-24-339933" alt="Node.js 24"></a>
   <a href="docker-compose.yml"><img src="https://img.shields.io/badge/PostgreSQL-16-4169e1" alt="PostgreSQL 16"></a>
 </p>
@@ -43,7 +43,7 @@ Las rutas patrocinadas se identifican en la búsqueda y aparecen primero entre l
 
 La integración con **Google Wallet** permitió guardar el boleto en una cuenta durante las pruebas.
 
-Consulta el [historial de cambios](CHANGELOG.md) para conocer las novedades de la versión **1.0.0**, las [reglas de negocio](docs/business-rules.md) para el comportamiento esperado y las [specs](docs/specs/) para el alcance y las evidencias de cada cambio.
+Consulta el [historial de cambios](CHANGELOG.md) para conocer las novedades de la versión **1.4.0**, las [reglas de negocio](docs/business-rules.md) para el comportamiento esperado y las [specs](docs/specs/) para el alcance y las evidencias de cada cambio.
 
 ## Tecnologías
 
@@ -170,7 +170,7 @@ CITATION.cff     metadatos para citar el software
 
 ## Cómo citar
 
-Si utilizas transViaje como referencia en un trabajo académico, cita el software con los datos de [CITATION.cff](CITATION.cff). El archivo incluye a los cinco autores, la versión 1.0.0, la fecha y el enlace del repositorio.
+Si utilizas transViaje como referencia en un trabajo académico, cita el software con los datos de [CITATION.cff](CITATION.cff). El archivo incluye a los cinco autores, la versión 1.4.0, la fecha y el enlace del repositorio.
 
 GitHub ofrece la opción **Cite this repository** cuando el archivo está en la rama predeterminada. Desde allí puedes copiar la referencia en APA o BibTeX. Si estudias otra versión, indica la versión o el commit que realmente consultaste.
 
