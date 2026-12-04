@@ -66,6 +66,19 @@ class PgTicketRepository {
     );
     return rows[0]?.boardedAt ?? null;
   }
+
+  /** CRF-000030 T6: solo metadatos del abordaje de boletos vendidos en este viaje. */
+  async findBoardingStatesForTrip({ tripId, cooperativeId }) {
+    const { rows } = await this.pool.query(
+      `SELECT t.booking_id AS "bookingId", t.seat_id AS "seatId", t.boarded_at AS "boardedAt"
+         FROM tickets t
+         JOIN bookings b ON b.id=t.booking_id AND b.cooperative_id=t.cooperative_id
+        WHERE b.trip_id=$1 AND b.cooperative_id=$2 AND b.status='SOLD'
+        ORDER BY t.booking_id,t.seat_id`,
+      [tripId, cooperativeId],
+    );
+    return rows;
+  }
 }
 
 module.exports = PgTicketRepository;

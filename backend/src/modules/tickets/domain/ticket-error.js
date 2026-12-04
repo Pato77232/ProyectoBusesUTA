@@ -12,6 +12,7 @@ const MESSAGES = Object.freeze({
   BOARDING_TRIP_NOT_IN_PROGRESS: [409, 'Inicia tu viaje para validar el abordaje.'],
   // CRF-000030 T4: al finalizar el viaje se cierra el abordaje para todos.
   BOARDING_TRIP_FINISHED: [409, 'El viaje ya finalizó; no admite más abordajes.'],
+  DRIVER_PASSENGER_MANIFEST_NOT_FOUND: [404, 'No se encontró el viaje asignado.'],
 });
 
 /** Error de Boletos con código y estado HTTP propios; los mensajes no exponen datos internos. */

@@ -41,18 +41,29 @@ function renderTrip(trip, busy) {
     button.dataset.action = trip.action;
     button.disabled = busy;
     cell.append(button);
+  }
+  if (trip.status === "IN_PROGRESS" || trip.status === "FINISHED") {
+    const manifest = node(
+      "a",
+      "Hoja de pasajeros",
+      "btn btn-outline-dark btn-sm ms-2",
+    );
+    manifest.href = `/pages/hoja-pasajeros-chofer.html?tripId=${encodeURIComponent(trip.id)}`;
+    cell.append(manifest);
+  }
+  if (trip.status === "IN_PROGRESS") {
     // CRF-000030 T4: con el viaje en curso se validan los boletos al abordar.
-    if (trip.action === "finish") {
-      const boarding = node(
-        "a",
-        "Validar abordaje",
-        "btn btn-dark btn-sm ms-2",
-      );
-      boarding.href = "/pages/validar-abordaje.html";
-      cell.append(boarding);
-    }
-  } else
+    const boarding = node("a", "Validar abordaje", "btn btn-dark btn-sm ms-2");
+    boarding.href = "/pages/validar-abordaje.html";
+    cell.append(boarding);
+  }
+  if (
+    !trip.action &&
+    trip.status !== "IN_PROGRESS" &&
+    trip.status !== "FINISHED"
+  ) {
     cell.append(node("span", trip.reason ?? "", "text-body-secondary small"));
+  }
   row.append(cell);
   return row;
 }

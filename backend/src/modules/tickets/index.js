@@ -8,6 +8,7 @@ const createSvgQrRenderer = require('./infrastructure/svg-qr-renderer');
 const createTicketRouter = require('./interfaces/ticket-router');
 const createGetGoogleWalletLink = require('./application/get-google-wallet-link');
 const createValidateBoarding = require('./application/validate-boarding');
+const createGetDriverPassengerManifest = require('./application/get-driver-passenger-manifest');
 const { readGoogleWalletConfig } = require('./infrastructure/google-wallet-config');
 
 /**
@@ -21,6 +22,7 @@ function createTicketsModule({
   auth,
   soldBookings,
   driverTrips,
+  seatMapQueries,
   clock = () => new Date(),
   qrRenderer = createSvgQrRenderer(),
   env = process.env,
@@ -45,17 +47,30 @@ function createTicketsModule({
     driverTrips,
     clock,
   });
+  const getDriverPassengerManifest =
+    typeof driverTrips?.findForDriver === 'function' &&
+    typeof soldBookings?.findSoldPassengersForTrip === 'function' &&
+    typeof seatMapQueries?.findSeatMap === 'function'
+      ? createGetDriverPassengerManifest({
+          driverTrips,
+          soldBookings,
+          seatMapQueries,
+          ticketRepository,
+        })
+      : undefined;
   return Object.freeze({
     issueOwnerTickets,
     viewOwnerTickets,
     getGoogleWalletLink,
     validateBoarding,
+    getDriverPassengerManifest,
     router: auth
       ? createTicketRouter({
           auth,
           viewOwnerTickets,
           getGoogleWalletLink,
           validateBoarding,
+          getDriverPassengerManifest,
           googleWalletEnabled: googleWallet.enabled === true,
         })
       : undefined,

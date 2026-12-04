@@ -1,4 +1,4 @@
-// CRF-000030 T4: el chofer valida el QR del boleto de su viaje en curso, con el servidor real.
+// CRF-000030 T4 y T6 con el servidor real: abordaje del chofer y hoja de pasajeros.
 const http = require('node:http');
 const { start } = require('../../../src/server');
 const { createHasher } = require('../../../src/modules/auth/infrastructure/password-hasher');
@@ -88,9 +88,20 @@ async function publishSheet(busId) {
 }
 
 // Venta pagada del cliente sobre el primer viaje publicado (fixture de CRF-000069).
+// Los asientos del fixture se sustituyen por los dos primeros del bus publicado (mapa real).
 async function soldBookingOn(tripId, ownerId) {
   const row = soldRowWithTrip();
-  const summary = JSON.parse(JSON.stringify(row.summary).replaceAll('trip-ticket', tripId));
+  const map = await clerk.request(
+    `/api/v1/counter/seat-map?tripId=${tripId}&fromPosition=0&toPosition=1`,
+  );
+  expect(map.status).toBe(200);
+  const [seat1, seat2] = (await map.json()).seats.map(({ seatId }) => seatId);
+  const summary = JSON.parse(
+    JSON.stringify(row.summary)
+      .replaceAll('trip-ticket', tripId)
+      .replaceAll('"seat-1"', JSON.stringify(seat1))
+      .replaceAll('"seat-2"', JSON.stringify(seat2)),
+  );
   summary.cooperativeId = owner.cooperativeId;
   await pool.query('INSERT INTO booking_trip_locks VALUES($1,$2)', [owner.cooperativeId, tripId]);
   await pool.query(
@@ -221,6 +232,38 @@ test('sin iniciar o con el viaje finalizado el chofer no valida, y al finalizar 
   }
   const stored = await pool.query('SELECT boarded_at FROM tickets WHERE code=$1', [ticket.code]);
   expect(stored.rows[0].boarded_at).toBeNull();
+});
+
+// CRF-000030 T6: hoja de pasajeros con la composición real (asientos de Hojas de ruta).
+test('la hoja de pasajeros muestra el abordaje real y al finalizar marca quién no abordó', async () => {
+  const path = `/api/v1/tickets/driver/trips/${tripIds[0]}/passengers`;
+  await operations(FIRST_DEPARTURE).start(identity(driverIds[0]));
+  const [first, second] = await issuedTickets();
+  expect((await validate(driver, first.qrPayload)).status).toBe(200);
+  const response = await driver.request(path);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  const manifest = await response.json();
+  expect(manifest.tripStatus).toBe('IN_PROGRESS');
+  expect(manifest.passengers.map((p) => [p.fullName, p.boardingStatus])).toEqual([
+    [first.passenger.fullName, 'BOARDED'],
+    [second.passenger.fullName, 'PENDING'],
+  ]);
+  for (const passenger of manifest.passengers) {
+    expect(Object.keys(passenger).sort()).toEqual(['boardingStatus', 'fullName', 'seatNumber']);
+    expect(Number.isSafeInteger(passenger.seatNumber)).toBe(true);
+  }
+  const body = JSON.stringify(manifest);
+  for (const hidden of [second.passenger.identificationNumber, first.seatId, first.code])
+    expect(body).not.toContain(hidden);
+  await operations(FIRST_DEPARTURE + 70 * MINUTE).finish(identity(driverIds[0]));
+  const finished = await (await driver.request(path)).json();
+  expect(finished.passengers.map((p) => p.boardingStatus)).toEqual(['BOARDED', 'NOT_BOARDED']);
+  const foreign = await otherDriver.request(path);
+  expect(foreign.status).toBe(404);
+  expect(await errorCode(foreign)).toBe('DRIVER_PASSENGER_MANIFEST_NOT_FOUND');
+  for (const other of [clerk, admin, customer])
+    expect((await other.request(path)).status).toBe(403);
 });
 
 test('el chofer de otro viaje recibe 404 sin datos y el oficinista sigue validando', async () => {

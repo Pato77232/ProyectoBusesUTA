@@ -26,6 +26,7 @@ function createTicketRouter({
   viewOwnerTickets,
   getGoogleWalletLink,
   validateBoarding,
+  getDriverPassengerManifest,
   googleWalletEnabled,
 }) {
   const router = express.Router();
@@ -47,6 +48,22 @@ function createTicketRouter({
         if (boarding.status === 'ALREADY_BOARDED')
           return res.status(409).json(alreadyBoarded(boarding));
         res.json({ boarding });
+      },
+    );
+  if (getDriverPassengerManifest)
+    router.get(
+      '/driver/trips/:tripId/passengers',
+      auth.authenticate,
+      auth.authorize('DRIVER'),
+      async (req, res) => {
+        const user = req.auth?.user;
+        res.json(
+          await getDriverPassengerManifest({
+            tripId: req.params.tripId,
+            driverId: user?.id,
+            cooperativeId: user?.cooperative_id,
+          }),
+        );
       },
     );
   // BOOK-CAJA-02: el oficinista ve y reimprime los boletos de las ventas de boletería de su

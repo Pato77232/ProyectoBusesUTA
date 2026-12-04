@@ -121,6 +121,7 @@ async function start(env = process.env) {
       auth,
       soldBookings: createBookingTicketQueries({ pool }),
       driverTrips: routeSheets.driverTripQueries,
+      seatMapQueries: bookings.seatMapQueries,
     });
     const app = createApp({
       auth,

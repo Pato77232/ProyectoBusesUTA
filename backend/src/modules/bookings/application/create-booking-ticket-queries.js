@@ -57,6 +57,44 @@ function createBookingTicketQueries({ reader }) {
         soldBookingTicketForOwner(await reader.findSoldCandidateForOwner(target), target),
       );
     },
+    async findSoldPassengersForTrip(input) {
+      if (
+        !input ||
+        typeof input !== 'object' ||
+        Array.isArray(input) ||
+        Object.keys(input).length !== 2 ||
+        typeof input.tripId !== 'string' ||
+        !input.tripId.trim() ||
+        typeof input.cooperativeId !== 'string' ||
+        !input.cooperativeId.trim()
+      )
+        throw new ErrorType('BOOKING_TICKET_QUERY_INVALID');
+      if (typeof reader.findSoldCandidatesForTrip !== 'function')
+        throw new ErrorType('BOOKING_TICKET_DATA_INTEGRITY_ERROR');
+      return classified(async () => {
+        const rows = await reader.findSoldCandidatesForTrip(input);
+        if (!Array.isArray(rows)) throw new ErrorType();
+        return Object.freeze(
+          rows.map((row) => {
+            if (!row || typeof row.bookingId !== 'string') throw new ErrorType();
+            const sale = soldBookingTicket(row, {
+              bookingId: row.bookingId,
+              cooperativeId: input.cooperativeId,
+            });
+            if (!sale) throw new ErrorType();
+            return Object.freeze({
+              bookingId: sale.bookingId,
+              tripId: sale.tripId,
+              fromPosition: sale.fromPosition,
+              toPosition: sale.toPosition,
+              passengers: Object.freeze(
+                sale.passengers.map(({ seatId, fullName }) => Object.freeze({ seatId, fullName })),
+              ),
+            });
+          }),
+        );
+      });
+    },
   });
 }
 module.exports = createBookingTicketQueries;

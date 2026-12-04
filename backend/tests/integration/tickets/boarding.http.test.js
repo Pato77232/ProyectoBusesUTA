@@ -15,6 +15,7 @@ const Browser = require('../../helpers/session-browser');
 const PASSWORD = 'clave ficticia de abordaje 2030';
 const env = { JWT_SECRET: 'secreto-ficticio-abordaje-solo-pruebas-123456', JWT_EXPIRES_IN: '30m' };
 const BOOKING = 'venta-abordaje-qa';
+const TRIP_ID = '44444444-4444-4444-8444-444444444444';
 const BOARDINGS = '/api/v1/tickets/boardings';
 let pool;
 let server;
@@ -22,6 +23,8 @@ let url;
 let own;
 let other;
 let customer;
+let driverId;
+let tripStatus;
 
 async function cooperative(name, ruc) {
   return (
@@ -47,19 +50,20 @@ async function as(email) {
 async function soldBooking(ownerId, status = 'SOLD') {
   const row = soldRowWithTrip();
   row.summary.cooperativeId = own;
-  await pool.query('INSERT INTO booking_trip_locks VALUES($1,$2)', [own, 'trip-ticket']);
+  row.summary.tripId = TRIP_ID;
+  await pool.query('INSERT INTO booking_trip_locks VALUES($1,$2)', [own, TRIP_ID]);
   await pool.query(
     `INSERT INTO bookings(id,cooperative_id,trip_id,owner_id,from_position,to_position,status,summary,
     base_price_cents,discount_cents,total_price_cents,created_at,expires_at,
     proof_window_started_at,proof_window_seconds,proof_reception_state,accepted_proof_id,proof_received_at)
-    VALUES($1,$2,'trip-ticket',$3,0,1,'PENDING_PAYMENT',$4,1000,0,1000,'2026-11-04T14:00:00Z',
+    VALUES($1,$2,$3,$4,0,1,'PENDING_PAYMENT',$5,1000,0,1000,'2026-11-04T14:00:00Z',
     '2026-11-04T14:05:00Z','2026-11-04T14:00:00Z',300,'RECEIVED','proof-ticket','2026-11-04T14:01:00Z')`,
-    [BOOKING, own, ownerId, row.summary],
+    [BOOKING, own, TRIP_ID, ownerId, row.summary],
   );
   for (const passenger of row.summary.passengers)
     await pool.query(
-      `INSERT INTO booking_seat_allocations VALUES($1,$2,'trip-ticket',$3,0,1,'RESERVED',true)`,
-      [BOOKING, own, passenger.seatId],
+      `INSERT INTO booking_seat_allocations VALUES($1,$2,$3,$4,0,1,'RESERVED',true)`,
+      [BOOKING, own, TRIP_ID, passenger.seatId],
     );
   if (status === 'SOLD')
     await new PgBookingSaleConfirmer({
@@ -86,6 +90,26 @@ beforeAll(async () => {
     pool,
     auth,
     soldBookings: createBookingTicketQueries({ pool }),
+    driverTrips: {
+      async findForDriver(input) {
+        return input.tripId === TRIP_ID &&
+          input.cooperativeId === own &&
+          input.driverId === driverId
+          ? { tripId: TRIP_ID, status: tripStatus }
+          : null;
+      },
+      async findStatus() {
+        return tripStatus;
+      },
+    },
+    seatMapQueries: {
+      async findSeatMap() {
+        return [
+          { seatId: 'seat-1', label: 1 },
+          { seatId: 'seat-2', label: 2 },
+        ];
+      },
+    },
   });
   server = http.createServer(createApp({ auth, tickets, pool }));
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -99,6 +123,7 @@ beforeEach(async () => {
   );
   own = await cooperative('Cooperativa Ambato', '0011111111111');
   other = await cooperative('Cooperativa Quito', '1790011674001');
+  tripStatus = 'IN_PROGRESS';
   const ownerId = await user('cliente-abordaje@example.ec', 'CUSTOMER');
   await user('oficinista@ambato.ec', 'CLERK', own);
   await user('admin@ambato.ec', 'COOPERATIVE_ADMIN', own);
@@ -219,6 +244,40 @@ describe('CRF-000069: validar el QR al abordar', () => {
       ticket.code,
     ]);
     expect(untouched.rows[0].boarded_at).toBeNull();
+  });
+
+  test('T6: el chofer asignado consulta pasajeros y al finalizar se deriva quién no abordó', async () => {
+    const [first, second] = await issuedTickets();
+    driverId = await user('chofer-abordaje@example.ec', 'DRIVER', own);
+    const clerk = await as('oficinista@ambato.ec');
+    expect((await validate(clerk, first.qrPayload)).status).toBe(200);
+
+    const driver = await as('chofer-abordaje@example.ec');
+    const path = `/api/v1/tickets/driver/trips/${TRIP_ID}/passengers`;
+    const response = await driver.request(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const manifest = await response.json();
+    expect(manifest).toMatchObject({
+      tripId: TRIP_ID,
+      tripStatus: 'IN_PROGRESS',
+      passengers: [
+        { fullName: 'Pasajera QA Uno', seatNumber: 1, boardingStatus: 'BOARDED' },
+        { fullName: 'Pasajero QA Dos', seatNumber: 2, boardingStatus: 'PENDING' },
+      ],
+    });
+    expect(JSON.stringify(manifest)).not.toContain(second.passenger.identificationNumber);
+    expect(JSON.stringify(manifest)).not.toContain('seat-1');
+
+    tripStatus = 'FINISHED';
+    const finished = await (await driver.request(path)).json();
+    expect(finished.passengers[0].boardingStatus).toBe('BOARDED');
+    expect(finished.passengers[1].boardingStatus).toBe('NOT_BOARDED');
+
+    const stranger = await user('chofer-ajeno@example.ec', 'DRIVER', own);
+    expect((await (await as('chofer-ajeno@example.ec')).request(path)).status).toBe(404);
+    expect(stranger).not.toBe(driverId);
+    expect((await customer.request(path)).status).toBe(403);
   });
 
   test('la migración se revierte sin tocar los boletos y se vuelve a aplicar', async () => {

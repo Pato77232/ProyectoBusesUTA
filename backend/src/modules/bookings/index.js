@@ -198,6 +198,7 @@ function createBookingsModule({
     benefitReviewRouter: benefitReviews
       ? createBenefitReviewRouter({ auth, reviews: benefitReviews })
       : undefined,
+    seatMapQueries: Object.freeze({ findSeatMap: seatMap }),
     counterRouter,
     router: createRouter({
       auth,
