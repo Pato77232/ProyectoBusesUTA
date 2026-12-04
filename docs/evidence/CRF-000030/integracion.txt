@@ -1,0 +1,30 @@
+CRF-000030 T1a · integración con PostgreSQL efímero (docker-compose.test.yml, base limpia), 03/12/2026
+
+== Rama feature/CRF-000030 (sin commit, sobre 8271631)
+Test Suites: 11 failed, 78 passed, 89 total
+Tests:       57 failed, 848 passed, 905 total
+
+== develop 8271631, misma base limpia
+Test Suites: 10 failed, 78 passed, 88 total
+Tests:       56 failed, 838 passed, 894 total
+
+== Fallos solo en la rama
+  ● acreditaciones conserva auditoría e historial al rechazar down con datos
+   Tiempo de espera (20 s) bajo carga de la suite completa. Aislada pasa 3/3: 7,2 s en la rama y 7,1 s en develop.
+
+== Fallos solo en develop
+(ninguno)
+
+== Suites que fallan igual en develop (previos, ajenos a CRF-000030)
+tests/integration/fleet/bus.migration.test.js
+tests/integration/fleet/custom-seat-layout.repository.test.js
+tests/integration/fleet/seat-types-develop-upgrade.test.js
+tests/integration/fleet/seat-types.test.js
+tests/integration/frequencies/http.test.js
+tests/integration/frequencies/migration.test.js
+tests/integration/frequencies/pg-frequency.repository.test.js
+tests/integration/route-sheets/commercial-trips.test.js
+tests/integration/route-sheets/daily-rotation.test.js
+tests/integration/route-sheets/route-sheet-modification-logs.http.test.js
+
+Causa principal previa: listas TRUNCATE sin las tablas nuevas ('cannot truncate a table referenced in a foreign key constraint').

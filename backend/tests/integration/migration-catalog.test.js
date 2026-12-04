@@ -243,6 +243,8 @@ test('copia de develop con datos conserva cada fila/definición y añade tablas 
       'route_sheet_bus_replacements',
       'route_sheet_renewals',
       'route_sheet_trip_bus_replacements',
+      'route_sheet_trip_drivers',
+      'route_sheet_trip_operations',
       'route_sheet_versions',
       'seat_layout_versions',
       'seat_layouts',
@@ -569,6 +571,7 @@ function comparableRows(table, rows, data) {
     return { row: JSON.stringify(value) };
   });
 }
+// CRF-000030: los CHECK de users admiten DRIVER como rol de cooperativa, después de CLERK.
 function comparableDefinitions(entries) {
   return entries
     .filter(
@@ -579,6 +582,14 @@ function comparableDefinitions(entries) {
             entry.detail.startsWith('rejected_')) ||
           (entry.kind === 'constraint' && ['bookings', 'payment_proofs'].includes(entry.object))
         ),
+    )
+    .map((entry) =>
+      entry.kind === 'constraint' && entry.object === 'users' && entry.detail.includes("'CLERK'")
+        ? {
+            ...entry,
+            detail: entry.detail.replace("'CLERK'::text", "'CLERK'::text, 'DRIVER'::text"),
+          }
+        : entry,
     )
     .map((entry) =>
       entry.kind === 'constraint' &&
@@ -742,7 +753,8 @@ test('down de estado de cooperativa rechaza INACTIVE y conserva datos y esquema'
 
 test('CRF-000065 actualiza el prefijo de develop con C-05 sin reordenar su historial', async () => {
   await database(async ({ pool, url }) => {
-    const developNames = activeNames.slice(0, -3);
+    // CRF-000030 registra después sus dos migraciones del chofer, que también se aplican aquí.
+    const developNames = activeNames.slice(0, -5);
     expect(developNames.at(-1)).toBe('1794580000000-route-rotation-bus-day');
     await rawRun(url, developNames);
     const before = (await pool.query('SELECT id,name FROM pgmigrations ORDER BY id')).rows;
@@ -754,6 +766,8 @@ test('CRF-000065 actualiza el prefijo de develop con C-05 sin reordenar su histo
       '1794590000000-advertising-contracts',
       '1794600000000-advertising-agreement-reference',
       '1794610000000-advertising-planned-routes',
+      '1794620000000-driver-role',
+      '1794630000000-trip-driver-operations',
     ]);
   });
 });

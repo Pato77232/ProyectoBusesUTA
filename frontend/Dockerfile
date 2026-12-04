@@ -16,6 +16,7 @@ COPY pages/registro.html /usr/share/nginx/html/pages/registro.html
 COPY pages/cooperativas.html /usr/share/nginx/html/pages/cooperativas.html
 COPY pages/administrador-cooperativa.html /usr/share/nginx/html/pages/administrador-cooperativa.html
 COPY pages/oficinistas.html /usr/share/nginx/html/pages/oficinistas.html
+COPY pages/choferes.html /usr/share/nginx/html/pages/choferes.html
 COPY pages/operaciones-cooperativa.html /usr/share/nginx/html/pages/operaciones-cooperativa.html
 COPY pages/crear-frecuencia.html /usr/share/nginx/html/pages/crear-frecuencia.html
 COPY pages/frecuencias.html /usr/share/nginx/html/pages/frecuencias.html
@@ -48,6 +49,12 @@ COPY src/api/json-transport.js src/api/api-error.js /usr/share/nginx/html/src/ap
 # ROUTE-SHEETS-WEB-01: consulta de hojas y creación explícita de borradores.
 COPY pages/hojas-ruta.html /usr/share/nginx/html/pages/hojas-ruta.html
 COPY pages/programar-hoja.html /usr/share/nginx/html/pages/programar-hoja.html
+COPY pages/choferes-hoja.html /usr/share/nginx/html/pages/choferes-hoja.html
+COPY pages/viajes-chofer.html /usr/share/nginx/html/pages/viajes-chofer.html
+COPY pages/hoja-pasajeros-chofer.html /usr/share/nginx/html/pages/hoja-pasajeros-chofer.html
+COPY pages/venta-a-bordo.html /usr/share/nginx/html/pages/venta-a-bordo.html
+COPY pages/reporte-viaje-chofer.html /usr/share/nginx/html/pages/reporte-viaje-chofer.html
+COPY src/driver /usr/share/nginx/html/src/driver
 COPY src/styles/route-sheet-editor.css /usr/share/nginx/html/src/styles/route-sheet-editor.css
 COPY src/route-sheets /usr/share/nginx/html/src/route-sheets
 COPY src/styles/route-sheets.css /usr/share/nginx/html/src/styles/route-sheets.css
@@ -58,6 +65,9 @@ COPY src/tickets /usr/share/nginx/html/src/tickets
 COPY src/counter /usr/share/nginx/html/src/counter
 COPY src/styles/counter.css /usr/share/nginx/html/src/styles/counter.css
 COPY pages/boleteria.html /usr/share/nginx/html/pages/boleteria.html
+# CRF-000069: pantalla de abordaje; CRF-000030 T4 la usa también el chofer.
+COPY pages/validar-abordaje.html /usr/share/nginx/html/pages/validar-abordaje.html
+COPY src/styles/boarding.css /usr/share/nginx/html/src/styles/boarding.css
 COPY src/styles/tickets.css /usr/share/nginx/html/src/styles/tickets.css
 
 COPY pages/tipos-asiento.html /usr/share/nginx/html/pages/tipos-asiento.html

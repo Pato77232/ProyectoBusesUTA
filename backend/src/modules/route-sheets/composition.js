@@ -16,6 +16,10 @@ const createTripQueries = require('./application/create-trip-queries');
 const PgTripQueryRepository = require('./infrastructure/repositories/pg-commercial-trip-query-repository');
 const replaceBusFactory = require('./application/use-cases/replace-route-sheet-bus.use-case');
 const PgBusReplacementRepository = require('./infrastructure/repositories/pg-route-sheet-bus-replacement-repository');
+const PgTripOperationRepository = require('./infrastructure/repositories/pg-trip-operation-repository');
+const manageTripDriversFactory = require('./application/use-cases/manage-trip-drivers.use-case');
+const operateDriverTripsFactory = require('./application/use-cases/operate-driver-trips.use-case');
+const createDriverTripQueries = require('./application/create-driver-trip-queries');
 
 const createRouteSheetUseCaseFactory = require('./application/use-cases/create-route-sheet.use-case');
 const getRouteSheetByDateAndGroupUseCaseFactory = require('./application/use-cases/get-route-sheet-by-date-and-group.use-case');
@@ -57,6 +61,7 @@ function createRouteSheetsModule({
   const routeSheetRestDayRepository = new PgRouteSheetRestDayRepository(legacyPool);
   const routeSheetCycleRepository = new PgRouteSheetCycleRepository(legacyPool);
   const routeSheetModificationLogRepository = new PgRouteSheetModificationLogRepository(pool);
+  const tripOperationRepository = new PgTripOperationRepository(pool);
 
   const frequencyQueryPort = new FrequencyQueryAdapter({ frequencyQueries });
   const busGroupQueryPort = new BusGroupQueryAdapter({ busGroupQueries });
@@ -156,6 +161,7 @@ function createRouteSheetsModule({
       busQueryPort,
     }),
     tariffQueries: createTariffQueries({ tariffRepository }),
+    driverTripQueries: createDriverTripQueries({ tripOperationRepository }),
     router: createRouter({
       auth,
       getEditorUseCase: getEditorFactory({
@@ -186,6 +192,8 @@ function createRouteSheetsModule({
         busQueryPort,
         seatQueryPort: seatQueries,
       }),
+      manageTripDrivers: manageTripDriversFactory({ tripOperationRepository }),
+      operateDriverTrips: operateDriverTripsFactory({ tripOperationRepository }),
     }),
   };
 }

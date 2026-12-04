@@ -26,6 +26,9 @@ function createTicketRouter({
   viewOwnerTickets,
   getGoogleWalletLink,
   validateBoarding,
+  getDriverPassengerManifest,
+  getDriverTripReport,
+  viewDriverOnboardTickets,
   googleWalletEnabled,
 }) {
   const router = express.Router();
@@ -39,13 +42,63 @@ function createTicketRouter({
     router.post(
       '/boardings',
       auth.authenticate,
-      auth.authorize('CLERK', 'COOPERATIVE_ADMIN'),
+      // CRF-000030 T4: el chofer valida solo boletos de su viaje en curso (lo decide el caso de uso).
+      auth.authorize('CLERK', 'COOPERATIVE_ADMIN', 'DRIVER'),
       auth.csrfProtection,
       async (req, res) => {
         const boarding = await validateBoarding({ qr: req.body?.qr, actor: req.auth?.user });
         if (boarding.status === 'ALREADY_BOARDED')
           return res.status(409).json(alreadyBoarded(boarding));
         res.json({ boarding });
+      },
+    );
+  if (getDriverPassengerManifest)
+    router.get(
+      '/driver/trips/:tripId/passengers',
+      auth.authenticate,
+      auth.authorize('DRIVER'),
+      async (req, res) => {
+        const user = req.auth?.user;
+        res.json(
+          await getDriverPassengerManifest({
+            tripId: req.params.tripId,
+            driverId: user?.id,
+            cooperativeId: user?.cooperative_id,
+          }),
+        );
+      },
+    );
+  // CRF-000030 T7: reporte imprimible del viaje finalizado.
+  if (getDriverTripReport)
+    router.get(
+      '/driver/trips/:tripId/report',
+      auth.authenticate,
+      auth.authorize('DRIVER'),
+      async (req, res) => {
+        const user = req.auth?.user;
+        res.json(
+          await getDriverTripReport({
+            tripId: req.params.tripId,
+            driverId: user?.id,
+            cooperativeId: user?.cooperative_id,
+          }),
+        );
+      },
+    );
+  if (viewDriverOnboardTickets)
+    router.get(
+      '/driver/bookings/:bookingId',
+      auth.authenticate,
+      auth.authorize('DRIVER'),
+      async (req, res) => {
+        const user = req.auth?.user;
+        res.json(
+          await viewDriverOnboardTickets({
+            bookingId: req.params.bookingId,
+            driverId: user?.id,
+            cooperativeId: user?.cooperative_id,
+          }),
+        );
       },
     );
   // BOOK-CAJA-02: el oficinista ve y reimprime los boletos de las ventas de boletería de su

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#202020" />
+    <title>Reporte del viaje · transViaje</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="/assets/vendor/bootstrap-5.3.8/bootstrap.min.css"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+    />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+    <link rel="stylesheet" href="/src/styles/admin.css" />
+  </head>
+  <body>
+    <a class="skip-link d-print-none" href="#contenido">Saltar al contenido</a>
+    <header class="site-header d-print-none">
+      <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <a class="brand" href="/" aria-label="transViaje, inicio">
+          <span class="brand-logo-frame" aria-hidden="true">
+            <img class="brand-logo" src="/assets/brand/logo-transviaje.png" alt="" width="1600" height="1446" />
+          </span>
+        </a>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <nav data-role-nav aria-label="Menú de tu cuenta" hidden></nav>
+          <a class="btn btn-outline-dark btn-sm" href="/pages/viajes-chofer.html">Mis viajes</a>
+          <button type="button" class="btn btn-outline-dark btn-sm" data-logout>Cerrar sesión</button>
+        </div>
+      </div>
+    </header>
+    <main id="contenido" class="container admin-layout" tabindex="-1">
+      <p class="eyebrow">CHOFER</p>
+      <h1>Reporte del viaje</h1>
+      <p id="report-status" class="admin-notice d-print-none" role="status" aria-live="polite" tabindex="-1">
+        Cargando el reporte…
+      </p>
+      <button id="report-print" type="button" class="btn btn-dark btn-sm mb-3 d-print-none" hidden>
+        Imprimir reporte
+      </button>
+      <div id="report-content" hidden>
+        <h2 class="h5">Viaje</h2>
+        <table class="table table-sm">
+          <caption class="visually-hidden">Datos del viaje</caption>
+          <tbody id="report-trip"></tbody>
+        </table>
+        <h2 class="h5">Totales</h2>
+        <table class="table table-sm">
+          <caption class="visually-hidden">Totales del viaje</caption>
+          <tbody id="report-totals"></tbody>
+        </table>
+        <h2 class="h5">Pasajeros</h2>
+        <table class="table table-sm">
+          <caption class="visually-hidden">Pasajeros y estado de abordaje</caption>
+          <thead>
+            <tr><th scope="col">Pasajero</th><th scope="col">Asiento</th><th scope="col">Abordaje</th></tr>
+          </thead>
+          <tbody id="report-passengers"></tbody>
+        </table>
+      </div>
+    </main>
+    <script type="module" src="/src/driver/trip-report-page.js"></script>
+    <script type="module" src="/src/auth/logout-page.js"></script>
+    <script type="module" src="/src/shell/role-nav-page.js"></script>
+  </body>
+</html>

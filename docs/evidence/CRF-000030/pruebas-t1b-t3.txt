@@ -1,0 +1,62 @@
+CRF-000030 T1b, T1c, T2 y T3 · resultados de pruebas (03/12/2026)
+
+Backend unitarias propias: tests/unit/route-sheets/trip-operations.test.js, 18/18 superadas
+  Reglas de operación del viaje
+  - la ventana de inicio abre 60 minutos antes de la salida y cierra en la llegada
+  - no se inicia dos veces
+  - solo se finaliza un viaje iniciado y una sola vez
+  - la asignación se cierra al iniciar o al llegar el viaje
+  - estado visible del viaje
+  Asignación de choferes por el administrador
+  - lista los viajes de la hoja con su estado y los choferes de la cooperativa
+  - asigna con la cooperativa y el autor de la sesión
+  - rechaza un viaje ajeno o inexistente
+  - rechaza un chofer que no es de la cooperativa
+  - rechaza un chofer sin identificador válido
+  - rechaza un viaje ya iniciado
+  - un identificador de hoja inválido responde como hoja inexistente
+  Operación del viaje por el chofer
+  - lista sus viajes desde las últimas 24 horas
+  - inicia dentro de la ventana con la hora del servidor
+  - otro chofer no opera el viaje
+  - una carrera al iniciar responde como viaje ya iniciado
+  - finaliza un viaje iniciado
+  - no finaliza un viaje sin iniciar
+
+Backend integración propia: tests/integration/route-sheets/trip-drivers.http.test.js, 7/7 superadas (PostgreSQL aislado)
+  - el administrador asigna un chofer a cada viaje y el chofer ve solo los suyos
+  - solo se asignan choferes de la propia cooperativa a viajes propios
+  - el oficinista y el chofer no asignan; el administrador y el oficinista no operan viajes
+  - el chofer no inicia un viaje ajeno ni fuera de la ventana de salida
+  - inicia dentro de la ventana, bloquea la reasignación y finaliza una sola vez
+  - la base rechaza un fin anterior al inicio
+  - la migración no se revierte con operaciones y se revierte y reaplica sin ellas
+
+Frontend propias (node:test)
+  tests/admin/drivers.test.js (T1b), 3/3
+  - crea el chofer en la ruta propia y muestra la cuenta
+  - una respuesta con otro rol no se presenta como chofer creado
+  - un rol distinto del administrador no puede crear choferes
+  tests/route-sheets/trip-drivers.test.js (T1c), 4/4
+  - carga los viajes y los choferes de la hoja
+  - asigna con PUT y retira con DELETE
+  - el oficinista no puede asignar choferes
+  - sin hoja válida no consulta el servidor
+  tests/driver/driver-trips.test.js (T2/T3), 8/8
+  - la ventana de inicio abre una hora antes de la salida y cierra en la llegada
+  - muestra el estado en español y rechaza respuestas inválidas
+  - el chofer ve sus viajes con la acción disponible
+  - otro rol no consulta viajes de chofer
+  - inicia el viaje con POST y recarga la lista
+  - no envía una acción que no corresponde al estado del viaje
+  - muestra el mensaje del servidor si la operación se rechaza
+  - el chofer tiene destino de inicio, enlace de sesión y menú propios
+  Pruebas existentes con el rol de ejemplo cambiado de DRIVER a CONTROLLER (autorizado por Edwin):
+  tests/auth/operations-navigation.test.js, tests/auth/session-link.test.js, tests/shell/role-nav.test.js
+
+Suites completas
+  - Backend npm run lint: sin errores.
+  - Backend npm run format:check: solo avisa de migrations/1794440000000-create-places.js (previo en develop).
+  - Backend npm run test:unit: 2610/2610 (156 suites).
+  - Frontend npm test: 675/675. Frontend npm run lint: sin errores.
+  - Imagen Docker del frontend reconstruida: choferes.html, choferes-hoja.html, viajes-chofer.html y src/driver/* responden 200. Edge sin interfaz ejecuta los scripts de ambas páginas y muestra sus mensajes de estado.

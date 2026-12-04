@@ -24,7 +24,7 @@ test("cada rol conocido recibe el acceso a su panel", () => {
     sessionLinkFor({ email: "o@x.test", role: "CLERK" }).href,
     "/pages/comprobantes.html",
   );
-  assert.equal(sessionLinkFor({ email: "x@x.test", role: "DRIVER" }), null);
+  assert.equal(sessionLinkFor({ email: "x@x.test", role: "CONTROLLER" }), null);
   assert.equal(sessionLinkFor(null), null);
 });
 

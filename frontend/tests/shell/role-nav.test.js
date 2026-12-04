@@ -64,7 +64,7 @@ test("criterio 1: ningún rol recibe páginas de otro rol", () => {
 });
 
 test("un rol desconocido o sin sesión no ve opciones", () => {
-  assert.deepEqual(roleNavLinks("DRIVER", "/pages/buses.html"), []);
+  assert.deepEqual(roleNavLinks("CONTROLLER", "/pages/buses.html"), []);
   assert.deepEqual(roleNavLinks(undefined, "/pages/buses.html"), []);
   assert.deepEqual(roleNavLinks("toString", "/pages/buses.html"), []);
 });

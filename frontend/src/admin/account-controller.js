@@ -5,6 +5,12 @@ import {
   validateAccount,
 } from "./admin-core.js";
 
+// Personal que crea el administrador de la cooperativa (CRF-000030 agrega choferes).
+const STAFF = {
+  clerks: { path: "/api/v1/auth/clerks", role: "CLERK" },
+  drivers: { path: "/api/v1/auth/drivers", role: "DRIVER" },
+};
+
 export function createAccountController({
   client,
   view,
@@ -72,9 +78,10 @@ export function createAccountController({
       view.invalid(invalid.field, invalid.message);
       return;
     }
+    const staff = STAFF[kind] ?? STAFF.clerks;
     const path = isAdmin
       ? `/api/v1/cooperatives/${cooperativeId}/admins`
-      : "/api/v1/auth/clerks";
+      : staff.path;
     busy = true;
     view.setBusy(true);
     view.notice("Creando la cuenta…");
@@ -85,7 +92,7 @@ export function createAccountController({
       });
       if (
         result?.user?.email !== email.trim().toLowerCase() ||
-        result.user.role !== (isAdmin ? "COOPERATIVE_ADMIN" : "CLERK") ||
+        result.user.role !== (isAdmin ? "COOPERATIVE_ADMIN" : staff.role) ||
         result.user.cooperative_id !==
           (isAdmin ? cooperativeId : actor.cooperative_id)
       ) {

@@ -31,6 +31,12 @@ export function boardingCodeFrom(text) {
 export const isStaff = (user) =>
   STAFF_ROLES.includes(user?.role) && typeof user?.cooperative_id === "string";
 
+// CRF-000030 T4: el chofer también valida; el backend lo limita a su viaje en curso.
+export const DRIVER_ROLE = "DRIVER";
+export const canValidateBoarding = (user) =>
+  isStaff(user) ||
+  (user?.role === DRIVER_ROLE && typeof user?.cooperative_id === "string");
+
 const dateTime = new Intl.DateTimeFormat("es-EC", {
   timeZone: "America/Guayaquil",
   dateStyle: "medium",
@@ -54,6 +60,19 @@ export function boardingResult(boarding) {
 
 /** Mensaje de rechazo según el error de la API. */
 export function boardingFailure(error) {
+  // CRF-000030 T4: el chofer valida con su viaje en curso; al finalizar se cierra para todos.
+  if (error?.code === "BOARDING_TRIP_NOT_IN_PROGRESS")
+    return {
+      tone: "warning",
+      title: "Viaje no iniciado",
+      lines: [error.message],
+    };
+  if (error?.code === "BOARDING_TRIP_FINISHED")
+    return {
+      tone: "warning",
+      title: "Viaje finalizado",
+      lines: [error.message],
+    };
   if (error?.code === "BOARDING_ALREADY_USED")
     return {
       tone: "warning",
@@ -99,7 +118,7 @@ export function createBoardingController({ client, view }) {
     view.render({ mode: "checking", message: "Comprobando tu sesión…" });
     try {
       const { user } = (await client.request(SESSION_PATH)) ?? {};
-      if (!isStaff(user))
+      if (!canValidateBoarding(user))
         return view.render({ mode: "forbidden", message: MESSAGES.forbidden });
       view.render({
         mode: "ready",

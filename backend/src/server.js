@@ -92,6 +92,7 @@ async function start(env = process.env) {
       auth,
       env,
       availabilityQueries: routeSheets.tripQueries,
+      driverTrips: routeSheets.driverTripQueries,
     });
     const advertising = createAdvertisingModule({
       pool,
@@ -132,6 +133,8 @@ async function start(env = process.env) {
       pool,
       auth,
       soldBookings: createBookingTicketQueries({ pool }),
+      driverTrips: routeSheets.driverTripQueries,
+      seatMapQueries: bookings.seatMapQueries,
     });
     const app = createApp({
       auth,

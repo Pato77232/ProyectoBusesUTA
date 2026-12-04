@@ -32,12 +32,36 @@ function createPassengerManifest(input, context) {
   }
 
   const passengers = new Map();
+  const onboard =
+    input.passengers.length > 0 &&
+    Array.from(input.passengers).every(
+      (passenger) =>
+        passenger &&
+        typeof passenger === 'object' &&
+        !Array.isArray(passenger) &&
+        passenger.kind === 'ONBOARD',
+    );
+  if (
+    onboard &&
+    input.passengers.some(
+      (passenger) =>
+        !passenger ||
+        typeof passenger !== 'object' ||
+        Array.isArray(passenger) ||
+        Object.keys(passenger).length !== 2 ||
+        !Object.hasOwn(passenger, 'seatId') ||
+        !Object.hasOwn(passenger, 'kind'),
+    )
+  )
+    throw new BookingValidationError();
   for (const [index, inputPassenger] of input.passengers.entries()) {
     // VALID-01: los errores llevan la posición del pasajero en el arreglo enviado.
-    const passenger = rememberPassengerIndex(
-      withPassengerField(index, () => createPassengerDetails(inputPassenger, context)),
-      index,
-    );
+    const passenger = onboard
+      ? Object.freeze({ seatId: inputPassenger.seatId, kind: 'ONBOARD' })
+      : rememberPassengerIndex(
+          withPassengerField(index, () => createPassengerDetails(inputPassenger, context)),
+          index,
+        );
     if (!seats.has(passenger.seatId) || passengers.has(passenger.seatId)) {
       throw new BookingValidationError();
     }

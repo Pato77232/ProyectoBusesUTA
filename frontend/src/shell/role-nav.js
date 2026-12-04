@@ -49,14 +49,15 @@ export const ROLE_MENUS = Object.freeze({
       {
         title: "Hojas de ruta",
         items: [page("hojas-ruta", "Hojas de ruta")],
-        // Se abre desde una hoja concreta (?id=), no desde el menú.
-        alsoOn: ["/pages/programar-hoja.html"],
+        // Se abren desde una hoja concreta (?id=), no desde el menú.
+        alsoOn: ["/pages/programar-hoja.html", "/pages/choferes-hoja.html"],
       },
       {
         title: "Cooperativa",
         items: [
           page("perfil-cooperativa", "Perfil"),
           page("oficinistas", "Oficinistas"),
+          page("choferes", "Choferes"),
         ],
       },
       {
@@ -81,6 +82,16 @@ export const ROLE_MENUS = Object.freeze({
           page("validar-abordaje", "Validar abordaje"),
         ],
         alsoOn: ["/pages/programar-hoja.html"],
+      },
+    ],
+  },
+  // CRF-000030 T2: el chofer solo opera sus viajes asignados.
+  DRIVER: {
+    panel: page("viajes-chofer", "Mis viajes"),
+    sections: [
+      {
+        title: "Chofer",
+        items: [page("viajes-chofer", "Mis viajes")],
       },
     ],
   },

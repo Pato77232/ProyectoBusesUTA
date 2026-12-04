@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000030 / C-30 — implementación local, 4 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Módulo y usuario chofer](specs/CRF-000030.md), T1a–T7 (issue #152) | Edwin | En `feature/CRF-000030-modulo-usuario-chofer`. T1a–T7 con commit (T6 `a4f58a6`, T5 `2050d62`, T7 `24b66cb`), sin push: venta a bordo sin datos del pasajero (vende mientras el viaje está en curso, decisión de Edwin), hoja de pasajeros con «No abordó» al finalizar y reporte imprimible del viaje (contenido aprobado por Edwin). Backend unitarias 2670/2670; integración propia del chofer 12/12 con el servidor real; frontend 694/694; lints limpios. Integración completa en base aislada: 64 fallos de 940, los mismos de T4 (H2, H3, H6), ninguno de CRF-000030. | Edwin: push y PR; registrar D1 en el expediente para David; avisar a Shirley de H5 y H6. Textos del expediente en [textos-expediente.md](evidence/CRF-000030/textos-expediente.md). [Evidencia](evidence/CRF-000030/). |
+
 ## CRF-000065 / C-31 — commits locales, 3 de diciembre de 2026
 
 Actualización para PR #204: conflictos con develop fc26dd7 resueltos preservando C-05. Migraciones de publicidad renombradas a 179459/179460/179461, contenido intacto. Lint backend/frontend, 2624 unitarias, 675 frontend y 35 integraciones dirigidas aprobados. Revisión humana pendiente; no se declara integración global aprobada.

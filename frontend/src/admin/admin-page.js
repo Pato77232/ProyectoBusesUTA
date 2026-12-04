@@ -34,7 +34,7 @@ function deny(message) {
 
 function showAccess(user) {
   context.textContent =
-    mode === "clerks"
+    mode === "clerks" || mode === "drivers"
       ? `Sesión: ${user.email} · Cooperativa: ${user.cooperative_id}`
       : `Sesión: ${user.email}`;
   form.hidden = false;

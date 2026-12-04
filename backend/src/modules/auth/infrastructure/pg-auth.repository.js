@@ -69,13 +69,22 @@ class PgAuthRepository {
       throw error;
     }
   }
-  async createClerk({ cooperativeId, email, passwordHash }) {
+  createClerk(account) {
+    return this.createCooperativeStaff({ ...account, role: 'CLERK' });
+  }
+
+  // CRF-000030: el chofer se crea con las mismas garantías que el oficinista.
+  createDriver(account) {
+    return this.createCooperativeStaff({ ...account, role: 'DRIVER' });
+  }
+
+  async createCooperativeStaff({ cooperativeId, email, passwordHash, role }) {
     try {
       const { rows } = await this.pool.query(
         `INSERT INTO users(email,password_hash,role,cooperative_id)
-         SELECT $1,$2,'CLERK',id FROM cooperatives
+         SELECT $1,$2,$4::text,id FROM cooperatives
          WHERE id=$3 AND status='ACTIVE' RETURNING id,email,role,cooperative_id`,
-        [email, passwordHash, cooperativeId],
+        [email, passwordHash, cooperativeId, role],
       );
       if (!rows.length) await this.assertActiveCooperative(this.pool, cooperativeId);
       return rows[0];

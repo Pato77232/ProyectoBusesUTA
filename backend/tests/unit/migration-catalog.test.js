@@ -15,11 +15,14 @@ test('catálogo explícito conserva la cadena de develop, Pagos, protección, re
   // CRF-000049 (hotfix de main), los reemplazos de bus; CRF-000023, el perfil del cliente;
   // CRF-000046, las paradas por cantón; CRF-000048, el historial de hojas de ruta;
   // CRF-000066, el logo anterior de la cooperativa; CRF-000069, el abordaje de los boletos;
-  // CRF-000043, una frecuencia por bus y día en el calendario diario.
-  expect(activeNames).toHaveLength(59);
+  // CRF-000043, una frecuencia por bus y día en el calendario diario; CRF-000065, la publicidad;
+  // CRF-000030, el rol chofer y la operación de viajes del chofer.
+  expect(activeNames).toHaveLength(61);
   expect(activeNames[56]).toBe('1794590000000-advertising-contracts');
   expect(activeNames[57]).toBe('1794600000000-advertising-agreement-reference');
   expect(activeNames[58]).toBe('1794610000000-advertising-planned-routes');
+  expect(activeNames[59]).toBe('1794620000000-driver-role');
+  expect(activeNames[60]).toBe('1794630000000-trip-driver-operations');
   expect(activeNames[42]).toBe('1794420000000-link-frequencies-to-bus-groups');
   expect(activeNames[43]).toBe('1794430000000-bus-catalogs');
   expect(activeNames[44]).toBe('1794430000000-daily-route-rotation');
@@ -161,5 +164,7 @@ test('la actualización desde develop conserva sus 34 migraciones como prefijo e
     '1794590000000-advertising-contracts',
     '1794600000000-advertising-agreement-reference',
     '1794610000000-advertising-planned-routes',
+    '1794620000000-driver-role',
+    '1794630000000-trip-driver-operations',
   ]);
 });

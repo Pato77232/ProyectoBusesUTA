@@ -52,10 +52,14 @@ function ownerTicketSheet(sale, storedTickets) {
       issuedAt: issuedAt(ticket.issuedAt),
       seatId: passenger.seatId,
       ...(Object.hasOwn(passenger, 'seatType') && { seatType: passenger.seatType }),
-      passenger: Object.freeze({
-        fullName: passenger.fullName,
-        identificationNumber: passenger.identificationNumber,
-      }),
+      passenger: Object.freeze(
+        passenger.kind === 'ONBOARD'
+          ? { kind: 'ONBOARD', displayName: 'Pasajero a bordo' }
+          : {
+              fullName: passenger.fullName,
+              identificationNumber: passenger.identificationNumber,
+            },
+      ),
       totalPriceCents: passenger.totalPriceCents,
     });
   });

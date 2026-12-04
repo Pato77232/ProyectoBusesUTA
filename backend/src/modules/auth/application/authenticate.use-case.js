@@ -1,5 +1,5 @@
 const AuthError = require('../domain/auth-error');
-const { assertIdentity, publicUser } = require('../domain/identity');
+const { assertIdentity, publicUser, COOPERATIVE_ROLES } = require('../domain/identity');
 function createAuthenticate({ repository, tokens, clock = () => new Date() }) {
   return async function authenticate(token) {
     const claims = tokens.verify(token);
@@ -10,8 +10,7 @@ function createAuthenticate({ repository, tokens, clock = () => new Date() }) {
       session.expires_at <= clock() ||
       session.role !== claims.role ||
       session.cooperative_id !== claims.cooperative_id ||
-      (['COOPERATIVE_ADMIN', 'CLERK'].includes(session.role) &&
-        session.cooperative_status !== 'ACTIVE')
+      (COOPERATIVE_ROLES.includes(session.role) && session.cooperative_status !== 'ACTIVE')
     ) {
       throw new AuthError('UNAUTHENTICATED');
     }

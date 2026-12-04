@@ -1,0 +1,64 @@
+CRF-000030 T5, T6 y T7 · resultados de pruebas (04/12/2026)
+Rama feature/CRF-000030-modulo-usuario-chofer sobre ac5ffae; cambios sin commit.
+
+T6 · verificación con la composición real
+  La prueba T6 añadida a tests/integration/tickets/boarding.http.test.js usa consultas simuladas
+  de viajes y asientos. Con el servidor real, la hoja de pasajeros respondía 500 en la primera
+  prueba nueva: el fixture vendía asientos «seat-1/seat-2», que no existen en el bus publicado,
+  y la hoja falla completa ante un mapa inconsistente (comportamiento del contrato). Se corrigió
+  el fixture para usar los asientos reales del bus; el código de T6 no cambió.
+
+Backend unitarias propias
+  tests/unit/tickets/driver-passenger-manifest.test.js (T6), 4/4
+  tests/unit/route-sheets/application/onboard-trip-queries.test.js (T5), 3/3
+  - después de la salida la compra pública se cierra y la venta a bordo sigue
+  - la ruta a bordo entrega todas las paradas y los tramos con precio
+  - la venta a bordo conserva las demás reglas: hoja publicada y tramo dentro del recorrido
+  tests/unit/bookings/driver-onboard-sales.test.js (T5), 10/10
+  - otro rol no entra a la venta a bordo
+  - con el viaje sin asignar, programado o finalizado no se lee la ruta ni los asientos (3 casos)
+  - la ruta del viaje en curso se lee con la cooperativa y el chofer de la sesión
+  - una cotización con datos personales se rechaza
+  - el chofer no cobra una venta de boletería que comparte propietario
+  - cobra la venta a bordo con el chofer como vendedor
+  - una venta de boletería con datos personales no se abre como chofer
+  - la venta a bordo se abre solo con el viaje en curso
+  tests/unit/bookings/commercial-passenger-quote.test.js (T5, 4 casos nuevos)
+  - el precio a bordo coincide con el de un adulto sin beneficios, en asiento normal y VIP,
+    sin descuentos personales
+  tests/unit/bookings/passenger-manifest.test.js (T5, 1 caso nuevo): ONBOARD sin identidad personal
+  tests/unit/tickets/driver-trip-report.test.js (T7), 5/5
+  - resume vendidos, abordaron, no abordaron y el efectivo de la venta a bordo
+  - con el viaje programado o en curso no se genera (2 casos)
+  - un viaje ajeno responde como inexistente
+  - una venta a bordo sin importe hace fallar el reporte completo
+
+Backend integración propia: tests/integration/tickets/driver-boarding.http.test.js, 12/12
+(servidor real con su composición, PostgreSQL aislado en el puerto 55443, hoja publicada)
+  T4 (3 pruebas previas, sin cambios de aserciones)
+  T6 · la hoja de pasajeros muestra el abordaje real y al finalizar marca quién no abordó
+  T5 · el chofer ve las paradas y tramos con precio de su viaje en curso
+  T5 · vende un asiento en efectivo sin datos personales y el QR sirve para abordar
+       (sin nombre, cédula, fecha de nacimiento ni contacto en la base; «Pasajero a bordo» en el
+       abordaje y en la hoja; el asiento queda SOLD)
+  T5 · un reintento con la misma clave no vende ni cobra dos veces
+  T5 · dos ventas simultáneas del mismo asiento: solo una se concreta (201 y 409)
+  T5 · no se piden ni aceptan datos personales ni descuentos (400)
+  T5 · sin el viaje en curso o con un viaje ajeno no se vende (404)
+  T7 · el reporte se genera al finalizar con totales, efectivo a bordo y pasajeros
+       (409 antes de finalizar; 3 vendidos, 1 abordó, 2 no abordaron, 1 venta a bordo, $4,50)
+  T5/T7 · CLERK, COOPERATIVE_ADMIN y CUSTOMER reciben 403; el chofer recibe 403 en la boletería
+
+Frontend propias (node:test): tests/driver/*.test.js, 19/19
+  onboard-sale.test.js (T5), 5/5: tramos y asientos libres; venta con clave, cobro del total y QR
+  sin datos personales; reintento con las mismas claves; otro rol no vende.
+  trip-report.test.js (T7), 2/2: lectura del reporte y rechazo de respuestas incompletas.
+  passenger-manifest.test.js (T6), driver-trips.test.js (T2–T4) superadas.
+
+Suites completas
+  - Backend npm run lint: sin errores. format:check: solo avisa de create-places.js (previo).
+  - Backend npm run test:unit: 2670/2670 (162 suites).
+  - Frontend npm test: 694/694. npm run lint: sin errores.
+  - Imagen Docker del frontend reconstruida: venta-a-bordo.html, reporte-viaje-chofer.html,
+    hoja-pasajeros-chofer.html y sus scripts responden 200; Edge sin interfaz ejecuta los
+    scripts de las tres páginas y muestra su mensaje de estado.
