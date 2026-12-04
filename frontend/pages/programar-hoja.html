@@ -98,6 +98,9 @@
           <button id="daily-generate" type="button" class="btn btn-dark mb-3">
             Generar borrador automático
           </button>
+          <div id="bus-table-host" class="mb-3" aria-live="polite"></div>
+          <details id="program-list-details" class="mb-3">
+            <summary>Vista secundaria: servicios requeridos</summary>
           <form id="program-form">
             <fieldset id="program-fields" disabled>
               <legend class="visually-hidden">Editor de programación</legend>
@@ -111,6 +114,7 @@
               </button>
             </fieldset>
           </form>
+          </details>
           <div id="program-fleet-warning" role="status" aria-atomic="true">
             <p class="alert alert-warning" hidden></p>
           </div>

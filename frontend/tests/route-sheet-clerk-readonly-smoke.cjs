@@ -92,6 +92,10 @@ async function main() {
       "document.querySelector('#editor-content')?.hidden === false && document.querySelector('#sheet-publish').hidden",
     );
     assert.equal(await visible("[data-sheet-read-only]"), true);
+    // CRF-000071: la tabla por bus es la vista principal; la lista queda plegada.
+    assert.equal(await browser.evaluate("document.querySelectorAll('#bus-table-host table tbody tr').length > 0"), true);
+    assert.equal(await browser.evaluate("document.querySelector('#bus-table-host tfoot') !== null"), true);
+    assert.equal(await browser.evaluate("document.querySelector('#program-list-details').open"), false);
     for (const selector of [
       "#daily-generate",
       "#program-review",
