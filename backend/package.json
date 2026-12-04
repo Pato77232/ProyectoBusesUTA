@@ -1,6 +1,6 @@
 {
   "name": "busesuta-backend",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Backend del sistema centralizado de gestión y venta de pasajes interprovinciales",
   "license": "GPL-3.0-only",
