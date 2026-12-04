@@ -1,5 +1,11 @@
 # Estado compartido del proyecto
 
+## CRF-000072 — mejoras visuales locales, 4 de diciembre de 2026
+
+| Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
+|---|---|---|---|
+| [Identidad institucional y mejoras visuales](specs/CRF-000072.md) | Pablo, solicitante; implementación asistida por Codex | En `feature/CRF-000072-mejora-frontend`, base `0122ce7`. Tema para personal y compra, navegación móvil y estilos compartidos en 39 entradas. Frontend 703/703; backend unitarias 2692/2692; lints aprobados. Integración 884/951, con 67 casos también fallidos en la base. Chrome con datos simulados a 360/1280 y verificación representativa al 200 %. | [Evidencia y límites](evidence/CRF-000072/README.md). Pendientes reproducción humana con datos de prueba y revisión. Commits autorizados por Pablo: backend `daa608a`, frontend `7af00e4` y documentación en el tercer commit de la rama. Publicación autorizada; revisión e integración pendientes. |
+
 ## CRF-000070 — documentación local, 4 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
@@ -942,7 +948,7 @@ Leslie aporta mensaje y cuatro adjuntos PAGOS-01/02/CORR-01/CAJA-01. [Revisión 
 Respuesta humana en este chat: «Sí, verificar antes del total aceptado». Se acepta la propuesta de Shirley de acreditar antes de que el comprador acepte el total y pague. Una estimación anterior no equivale a resumen final aceptado ni autoriza pago con beneficio sin verificar. Esta confirmación reemplaza el pendiente sobre el momento de acreditación; siguen pendientes autoridad verificadora, evidencia, registro y acceso privado. No autoriza una integración ficticia ni acredita implementación. Los demás acuerdos de versiones, correcciones y efectivo propuestos siguen pendientes.
 ## L-01: tabla de ejemplos preparada — 2 de noviembre de 2026
 
-Leslie solicita completar la tabla, sin implementar cálculo. [Tabla propuesta](reservas-cotizacion-ejemplos.md), enlazada en BOOK-05-L01: 24 casos monetarios, edades, empates, acreditación, hojas, redondeo por pasajero y datos inválidos. Los 24 exactos/totales se contrastaron con aritmética entera/racional y decimal independiente; seis edades y suma por pasajero comprobadas. No son pruebas del módulo ni acreditan proveedores reales. No se cambió passenger-quote.js, sus pruebas ni la política histórica implementada. Sin lint/Jest/PostgreSQL/arranque al ser documentación; quedan revisión de tabla, desglose, acreditación, fechas ambiguas, total cero y techo de total antes de autorizar cálculo nuevo. Sin commits ni integración.
+Leslie solicita completar la tabla, sin implementar cálculo. [Tabla propuesta](reservas-cotizacion-ejemplos.md), enlazada en BOOK-05-L01: 24 casos monetarios, edades, empates, acreditación, hojas, redondeo por pasajero y datos inválidos. Los 24 exactos/totales se contrastaron con aritmética entera/racional y decimal independiente; seis edades y suma por pasajero comprobadas. No son pruebas del módulo ni acreditan proveedores reales. No se cambió passenger-quote.js, sus pruebas ni la política histórica implementada. Sin lint/Jest/PostgreSQL/arranque al ser documentación; quedan revisión de tabla, desglose, acreditación, fechas ambiguas, total cero y techo de total antes de autorizar cálculo nuevo. Commits autorizados por Pablo: backend `daa608a`, frontend `7af00e4` y documentación en el tercer commit de la rama. Publicación autorizada; revisión e integración pendientes.
 ## Preparación de archivos para Shirley — 2 de noviembre de 2026
 
 BOOK-06-L04 y BOOK-07-L05 incorporan el estado actual de confirmaciones y pendientes, incluidos los cambios sin commit posteriores a c7ceed9. Shirley propone conciliar primero findForPayment; no hay autorización nueva de implementación. Se preparan dos copias documentales para intercambio manual y ZIP, cotejadas con los originales; no copia del proyecto ni modificación de Git. API de pagos de Bookings sigue pendiente. La propuesta de consecuencia al vencer corrección de 15 minutos no queda aprobada por enviar archivos. Sin mensaje externo ni pruebas funcionales en esta sesión documental.

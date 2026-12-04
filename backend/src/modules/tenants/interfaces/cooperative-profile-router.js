@@ -20,7 +20,7 @@ const FIELD_MESSAGES = {
   'profile.primaryColor': 'Elige un color principal en formato #RRGGBB.',
   'profile.secondaryColor': 'Elige un color secundario en formato #RRGGBB.',
 };
-const STAFF = ['COOPERATIVE_ADMIN', 'CLERK'];
+const STAFF = ['COOPERATIVE_ADMIN', 'CLERK', 'DRIVER'];
 
 function errorBody(error) {
   const message = FIELD_MESSAGES[error.field] ?? ERRORS[error.code][1];

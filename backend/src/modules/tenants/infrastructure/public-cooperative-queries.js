@@ -12,7 +12,7 @@ module.exports = ({ pool }) =>
       // CRF-000059: status filtra cooperativas inactivas en la búsqueda.
       // CRF-000062: has_logo permite a la búsqueda pública ofrecer el logo (C-14).
       const { rows } = await pool.query(
-        `SELECT c.id, c.name, c.status, (l.cooperative_id IS NOT NULL) AS has_logo
+        `SELECT c.id, c.name, c.status, c.primary_color, c.secondary_color, (l.cooperative_id IS NOT NULL) AS has_logo
          FROM cooperatives c LEFT JOIN cooperative_logos l ON l.cooperative_id = c.id
          WHERE c.id = ANY($1::uuid[])`,
         [ids],
