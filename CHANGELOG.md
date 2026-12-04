@@ -5,6 +5,38 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
+Versión de cierre del sistema. Desde aquí la API `/api/v1` se considera estable; las correcciones posteriores se publican como versiones PATCH.
+
+### Añadido
+
+- **Chofer:** rol `DRIVER` con sus viajes asignados, inicio y fin del viaje, validación del QR al abordar, hoja de pasajeros, venta a bordo en efectivo sin datos personales y reporte imprimible del viaje (CRF-000030, #205).
+- **Abordaje:** el oficinista y el administrador de la cooperativa validan el QR del boleto al abordar (CRF-000069, #200).
+- **Boletos:** agregar el boleto a Google Wallet (CRF-000033, #197).
+- **Hojas de ruta:** cobertura del calendario (CRF-000041, #174), calendario editable (CRF-000042, #184), una frecuencia por bus y día (CRF-000043, #203), permisos por rol (CRF-000044, #201) e historial de versiones (CRF-000048, #196).
+- **Frecuencias:** vinculadas al grupo de buses (CRF-000040, #168); paradas intermedias desde el catálogo (CRF-000046, #192) y casilla para viajes con paradas (CRF-000047, #194); catálogo de provincias y cantones (CRF-000045, #180).
+- **Flota:** estado activo o inactivo de los buses (CRF-000001, #162); tipos de asiento configurables (CRF-000050, #163); editor visual de plantillas (CRF-000051, #164) y su panel (CRF-000052, #169); catálogos de marcas y datos (CRF-000053, #177); validación de la placa (CRF-000054, #170); listado y filtros (CRF-000056, #167).
+- **Cooperativas:** alta conjunta con su administrador (CRF-000012, #165); gestión completa (CRF-000059, #182); perfil e identidad visual (CRF-000060, #186); exportación a CSV (CRF-000067, #173); actualización del logo (CRF-000066).
+- **Búsqueda pública:** buscador en la página de inicio (CRF-000058, #178), selectores con búsqueda (CRF-000061, #187), identidad de la cooperativa (CRF-000062, #188), jerarquía visual (CRF-000063, #175), detalle desplegable del bus (CRF-000064, #189) y publicidad pagada de rutas destacadas (CRF-000065, #204).
+- **Venta:** asientos VIP diferenciados (CRF-000022, #172) y autocompletar los datos del pasajero (CRF-000023, #190).
+- **Demostración:** datos de flota de demostración (CRF-000055, #179) y su carga en el entorno de demostración (CRF-000057, #202); verificación de la venta para la demostración (CRF-000024, #191).
+
+### Cambiado
+
+- Validaciones de los formularios en la interfaz y el servidor (CRF-000011, #166).
+- Organización del contenido, la interfaz y la experiencia de usuario (CRF-000025, #193); redacción y ortografía de la aplicación (CRF-000032, #199).
+
+### Integrado
+
+- Las correcciones publicadas en 0.2.2 (CRF-000068, #183) y 0.2.3 (CRF-000049, #185) quedan incluidas en esta versión.
+
+## [0.2.3] - 2026-12-02
+
+### Corregido
+
+- **Hojas de ruta:** sustitución de un bus averiado en la hoja de ruta vigente (hotfix CRF-000049, #176).
+
 ## [0.2.2] - 2026-12-01
 
 ### Corregido
