@@ -1,0 +1,13 @@
+CRF-000030 T6 · integración con PostgreSQL efímero (03/12/2026)
+
+Base: `docker-compose.test.yml`, servicio `db-test`, puerto 55433 y nombre `busesuta_test`. No se usó la base de desarrollo del puerto 55432. El contenedor efímero se retiró tras las pruebas.
+
+Comando focalizado:
+`node node_modules/jest/bin/jest.js tests/integration/bookings/booking-ticket-queries.test.js tests/integration/tickets/boarding.http.test.js --runInBand`
+
+Resultado después de corregir el fixture para crear DRIVER únicamente en el caso T6: 2 suites aprobadas, 20/20 pruebas aprobadas. Incluye venta persistida por viaje/cooperativa, el abordaje real, privacidad del DTO, estados PENDING/BOARDED/NOT_BOARDED, 404 para otro chofer, 403 para CUSTOMER y reversión/reaplicación protegida.
+
+Suite completa:
+`npm.cmd run test:integration`
+
+Resultado en una base recién creada: 75 suites aprobadas, 18 fallidas; 831 pruebas aprobadas, 100 fallidas (931 total). Fallos observados incluyen pruebas de down de migraciones, diferencias del esquema en pruebas de cooperativas/buses y listas TRUNCATE de frecuencias con referencias FK. Se conserva la protección de las migraciones; no se cambiaron pruebas ni módulos ajenos para ocultar los fallos.

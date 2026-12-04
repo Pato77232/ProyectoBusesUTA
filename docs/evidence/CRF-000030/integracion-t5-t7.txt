@@ -1,0 +1,34 @@
+CRF-000030 T5, T6 y T7 · integración con PostgreSQL efímero, 04/12/2026
+Base: docker-compose.test.yml en un proyecto aislado (crf30-test), puerto 55443, recreada vacía
+antes de correr. No se usaron la base de demostración (55432) ni el contenedor del otro clon (55433).
+Rama feature/CRF-000030 sobre ac5ffae, cambios de T5–T7 sin commit.
+
+Comando: npm run test:integration
+
+Test Suites: 12 failed, 81 passed, 93 total
+Tests:       64 failed, 876 passed, 940 total
+
+Frente a T4 (integracion-t4.txt: 64 fallos de 929) hay 11 pruebas más y ningún fallo nuevo:
+  +9 en tests/integration/tickets/driver-boarding.http.test.js (T5, T6 y T7; ahora 12 pruebas)
+  +1 en tests/integration/bookings/booking-ticket-queries.test.js (T6)
+  +1 en tests/integration/tickets/boarding.http.test.js (T6)
+
+Propias, superadas en la suite completa (no figuran entre los fallos):
+  tests/integration/tickets/driver-boarding.http.test.js     12/12
+  tests/integration/route-sheets/trip-drivers.http.test.js   7/7
+  tests/integration/auth/driver-role.http.test.js            11/11
+  tests/integration/bookings/booking-ticket-queries.test.js  superada
+  tests/integration/tickets/boarding.http.test.js            superada (CRF-000069 con el caso T6)
+  tests/integration/bookings/counter-sales.http.test.js      superada (boletería sin cambios)
+  tests/integration/migration-catalog.test.js                superada
+
+Fallos (64), los mismos 12 archivos de integracion-t4.txt, ninguno en código de CRF-000030:
+  - 10 suites previas de develop (H2): 'cannot truncate a table referenced in a foreign key
+    constraint' en sus listas TRUNCATE.
+  - tests/integration/route-sheets/route-sheet-routes.test.js (H3): TRUNCATE sin
+    cooperative_previous_logos (CRF-000066).
+  - tests/integration/bookings/pg-booking.repository.test.js «la migración es reversible…» (H6):
+    la reversión falla porque boarding.http.test.js (CRF-000069) deja boletos en la base.
+
+Nota sobre integracion-t6.txt: aquella corrida usó el puerto 55433 y reportó 100 fallos. Esta
+corrida, en una base aislada recién creada, confirma que T6 no agrega fallos.

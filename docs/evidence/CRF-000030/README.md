@@ -1,4 +1,4 @@
-# CRF-000030 (C-30) · Módulo y usuario chofer — T1a a T4
+# CRF-000030 (C-30) · Módulo y usuario chofer — T1a a T7
 
 - **Solicitud:** issue #152. Aprobada con condiciones por David (CCC). Responsable: Edwin.
 - **Rama:** `feature/CRF-000030-modulo-usuario-chofer`, desde `develop` `8271631`.
@@ -42,7 +42,7 @@ Detalle en [pruebas.txt](pruebas.txt) e [integracion.txt](integracion.txt).
 - H1. En el primer intento, la prueba propia dejaba un `DRIVER` en la base compartida. Como la migración se niega a revertir con choferes, las suites posteriores que revierten migraciones fallaban en cascada. Se corrigió: la prueba limpia sus choferes al terminar.
 - H2 (previo, no corregido). En develop, 10 suites de integración fallan porque sus listas TRUNCATE no incluyen tablas recientes. Requiere su propia solicitud.
 
-## T1b, T1c, T2 y T3 (sin commit)
+## T1b, T1c, T2 y T3 (432df81, fee31a7, 749d845, cc894bf)
 
 | Tarea | Cambio | Archivos principales |
 |---|---|---|
@@ -62,7 +62,7 @@ Resultados en [pruebas-t1b-t3.txt](pruebas-t1b-t3.txt) e [integracion-t1b-t3.txt
 - H3 (previo, de develop). `route-sheet-routes.test.js` falla desde la integración de develop: su TRUNCATE no incluye `cooperative_previous_logos` (CRF-000066). No se corrige aquí por estar fuera de alcance.
 - H4. Tres pruebas del frontend usaban `DRIVER` como rol desconocido. Con autorización de Edwin se cambió solo el rol de ejemplo por `CONTROLLER`, y el chofer recibió destino de inicio, enlace de sesión y menú (spec §6). Su acceso se prueba aparte.
 
-## T4 · Abordaje por QR del chofer (sin commit)
+## T4 · Abordaje por QR del chofer (e353cca, 653d78c, 0746d23, ac5ffae)
 
 Antes de T4 se integró develop con CRF-000069 (`075e586`). Las migraciones locales, nunca publicadas, se renombraron a `1794580000000-driver-role` y `1794590000000-trip-driver-operations` para correr después de `1794570000000-ticket-boardings`.
 
@@ -80,6 +80,26 @@ Resultados en [pruebas-t4.txt](pruebas-t4.txt) e [integracion-t4.txt](integracio
 - H5 (de develop, corregido aquí porque T4 lo necesita). La imagen del frontend no publicaba `validar-abordaje.html` ni `boarding.css` de CRF-000069: la pantalla respondía 404 en el contenedor. Conviene avisar a Shirley.
 - H6 (de develop, no corregido). `tickets/boarding.http.test.js` (CRF-000069) deja boletos en la base. La migración `1794310000000-create-tickets` se niega a revertir con boletos, así que falla la siguiente suite que revierte migraciones: `seat-queries` o `pg-booking.repository`, según el orden. Se reprodujo en develop `96b4afc` sin CRF-000030. La solución, que la prueba de Shirley limpie sus boletos al terminar, corresponde a CRF-000069.
 
-## Siguiente tarea
+## T5, T6 y T7 · Venta a bordo, hoja de pasajeros y reporte (a4f58a6, 2050d62, 24b66cb)
 
-T6 ya puede empezar; T5 necesita definir el pasajero sin datos; T7 depende de T4–T6.
+| Tarea | Cambio | Archivos principales |
+|---|---|---|
+| T6 | Hoja de pasajeros de solo lectura para el chofer asignado: nombre (o «Pasajero a bordo»), número de asiento y estado; al finalizar, «No abordó» se deriva del fin del viaje sin marca de abordaje. Sin migración. | `tickets/application/get-driver-passenger-manifest.js`, `pg-ticket.repository.js`, `bookings/application/create-booking-ticket-queries.js`; `frontend/pages/hoja-pasajeros-chofer.html`, `src/driver/passenger-manifest*.js` |
+| T5 | Venta a bordo: pasajero `ONBOARD` sin datos personales, tarifa del tramo sin descuentos, reserva idempotente, cobro en efectivo y boleto con QR. Vende mientras el viaje está en curso aunque ya pasó la hora de la parada (decisión de Edwin). | `bookings/application/driver-onboard-sales.js`, `interfaces/driver-onboard-sales-router.js`, `domain/passenger-manifest.js`, `commercial-booking-summary.js`, `sold-booking-ticket.js`; `route-sheets/application/create-trip-queries.js`, `domain/services/evaluate-commercial-trip.js`; `tickets/application/view-driver-onboard-tickets.js`; `frontend/pages/venta-a-bordo.html`, `src/driver/onboard-sale-*.js` |
+| T7 | Reporte imprimible del viaje finalizado: datos del viaje, totales (vendidos, abordaron, no abordaron, ventas a bordo y efectivo) y pasajeros. | `tickets/application/get-driver-trip-report.js`, `route-sheets/application/create-driver-trip-queries.js`; `frontend/pages/reporte-viaje-chofer.html`, `src/driver/trip-report*.js` |
+| Publicación | Las tres páginas en la imagen; enlaces desde «Mis viajes» | `frontend/Dockerfile`, `src/driver/driver-trips-page.js` |
+
+Resultados en [pruebas-t6.txt](pruebas-t6.txt), [pruebas-t5-t7.txt](pruebas-t5-t7.txt) e [integracion-t5-t7.txt](integracion-t5-t7.txt). Resumen: backend unitarias 2670/2670, integración propia del chofer 12/12 con el servidor real, frontend 694/694, lints limpios. Integración completa: 64 fallos de 940, los mismos 12 archivos de T4; ninguno de CRF-000030.
+
+Textos para registrar en el expediente: [textos-expediente.md](textos-expediente.md).
+
+### Hallazgos de T5–T7
+
+- H7 (corregido). La primera versión de T5 rechazaba toda venta: comparaba la cooperativa con un dato que la lectura del viaje no devuelve. Además, el chofer podía cobrar o abrir boletos de ventas de boletería, que comparten propietario `counter:` y llevan cédula; ahora solo opera ventas `ONBOARD`.
+- H8 (corregido en la prueba). La prueba T6 añadida a `boarding.http.test.js` simula las consultas de viajes y asientos. Con el servidor real, el fixture usaba asientos inexistentes y la hoja respondía 500 (falla completa ante un mapa inconsistente, como pide el contrato). La prueba propia del chofer usa ahora los asientos reales del bus.
+- H9 (proceso). [integracion-t6.txt](integracion-t6.txt) se corrió en el puerto 55433, que pertenece a otro clon, y registró 100 fallos. Se repitió en una base aislada recién creada: sin fallos nuevos.
+- Pendiente fuera de alcance: la pantalla de boletería del oficinista muestra `fullName` y cédula; si abriera una venta a bordo (mismo propietario), no tendría esos datos. Solo ocurre si conoce el identificador de la venta.
+
+## Pendientes
+
+Registrar en el expediente las respuestas a las condiciones del CCC (D1) para que David las confirme. Push y PR. Avisar a Shirley de H5 y H6.

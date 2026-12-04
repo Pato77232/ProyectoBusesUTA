@@ -1,10 +1,10 @@
 # Estado compartido del proyecto
 
-## CRF-000030 / C-30 — implementación local, 3 de diciembre de 2026
+## CRF-000030 / C-30 — implementación local, 4 de diciembre de 2026
 
 | Tarea | Responsable | Estado comprobado | Evidencia y siguiente paso |
 |---|---|---|---|
-| [Módulo y usuario chofer](specs/CRF-000030.md), T1a–T4 (issue #152) | Edwin | En `feature/CRF-000030-modulo-usuario-chofer`. T1a (67784ed, bb29d6d), T1b–T3 (432df81, fee31a7, 749d845, cc894bf) con commit, sin push; develop integrado dos veces (514746b y 075e586, con CRF-000069); T4 local sin commit: el chofer valida el QR solo de su viaje en curso y, al finalizarlo, se cierra el abordaje para todos. T1b–T3: pantalla para crear choferes; asignación de chofer por viaje publicado; panel del chofer con acceso desde el inicio de sesión y el menú; inicio en la ventana de 60 minutos antes de la salida y fin. Migraciones renombradas a `1794580000000-driver-role` y `1794590000000-trip-driver-operations` con reversión protegida. Con T4: backend unitarias 2643/2643, integración propia 3/3 (T4) y 7/7 (T1c–T3); frontend 685/685; lints limpios. Integración completa: 64 fallos de 929, todos de develop (H3 y H6 en la evidencia). | Edwin: registrar D1 en el expediente, push y PR; avisar a Shirley de H5 y H6; T6 sigue; T5 necesita diseño del pasajero sin datos; T7 depende de T4–T6. [Evidencia](evidence/CRF-000030/). |
+| [Módulo y usuario chofer](specs/CRF-000030.md), T1a–T7 (issue #152) | Edwin | En `feature/CRF-000030-modulo-usuario-chofer`. T1a–T7 con commit (T6 `a4f58a6`, T5 `2050d62`, T7 `24b66cb`), sin push: venta a bordo sin datos del pasajero (vende mientras el viaje está en curso, decisión de Edwin), hoja de pasajeros con «No abordó» al finalizar y reporte imprimible del viaje (contenido aprobado por Edwin). Backend unitarias 2670/2670; integración propia del chofer 12/12 con el servidor real; frontend 694/694; lints limpios. Integración completa en base aislada: 64 fallos de 940, los mismos de T4 (H2, H3, H6), ninguno de CRF-000030. | Edwin: push y PR; registrar D1 en el expediente para David; avisar a Shirley de H5 y H6. Textos del expediente en [textos-expediente.md](evidence/CRF-000030/textos-expediente.md). [Evidencia](evidence/CRF-000030/). |
 
 ## CRF-000069 — implementación del 3 de diciembre de 2026
 
